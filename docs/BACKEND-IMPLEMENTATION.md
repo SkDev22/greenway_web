@@ -467,7 +467,7 @@ A hidden field that people never see but bots fill in. Add it to the Contact, El
 
 ```tsx
 {/* Honeypot: hidden from people and screen readers; bots tend to fill it */}
-<div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+<div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
   <label>
     Company
     <input type="text" name="company" tabIndex={-1} autoComplete="off" />
