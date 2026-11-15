@@ -6,7 +6,7 @@ export const SITE_URL = "https://greenwayvisacenter.lk";
 export const contact = {
   name: "Greenway Visa Center",
   address: "No. 67 Colombo Road, Kurunegala",
-  hours: "Mon–Sat, 8:00 AM–5:00 PM",
+  hours: "Mon–Sat, 8:00 AM – 5:00 PM",
   phoneDisplay: "037 7 100 170",
   phoneHref: "tel:0377100170",
   email: "kalharasahan78@gmail.com",
