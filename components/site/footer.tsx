@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { NewsletterForm } from "@/components/site/newsletter-form";
-import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/icons";
+import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
 import { contact, destinations } from "@/lib/site";
 
 const services = [
@@ -54,6 +54,8 @@ export function Footer() {
               <br />
               <a href={contact.phoneHref} className="text-gold-light hover:text-white">{contact.phoneDisplay}</a>
               <br />
+              <a href={contact.whatsappHref} className="text-gold-light hover:text-white">WhatsApp {contact.whatsappDisplay}</a>
+              <br />
               <a href={`mailto:${contact.email}`} className="text-gold-light hover:text-white">{contact.email}</a>
             </p>
             <span className="self-start rounded-full border border-gold-light/50 px-3 py-1.5 text-[11px] tracking-[.1em] text-gold-light uppercase md:text-xs">
@@ -96,12 +98,13 @@ export function Footer() {
               {[
                 { label: "Facebook", href: contact.facebookHref, Icon: FacebookIcon },
                 { label: "Instagram", href: contact.instagramHref, Icon: InstagramIcon },
+                { label: "TikTok", href: contact.tiktokHref, Icon: TikTokIcon },
                 { label: "WhatsApp", href: contact.whatsappHref, Icon: WhatsAppIcon },
               ]
                 // Social profiles are hidden until real URLs are set in lib/site.ts
                 .filter((s) => s.href.startsWith("http"))
                 .map(({ label, href, Icon }) => (
-                <a key={label} href={href} aria-label={label} className="inline-flex size-11 items-center justify-center rounded-md border border-white/20 text-white hover:text-gold-light">
+                <a key={label} href={href} aria-label={label} target="_blank" rel="noopener noreferrer" className="inline-flex size-11 items-center justify-center rounded-md border border-white/20 text-white hover:text-gold-light">
                   <Icon size={18} />
                 </a>
               ))}

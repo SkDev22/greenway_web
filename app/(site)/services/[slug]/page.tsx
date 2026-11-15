@@ -81,7 +81,7 @@ export default async function ServicePage({ params }: Props) {
               <ClipboardCheckIcon size={22} />
             </span>
             <h2 className="font-display text-xl font-semibold">Free consultation</h2>
-            <p className="text-sm text-on-deep-muted">Talk to a consultant about your plans — in our Kurunegala office or online. Consultations are always free.</p>
+            <p className="text-sm text-on-deep-muted">Talk to a consultant about your plans. In our Kurunegala office or online. Consultations are always free.</p>
             <a href={contact.phoneHref} className="inline-flex min-h-11 items-center gap-2 font-semibold text-gold-light hover:text-white">
               <PhoneIcon size={18} />
               {contact.phoneDisplay}
@@ -168,7 +168,7 @@ export default async function ServicePage({ params }: Props) {
         <div className="mx-auto w-full max-w-230">
           <FaqList id="service-faq-h" items={s.faqs} />
           <p className="mt-6 text-sm text-muted">
-            General guidance only — requirements change and differ by country and course. A consultant will confirm what applies to you.
+            General guidance only. Requirements change and differ by country and course. A consultant will confirm what applies to you.
           </p>
         </div>
 

@@ -8,6 +8,7 @@ import {
   ClockIcon,
   FacebookIcon,
   InstagramIcon,
+  TikTokIcon,
   MailIcon,
   MapPinIcon,
   PhoneIcon,
@@ -74,7 +75,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           <div className="flex flex-col gap-3 rounded-2xl bg-cream p-6">
             <h2 className="font-display text-[22px] text-heading">Prefer to chat?</h2>
             <p className="text-[15px] text-cream-foreground">
-              Most families reach us on WhatsApp. Send a message and a consultant replies during office hours.
+              Most families reach us on WhatsApp. Send a message to {contact.whatsappDisplay} and a consultant replies during office hours.
             </p>
             <a href={contact.whatsappHref} className={buttonVariants({ variant: "whatsapp", size: "cta", block: true })}>
               <WhatsAppIcon size={20} />
@@ -84,6 +85,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               {[
                 { label: "Facebook", href: contact.facebookHref, Icon: FacebookIcon },
                 { label: "Instagram", href: contact.instagramHref, Icon: InstagramIcon },
+                { label: "TikTok", href: contact.tiktokHref, Icon: TikTokIcon },
               ]
                 // Hidden until real profile URLs are set in lib/site.ts
                 .filter((s) => s.href.startsWith("http"))

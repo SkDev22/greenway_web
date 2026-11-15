@@ -52,6 +52,7 @@ export const MapPinIcon = make(<><path d="M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 
 export const MapPinSolidIcon = make(<path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z" />, { fill: true });
 export const ClockIcon = make(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>, { strokeWidth: 1.8 });
 export const FacebookIcon = make(<path d="M14 8h3V4h-3a4 4 0 00-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z" />);
+export const TikTokIcon = make(<path d="M14 3v11.5a3.5 3.5 0 11-3.5-3.5M14 3c.4 2.6 2.4 4.6 5 5" />);
 export const InstagramIcon = make(<><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /></>);
 export const AlertCircleIcon = make(<><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></>);
 export const AlertTriangleIcon = make(<><path d="M12 3l9 16H3z" /><path d="M12 10v4M12 17h.01" /></>);

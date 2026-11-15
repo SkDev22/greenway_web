@@ -9,15 +9,18 @@ export const contact = {
   hours: "Mon–Sat, 8:00 AM–5:00 PM",
   phoneDisplay: "037 7 100 170",
   phoneHref: "tel:0377100170",
-  email: "info@greenwayvisacenter.lk",
-  whatsappHref: "https://wa.me/94377100170",
+  email: "kalharasahan78@gmail.com",
+  /** WhatsApp runs on the mobile number, not the office landline */
+  whatsappDisplay: "071 637 8320",
+  whatsappHref: "https://wa.me/94716378320",
   /** Opens the Greenway Visa Center Google Maps listing (CID from the embed code below). */
   mapsHref: "https://maps.google.com/?cid=14128102534659002021",
   /** Google Maps → Share → "Embed a map" → the iframe's src. Shown on Home and Contact. */
   mapEmbedSrc:
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3760.090597180259!2d80.36135707476261!3d7.484970692526993!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae33b006a2e23ab%3A0xc4111a66c0a54ea5!2sGreenway%20Visa%20Center!5e1!3m2!1sen!2slk!4v1794713938937!5m2!1sen!2slk",
-  facebookHref: "#",
-  instagramHref: "#",
+  facebookHref: "https://www.facebook.com/greenwayagencies0788/",
+  instagramHref: "https://www.instagram.com/greenwayvisacenter/",
+  tiktokHref: "https://www.tiktok.com/@greenwayvisacenter",
 } as const;
 
 export const mainNav = [

@@ -73,7 +73,7 @@ function EnquiryForm({ defaultService, onReset }: { defaultService?: string; onR
         <div ref={alertRef} tabIndex={-1} role="alert" className="flex items-start gap-3 rounded-[14px] border border-error-border bg-error-bg px-4 py-3.5 text-sm text-error-foreground">
           <AlertTriangleIcon size={20} className="text-error" />
           <span>
-            <strong>We couldn&apos;t send your enquiry.</strong> Your details are saved — try again, or WhatsApp us on {contact.phoneDisplay}.
+            <strong>We couldn&apos;t send your enquiry.</strong> Your details are saved — try again, or WhatsApp us on {contact.whatsappDisplay}.
           </span>
         </div>
       )}

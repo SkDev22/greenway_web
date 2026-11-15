@@ -36,7 +36,7 @@ export function BusinessSchema() {
     ],
     parentOrganization: { "@type": "Organization", name: "Greenway Group" },
     areaServed: "LK",
-    sameAs: [contact.facebookHref, contact.instagramHref].filter((u) => u.startsWith("http")),
+    sameAs: [contact.facebookHref, contact.instagramHref, contact.tiktokHref].filter((u) => u.startsWith("http")),
   };
 
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;

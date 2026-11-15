@@ -58,7 +58,7 @@ const posts: Post[] = [
       { type: "h2", text: "Class options" },
       { type: "p", text: "Choose weekday or weekend classes to fit around school, university or work. Ask us about the schedule that suits you best." },
       { type: "h2", text: "How to register" },
-      { type: "p", text: "Call us on 037 7 100 170, message us on WhatsApp, or send an enquiry through our contact page and choose “IELTS Preparation”. A member of our team will confirm your seat." },
+      { type: "p", text: "Call us on 037 7 100 170, message us on WhatsApp (071 637 8320), or send an enquiry through our contact page and choose “IELTS Preparation”. A member of our team will confirm your seat." },
       { type: "tip", title: "Not sure which test you need?", text: "Some courses and visas ask for IELTS Academic, others for General Training. Tell us your plans and we’ll confirm which one applies to you before you register." },
     ],
   },
