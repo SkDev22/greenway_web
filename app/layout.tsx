@@ -1,0 +1,38 @@
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
+import { MotionProvider } from "@/components/motion/motion";
+import "./globals.css";
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const notoSi = Noto_Sans_Sinhala({ subsets: ["sinhala"], weight: ["400", "500", "600"], variable: "--font-noto-si", display: "swap" });
+const notoTa = Noto_Sans_Tamil({ subsets: ["tamil"], weight: ["400", "500", "600"], variable: "--font-noto-ta", display: "swap" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://greenwayvisacenter.lk"),
+  title: {
+    default: "Greenway Visa Center — Visa consultants in Kurunegala",
+    template: "%s — Greenway Visa Center",
+  },
+  description:
+    "Student, guardian, schooling, visitor and PR visa guidance in Kurunegala. Free consultations, IELTS preparation and 8 study destinations.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0B3B2C",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" data-scroll-behavior="smooth" className={`${bricolage.variable} ${inter.variable} ${notoSi.variable} ${notoTa.variable}`}>
+      <body className="min-h-dvh antialiased">
+        <MotionProvider>{children}</MotionProvider>
+      </body>
+    </html>
+  );
+}

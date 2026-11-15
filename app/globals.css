@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+/* The site is always light. `dark:` utilities only apply under a `.dark` class
+   (never set today), so the visitor's OS dark mode doesn't change the theme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Greenway Visa Center — "Calm Passport" design tokens.
+   Raw values live on :root (light + dark); @theme inline exposes them as
+   Tailwind utilities (bg-background, text-heading, bg-primary, …). */
+
+:root {
+  --background: #faf7f0;
+  --background-alt: #f1ece0;
+  --surface: #ffffff;
+  --foreground: #13201a;
+  --muted: #4a5a52;
+  --muted-strong: #3e4e46;
+  --heading: #0b3b2c;
+  --border: #e6e0d2;
+  --border-strong: #cfc6b2;
+  --border-chip: #dcd5c4;
+
+  --primary: #17804a;
+  --primary-hover: #126a3d;
+  --on-primary: #ffffff;
+  --mint: #e6f2ea;
+  --mint-foreground: #145f38;
+  --gold-text: #8a6212;
+  --cream: #fbf1da;
+  --cream-foreground: #5a4a22;
+
+  --error: #b42318;
+  --error-bg: #fef3f2;
+  --error-border: #f4c7c3;
+  --error-foreground: #7a1a12;
+  --info: #1d5fa8;
+  --info-bg: #e8eff8;
+  --disabled: #d9ded9;
+  --disabled-foreground: #5f6963;
+
+  --ph: #dde9e0;
+  --ph-stripe: rgb(11 59 44 / 0.06);
+  --ph-foreground: #2c4a3c;
+  --card-shadow: 0 18px 40px -18px rgb(11 59 44 / 0.28);
+  color-scheme: light;
+}
+
+/* Dark palette kept for a possible future toggle — only active if a `.dark`
+   class is added to <html>. Nothing adds it, so the site stays light. */
+.dark {
+  color-scheme: dark;
+  & {
+    --background: #0c1a14;
+    --background-alt: #102019;
+    --surface: #13261d;
+    --foreground: #e9f1ec;
+    --muted: #a9bdb2;
+    --muted-strong: #a9bdb2;
+    --heading: #ffffff;
+    --border: #23392e;
+    --border-strong: #2f4a3c;
+    --border-chip: #2f4a3c;
+    --primary: #3dba74;
+    --primary-hover: #52c886;
+    --on-primary: #0c1a14;
+    --mint: #1c3a2b;
+    --mint-foreground: #7fd8a4;
+    --gold-text: #f2c76b;
+    --cream: #2a2414;
+    --cream-foreground: #e8d9b0;
+    --error: #fda29b;
+    --error-bg: #1a1414;
+    --error-border: #5a2a26;
+    --error-foreground: #fda29b;
+    --info: #8db8ec;
+    --info-bg: #15243a;
+    --disabled: #24332c;
+    --disabled-foreground: #8a9a92;
+    --ph: #1a3328;
+    --ph-stripe: rgb(255 255 255 / 0.04);
+    --ph-foreground: #a9bdb2;
+    --card-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-alt: var(--background-alt);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-strong: var(--muted-strong);
+  --color-heading: var(--heading);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-chip: var(--border-chip);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-mint: var(--mint);
+  --color-mint-foreground: var(--mint-foreground);
+  --color-gold-text: var(--gold-text);
+  --color-cream: var(--cream);
+  --color-cream-foreground: var(--cream-foreground);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-error-border: var(--error-border);
+  --color-error-foreground: var(--error-foreground);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-disabled: var(--disabled);
+  --color-disabled-foreground: var(--disabled-foreground);
+  --shadow-card: var(--card-shadow);
+
+  --font-sans: var(--font-inter), var(--font-noto-si), var(--font-noto-ta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-si: var(--font-noto-si), var(--font-inter), sans-serif;
+  --font-ta: var(--font-noto-ta), var(--font-inter), sans-serif;
+}
+
+@theme {
+  /* Fixed brand colours (same in light and dark) */
+  --color-deep: #0b3b2c;
+  --color-gold: #c8962e;
+  --color-gold-light: #f2c76b;
+  --color-gold-hover: #e9b54a;
+  --color-whatsapp: #1f7a45;
+  --color-on-deep-muted: #cfe0d6;
+  --color-on-deep-soft: #bfd3c7;
+  --color-sand: #f5ebd3;
+  --color-ink: #13201a;
+
+  /* Radius scale from the design system: sm 8 · md 12 · lg 16 · xl 20 · 2xl 24 · 3xl 28 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
+
+  --shadow-modal: 0 30px 60px -20px rgb(11 59 44 / 0.4);
+  --shadow-float: 0 30px 60px -30px rgb(0 0 0 / 0.5);
+
+  --animate-route: route 6s linear infinite;
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-popup-in: popup-in 0.3s ease-out;
+
+  @keyframes route {
+    to { stroke-dashoffset: -140; }
+  }
+  @keyframes float {
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes popup-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  }
+}
+
+/* Striped placeholder for photos/maps — replace with real WebP/AVIF images */
+@utility ph {
+  background-color: var(--ph);
+  background-image: repeating-linear-gradient(135deg, var(--ph-stripe) 0 2px, transparent 2px 14px);
+  color: var(--ph-foreground);
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  @media (width >= 48rem) {
+    padding-inline: 24px;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+  a {
+    color: var(--primary);
+  }
+  a:hover {
+    color: var(--heading);
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}

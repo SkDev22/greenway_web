@@ -1,0 +1,148 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import { submitEnquiry, type EnquiryField, type EnquiryState } from "@/app/actions";
+import { Button } from "@/components/ui/button";
+import { Field, RadioPill, inputClass } from "@/components/ui/field";
+import { AlertCircleIcon, AlertTriangleIcon, CheckIcon, SpinnerIcon } from "@/components/icons";
+import { contact, contactMethods, enquiryServices } from "@/lib/site";
+import { cn } from "@/lib/utils";
+
+const initial: EnquiryState = { status: "idle" };
+
+/** Remounting with a new key resets the form and its action state without reloading the page. */
+export function ContactForm({ defaultService }: { defaultService?: string }) {
+  const [formKey, setFormKey] = useState(0);
+  return <EnquiryForm key={formKey} defaultService={defaultService} onReset={() => setFormKey((k) => k + 1)} />;
+}
+
+function EnquiryForm({ defaultService, onReset }: { defaultService?: string; onReset: () => void }) {
+  const [state, action, pending] = useActionState(submitEnquiry, initial);
+  const alertRef = useRef<HTMLDivElement>(null);
+
+  const errors = state.status === "error" ? state.errors : {};
+  const values = state.status === "error" || state.status === "server-error" ? state.values : {};
+  const errorCount = Object.keys(errors).length;
+  const err = (f: EnquiryField) => errors[f];
+  const invalid = (f: EnquiryField) => (errors[f] ? true : undefined);
+
+  useEffect(() => {
+    if (state.status === "error" || state.status === "server-error") alertRef.current?.focus();
+  }, [state]);
+
+  if (state.status === "success") {
+    return (
+      <div role="status" className="flex flex-col items-start gap-3.5 py-6">
+        <span className="inline-flex size-16 items-center justify-center rounded-[20px] bg-mint text-primary">
+          <CheckIcon size={32} strokeWidth={2.2} />
+        </span>
+        <h2 id="form-h" className="font-display text-[30px] text-heading">Thank you — your enquiry is in</h2>
+        <p className="text-base leading-relaxed text-muted">
+          A consultant will contact you by your chosen method within one working day. Reference:{" "}
+          <strong className="text-heading">{state.ref}</strong>
+        </p>
+        <div className="flex flex-wrap gap-2.5">
+          <a href={contact.whatsappHref} className={cn("inline-flex h-[52px] items-center rounded-[14px] bg-whatsapp px-5 font-semibold text-white no-underline hover:text-white")}>
+            Chat on WhatsApp now
+          </a>
+          <Button variant="outline" size="cta" onClick={onReset}>
+            Send another enquiry
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const defaultServiceValue =
+    values.service ?? (defaultService && (enquiryServices as readonly string[]).includes(defaultService) ? defaultService : "");
+  const method = values.method ?? "WhatsApp";
+
+  return (
+    <form action={action} noValidate className="flex flex-col gap-[18px]">
+      <h2 id="form-h" className="font-display text-[28px] text-heading">Send us an enquiry</h2>
+
+      {state.status === "error" && (
+        <div ref={alertRef} tabIndex={-1} role="alert" className="flex items-start gap-3 rounded-[14px] border border-error-border bg-error-bg px-4 py-3.5 text-sm text-error-foreground">
+          <AlertCircleIcon size={20} className="text-error" />
+          <span>
+            <strong>Please fix {errorCount} {errorCount === 1 ? "field" : "fields"}</strong> before sending.
+          </span>
+        </div>
+      )}
+      {state.status === "server-error" && (
+        <div ref={alertRef} tabIndex={-1} role="alert" className="flex items-start gap-3 rounded-[14px] border border-error-border bg-error-bg px-4 py-3.5 text-sm text-error-foreground">
+          <AlertTriangleIcon size={20} className="text-error" />
+          <span>
+            <strong>We couldn&apos;t send your enquiry.</strong> Your details are saved — try again, or WhatsApp us on {contact.phoneDisplay}.
+          </span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label="Full name" htmlFor="c-name" error={err("name")} errorId="c-name-e">
+          <input id="c-name" name="name" autoComplete="name" placeholder="e.g. Nimali Perera" defaultValue={values.name} aria-invalid={invalid("name")} aria-describedby={err("name") ? "c-name-e" : undefined} className={inputClass} />
+        </Field>
+        <Field label="Phone / WhatsApp" htmlFor="c-phone" error={err("phone")} errorId="c-phone-e">
+          <input id="c-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="077 123 4567" defaultValue={values.phone} aria-invalid={invalid("phone")} aria-describedby={err("phone") ? "c-phone-e" : undefined} className={inputClass} />
+        </Field>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label="Email" hint="(optional)" htmlFor="c-email" error={err("email")} errorId="c-email-e">
+          <input id="c-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={values.email} aria-invalid={invalid("email")} aria-describedby={err("email") ? "c-email-e" : undefined} className={inputClass} />
+        </Field>
+        <Field label="Service interested in" htmlFor="c-svc" error={err("service")} errorId="c-svc-e">
+          <select id="c-svc" name="service" key={defaultServiceValue} defaultValue={defaultServiceValue} aria-invalid={invalid("service")} aria-describedby={err("service") ? "c-svc-e" : undefined} className={cn(inputClass, "px-3")}>
+            <option value="">Choose a service</option>
+            {enquiryServices.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </Field>
+      </div>
+
+      <fieldset className="m-0 min-w-0 border-0 p-0">
+        <legend className="mb-2 p-0 text-sm font-semibold">Preferred contact method</legend>
+        <div className="flex flex-wrap gap-2">
+          {contactMethods.map((m) => (
+            <RadioPill key={m} name="method" value={m} defaultChecked={method === m}>
+              {m}
+            </RadioPill>
+          ))}
+        </div>
+      </fieldset>
+
+      <Field label="Message" htmlFor="c-msg">
+        <textarea id="c-msg" name="message" rows={5} defaultValue={values.message} placeholder="Tell us a little about your plans — destination, course, timing…" className={cn(inputClass, "h-auto resize-y py-3 leading-normal")} />
+      </Field>
+
+      <div className="flex flex-col gap-1.5">
+        <label className="flex items-start gap-2.5 text-sm leading-normal text-muted">
+          <input type="checkbox" name="consent" defaultChecked={values.consent !== ""} aria-invalid={invalid("consent")} aria-describedby={err("consent") ? "c-consent-e" : undefined} className="m-0 size-5 shrink-0 accent-primary" />
+          <span>
+            I agree to be contacted about this enquiry. See our <a href="/privacy" target="_blank">Privacy Policy</a>.
+          </span>
+        </label>
+        {err("consent") && <span id="c-consent-e" className="text-[13px] text-error">{err("consent")}</span>}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} className={cn("px-7", pending && "disabled:bg-primary disabled:text-on-primary disabled:opacity-85")}>
+          {pending ? (
+            <>
+              <SpinnerIcon size={18} className="motion-safe:animate-spin" />
+              Sending…
+            </>
+          ) : state.status === "server-error" ? (
+            "Try again"
+          ) : (
+            "Send enquiry"
+          )}
+        </Button>
+        <span className="text-sm text-muted">
+          or <a href={contact.whatsappHref} className="font-semibold">WhatsApp us directly</a>
+        </span>
+      </div>
+    </form>
+  );
+}

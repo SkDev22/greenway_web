@@ -1,0 +1,75 @@
+import Image, { type StaticImageData } from "next/image";
+import Link from "next/link";
+import { KenBurns, Stagger, StaggerItem } from "@/components/motion/motion";
+
+/** Photo header used by About-style pages: breadcrumb, eyebrow, title, lead and optional actions. */
+export function PageHero({
+  id,
+  image,
+  imagePosition = "center",
+  imageAlt = "",
+  crumbs,
+  eyebrow,
+  title,
+  lead,
+  children,
+}: {
+  id: string;
+  image: StaticImageData;
+  imagePosition?: string;
+  imageAlt?: string;
+  /** Breadcrumb trail after "Home"; the last item is the current page */
+  crumbs: { label: string; href?: string }[];
+  eyebrow?: React.ReactNode;
+  title: string;
+  lead?: string;
+  /** Buttons or chips under the lead */
+  children?: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="relative flex min-h-[400px] items-end overflow-hidden bg-deep md:min-h-[460px]">
+      <KenBurns>
+        <Image src={image} alt={imageAlt} fill preload sizes="100vw" placeholder="blur" className="object-cover" style={{ objectPosition: imagePosition }} />
+      </KenBurns>
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_40_30/0.5)_0%,rgb(8_40_30/0.82)_55%,rgb(8_40_30/0.96)_100%)] md:bg-[linear-gradient(90deg,rgb(8_40_30/0.95)_0%,rgb(8_40_30/0.8)_45%,rgb(8_40_30/0.35)_100%)]"
+      />
+      <div className="container-page relative pt-14 pb-12 md:pt-20 md:pb-16">
+        <nav aria-label="Breadcrumb" className="mb-6 text-sm">
+          <ol className="flex flex-wrap gap-2 text-on-deep-muted">
+            <li><Link href="/" className="text-on-deep-muted hover:text-white">Home</Link></li>
+            {crumbs.map((c, i) => (
+              <li key={c.label} className="flex gap-2">
+                <span aria-hidden="true">/</span>
+                {c.href && i < crumbs.length - 1 ? (
+                  <Link href={c.href} className="text-on-deep-muted hover:text-white">{c.label}</Link>
+                ) : (
+                  <span aria-current="page" className="text-white">{c.label}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <Stagger immediate delay={0.15} stagger={0.1} className="flex max-w-170 flex-col gap-4 md:gap-5">
+          {eyebrow && (
+            <StaggerItem className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-gold-light uppercase md:text-[13px]">
+              {eyebrow}
+            </StaggerItem>
+          )}
+          <StaggerItem>
+            <h1 id={id} className="font-display text-[38px] leading-[1.05] font-bold tracking-[-.02em] text-white md:text-[clamp(44px,5vw,60px)]">
+              {title}
+            </h1>
+          </StaggerItem>
+          {lead && (
+            <StaggerItem as="span" className="block text-[17px] leading-relaxed text-[#E3EEE7] md:text-xl">
+              {lead}
+            </StaggerItem>
+          )}
+          {children && <StaggerItem className="mt-1 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">{children}</StaggerItem>}
+        </Stagger>
+      </div>
+    </section>
+  );
+}
