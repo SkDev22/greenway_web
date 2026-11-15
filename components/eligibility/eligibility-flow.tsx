@@ -118,7 +118,7 @@ export function EligibilityFlow({ initialGoal }: { initialGoal?: string }) {
   const [resultTitle, resultText] = resultFor(answers);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-background">
       {/* Top bar */}
       <header className="border-b border-border bg-background">
         <div className="container-page flex h-16 items-center justify-between">

@@ -45,7 +45,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <h1 className="mb-2.5 font-display text-[clamp(36px,4.5vw,56px)] leading-[1.05] font-bold tracking-[-.02em] text-heading">
           Contact our visa consultants in Kurunegala
         </h1>
-        <p className="mb-9 max-w-[640px] text-lg text-muted">Visit, call or message us. Most enquiries get a reply within one working day.</p>
+        <p className="mb-9 max-w-[720px] text-lg text-pretty text-muted">Visit, call or message us. Most enquiries get a reply within one working day.</p>
       </Reveal>
 
       <Stagger immediate delay={0.15} className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1000px]:grid-cols-4">

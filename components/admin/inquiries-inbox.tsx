@@ -86,7 +86,8 @@ export function InquiriesInbox({ inquiries }: { inquiries: Inquiry[] }) {
           </select>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* `relative` keeps absolutely positioned children (the sr-only "Actions" label) inside the scroller */}
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[860px] border-collapse text-sm">
             <thead>
               <tr className="bg-[#FBFAF6] text-left text-xs tracking-[.06em] text-muted uppercase dark:bg-background">

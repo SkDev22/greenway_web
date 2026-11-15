@@ -12,7 +12,9 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
         Skip to content
       </a>
       <Header />
-      <main id="main">{children}</main>
+      {/* overflow-x-clip: never let anything (e.g. a card waiting to slide in from the right) widen the page
+          on phones. Unlike `hidden`, `clip` doesn't create a scroll container, so sticky elements keep working. */}
+      <main id="main" className="overflow-x-clip">{children}</main>
       <Footer />
       <QuickContact />
     </>

@@ -24,7 +24,7 @@ export default function NotFound() {
   return (
     <>
       <Header />
-      <main id="main" className="container-page flex flex-col items-center py-16 text-center md:py-24">
+      <main id="main" className="container-page flex overflow-x-clip flex-col items-center py-16 text-center md:py-24">
         <span aria-hidden="true" className="relative mb-8 inline-flex size-24 items-center justify-center rounded-[28px] bg-deep">
           <svg viewBox="0 0 24 24" width="44" height="44" className="rotate-45 text-gold-light" fill="currentColor">
             <path d={PLANE_PATH} />

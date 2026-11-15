@@ -157,7 +157,7 @@ export const testimonials = [
 ] as const;
 
 export const faqs = [
-  { q: "Are consultations really free?", a: "Yes. Every consultation — in our Kurunegala office or online — is free and carries no obligation, not just the first one." },
+  { q: "Are consultations really free?", a: "Yes. Every consultation in our Kurunegala office or online is free and carries no obligation, not just the first one." },
   { q: "Which countries can you help me study in?", a: "Japan, Australia, New Zealand, the United Kingdom, Sweden, France, Canada and Ireland." },
   { q: "Do I need IELTS to apply for a student visa?", a: "Most destinations ask for an English test. Requirements differ by country and course; we will tell you exactly what applies to you." },
   { q: "Can parents apply for an Australian Guardian Visa?", a: "Yes. A parent or relative can apply to stay with a student under 18 studying in Australia. We guide the whole application." },
