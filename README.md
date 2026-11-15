@@ -43,3 +43,9 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zod.
 The site is English-only for now. The EN / සිංහල / தமிழ் switcher has been removed until translations are ready.
 The full plan (setup, translation workflow, typography, SEO and testing) is in
 [docs/LANGUAGE-IMPLEMENTATION.md](docs/LANGUAGE-IMPLEMENTATION.md).
+
+## Backend (planned)
+
+Form submissions are validated but not stored yet (`lib/inquiries.ts` only logs them), and the admin console uses sample data.
+The full plan (database, spam protection, email notifications, staff login, admin console, newsletter, privacy, deployment and testing) is in
+[docs/BACKEND-IMPLEMENTATION.md](docs/BACKEND-IMPLEMENTATION.md).
