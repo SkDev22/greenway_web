@@ -51,14 +51,14 @@ export function IeltsPopup() {
       onClose={() => (document.documentElement.style.overflow = "")}
       // Clicking the dimmed backdrop (the dialog element itself, outside the panel) closes it
       onClick={(e) => e.target === e.currentTarget && close()}
-      className="m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[1050px] overflow-hidden rounded-[28px] border border-white/60 bg-transparent p-0 text-foreground shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)] backdrop:bg-[#08241A]/75 backdrop:backdrop-blur-sm open:motion-safe:animate-popup-in"
+      className="m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[880px] overflow-hidden rounded-[24px] border border-white/60 bg-transparent p-0 text-foreground shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)] backdrop:bg-[#08241A]/75 backdrop:backdrop-blur-sm open:motion-safe:animate-popup-in"
     >
       <div className="grid max-h-[calc(100dvh-32px)] overflow-y-auto md:grid-cols-[minmax(0,46fr)_minmax(0,54fr)] md:overflow-hidden">
         {/* Left: photo + brand message */}
-        <div className="relative hidden min-h-[560px] overflow-hidden bg-deep md:block">
+        <div className="relative hidden min-h-[480px] overflow-hidden bg-deep md:block">
           {PHOTO ? (
             // Anchored to the top so the face and cap stay above the text overlay
-            <Image src={PHOTO} alt="" fill sizes="(min-width: 768px) 490px, 0px" placeholder="blur" className="object-cover object-top" />
+            <Image src={PHOTO} alt="" fill sizes="(min-width: 768px) 410px, 0px" placeholder="blur" className="object-cover object-top" />
           ) : (
             <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,#2E6B50_0%,#0B3B2C_60%)]">
               <div className="absolute -top-16 -left-16 size-72 rounded-full border border-white/10" />
@@ -66,18 +66,18 @@ export function IeltsPopup() {
             </div>
           )}
           <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_59_44/0.14)_0%,rgb(11_59_44/0)_28%,rgb(11_59_44/0.85)_68%,#0B3B2C_100%)]" />
-          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-10">
+          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-8">
             <span className="text-xs font-semibold tracking-[.16em] text-gold-light uppercase">Greenway Visa Center</span>
-            <p className="font-display text-[40px] leading-[1.1] font-bold text-white">Your International Journey Starts Here</p>
+            <p className="font-display text-[32px] leading-[1.1] font-bold text-white">Your International Journey Starts Here</p>
             <span aria-hidden="true" className="h-[3px] w-12 rounded-full bg-gold" />
-            <p className="max-w-[300px] text-[15px] leading-relaxed text-on-deep-muted">
+            <p className="max-w-[280px] text-sm leading-relaxed text-on-deep-muted">
               Professional guidance for your international education journey.
             </p>
           </div>
         </div>
 
         {/* Right: IELTS offer */}
-        <div className="relative flex flex-col bg-[linear-gradient(135deg,#FFFFFF_0%,#F4F8F5_55%,#E6F2EA_100%)] px-6 pt-14 pb-6 sm:px-10 md:px-14 md:pt-16 md:pb-10">
+        <div className="relative flex flex-col bg-[linear-gradient(135deg,#FFFFFF_0%,#F4F8F5_55%,#E6F2EA_100%)] px-6 pt-12 pb-5 sm:px-8 md:px-10 md:pt-12 md:pb-7">
           <button
             type="button"
             onClick={close}
@@ -92,15 +92,15 @@ export function IeltsPopup() {
             <span aria-hidden="true" className="h-px w-8 bg-gold" />
             New Batch Registration
           </span>
-          <h2 id="ielts-popup-h" className="mt-3 font-display text-[36px] leading-[1.05] font-bold text-heading sm:text-[46px]">
+          <h2 id="ielts-popup-h" className="mt-2.5 font-display text-[30px] leading-[1.05] font-bold text-heading sm:text-[38px]">
             IELTS Preparation <span className="block text-primary">Classes</span>
           </h2>
-          <span aria-hidden="true" className="mt-5 h-[3px] w-[72px] rounded-full bg-[linear-gradient(90deg,#C8962E,#F2C76B)]" />
-          <p id="ielts-popup-desc" className="mt-5 text-[15px] leading-relaxed text-muted">
+          <span aria-hidden="true" className="mt-4 h-[3px] w-[64px] rounded-full bg-[linear-gradient(90deg,#C8962E,#F2C76B)]" />
+          <p id="ielts-popup-desc" className="mt-4 text-sm leading-relaxed text-muted">
             Achieve your target IELTS score with professional training, individual guidance and comprehensive exam preparation.
           </p>
 
-          <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+          <ul className="mt-5 grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
             {features.map((f) => (
               <li key={f.title} className="flex items-start gap-3">
                 <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-white">
@@ -114,24 +114,24 @@ export function IeltsPopup() {
             ))}
           </ul>
 
-          <div className="mt-7 flex flex-col gap-4 rounded-2xl border border-border bg-white/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-col gap-3 rounded-xl border border-border bg-white/70 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <span className="text-[11px] font-semibold tracking-[.14em] text-muted uppercase">Call for registration</span>
-              <a href={contact.phoneHref} className="block font-display text-[26px] font-bold tracking-wide text-heading no-underline hover:text-primary">
+              <a href={contact.phoneHref} className="block font-display text-[22px] font-bold tracking-wide text-heading no-underline hover:text-primary">
                 {contact.phoneDisplay}
               </a>
             </div>
             <Link
               href="/contact?service=IELTS%20Preparation"
               onClick={close}
-              className="inline-flex h-12 items-center justify-center gap-3 rounded-[12px] bg-[linear-gradient(135deg,#0B3B2C,#17804A)] px-5 text-sm font-bold tracking-[.08em] text-white uppercase no-underline shadow-[0_12px_24px_-12px_rgb(23_128_74/0.8)] transition-transform hover:text-white motion-safe:hover:-translate-y-px"
+              className="inline-flex h-11 items-center justify-center gap-2.5 rounded-[12px] bg-[linear-gradient(135deg,#0B3B2C,#17804A)] px-5 text-sm font-bold tracking-[.08em] text-white uppercase no-underline shadow-[0_12px_24px_-12px_rgb(23_128_74/0.8)] transition-transform hover:text-white motion-safe:hover:-translate-y-px"
             >
               Contact us
               <ArrowRightIcon size={18} />
             </Link>
           </div>
 
-          <span className="mt-5 text-center text-[11px] tracking-[.2em] text-muted/80 uppercase">Greenway Visa Center</span>
+          <span className="mt-4 text-center text-[11px] tracking-[.2em] text-muted/80 uppercase">Greenway Visa Center</span>
         </div>
       </div>
     </dialog>
