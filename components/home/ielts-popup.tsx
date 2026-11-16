@@ -51,26 +51,26 @@ export function IeltsPopup() {
       onClose={() => (document.documentElement.style.overflow = "")}
       // Clicking the dimmed backdrop (the dialog element itself, outside the panel) closes it
       onClick={(e) => e.target === e.currentTarget && close()}
-      className="m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[880px] overflow-hidden rounded-[24px] border border-white/60 bg-transparent p-0 text-foreground shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)] backdrop:bg-[#08241A]/75 backdrop:backdrop-blur-sm open:motion-safe:animate-popup-in"
+      className="m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-220 overflow-hidden rounded-2xl border border-white/60 bg-transparent p-0 text-foreground shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)] backdrop:bg-[#08241A]/75 backdrop:backdrop-blur-sm open:motion-safe:animate-popup-in"
     >
       <div className="grid max-h-[calc(100dvh-32px)] overflow-y-auto md:grid-cols-[minmax(0,46fr)_minmax(0,54fr)] md:overflow-hidden">
         {/* Left: photo + brand message */}
-        <div className="relative hidden min-h-[480px] overflow-hidden bg-deep md:block">
+        <div className="relative hidden min-h-120 overflow-hidden bg-deep md:block">
           {PHOTO ? (
             // Anchored to the top so the face and cap stay above the text overlay
             <Image src={PHOTO} alt="" fill sizes="(min-width: 768px) 410px, 0px" placeholder="blur" className="object-cover object-top" />
           ) : (
             <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,#2E6B50_0%,#0B3B2C_60%)]">
               <div className="absolute -top-16 -left-16 size-72 rounded-full border border-white/10" />
-              <div className="absolute top-24 right-[-60px] size-48 rounded-full border border-white/10" />
+              <div className="absolute top-24 -right-15 size-48 rounded-full border border-white/10" />
             </div>
           )}
           <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_59_44/0.14)_0%,rgb(11_59_44/0)_28%,rgb(11_59_44/0.85)_68%,#0B3B2C_100%)]" />
           <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-8">
             <span className="text-xs font-semibold tracking-[.16em] text-gold-light uppercase">Greenway Visa Center</span>
             <p className="font-display text-[32px] leading-[1.1] font-bold text-white">Your International Journey Starts Here</p>
-            <span aria-hidden="true" className="h-[3px] w-12 rounded-full bg-gold" />
-            <p className="max-w-[280px] text-sm leading-relaxed text-on-deep-muted">
+            <span aria-hidden="true" className="h-0.75 w-12 rounded-full bg-gold" />
+            <p className="max-w-70 text-sm leading-relaxed text-on-deep-muted">
               Professional guidance for your international education journey.
             </p>
           </div>
@@ -95,7 +95,7 @@ export function IeltsPopup() {
           <h2 id="ielts-popup-h" className="mt-2.5 font-display text-[30px] leading-[1.05] font-bold text-heading sm:text-[38px]">
             IELTS Preparation <span className="block text-primary">Classes</span>
           </h2>
-          <span aria-hidden="true" className="mt-4 h-[3px] w-[64px] rounded-full bg-[linear-gradient(90deg,#C8962E,#F2C76B)]" />
+          <span aria-hidden="true" className="mt-4 h-0.5 w-16 rounded-full bg-[linear-gradient(90deg,#C8962E,#F2C76B)]" />
           <p id="ielts-popup-desc" className="mt-4 text-sm leading-relaxed text-muted">
             Achieve your target IELTS score with professional training, individual guidance and comprehensive exam preparation.
           </p>
@@ -124,7 +124,7 @@ export function IeltsPopup() {
             <Link
               href="/contact?service=IELTS%20Preparation"
               onClick={close}
-              className="inline-flex h-11 items-center justify-center gap-2.5 rounded-[12px] bg-[linear-gradient(135deg,#0B3B2C,#17804A)] px-5 text-sm font-bold tracking-[.08em] text-white uppercase no-underline shadow-[0_12px_24px_-12px_rgb(23_128_74/0.8)] transition-transform hover:text-white motion-safe:hover:-translate-y-px"
+              className="inline-flex h-11 items-center justify-center gap-2.5 rounded-md bg-[linear-gradient(135deg,#0B3B2C,#17804A)] px-5 text-sm font-bold tracking-[.08em] text-white uppercase no-underline shadow-[0_12px_24px_-12px_rgb(23_128_74/0.8)] transition-transform hover:text-white motion-safe:hover:-translate-y-px"
             >
               Contact us
               <ArrowRightIcon size={18} />
