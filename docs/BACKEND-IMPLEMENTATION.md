@@ -4,6 +4,8 @@
 **Goal:** save every enquiry safely, notify staff straight away, and give staff a secure console to manage enquiries and newsletter sign-ups.
 **Status:** planned. The forms work and validate input, but submissions are only logged to the server console and then lost.
 
+> **Scope and order are set by [BACKEND-PLAN.md](BACKEND-PLAN.md)**, which adds the admin-editable content (site settings, IELTS batches, promotions, testimonials, team, FAQs). This guide is the how-to for the core parts. Its phase numbers differ from the plan's; follow the plan's order.
+
 This guide is for two groups:
 
 - **Greenway owners and staff:** read [1. What the backend does](#1-what-the-backend-does-in-plain-terms), [2. Decisions and accounts](#2-decisions-and-accounts-to-set-up-first), [12. Privacy and data protection](#12-privacy-and-data-protection) and [16. Go-live checklist](#16-go-live-checklist).
@@ -80,7 +82,6 @@ All have free tiers that are enough at launch. Check each provider's current pri
 | **Neon** | PostgreSQL database | neon.tech (or install it from the Vercel Marketplace) |
 | **Resend** | Sending email | resend.com |
 | **Cloudflare** | Turnstile bot protection (free, and no puzzles for visitors) | dash.cloudflare.com → Turnstile |
-| **Upstash** | Redis for rate limiting (optional, see §6.3) | upstash.com (or the Vercel Marketplace) |
 | **Domain registrar** | `greenwayvisacenter.lk` DNS records | Your `.lk` registrar |
 
 Create the accounts with a business email the company controls, not a personal one, and give at least two people access.
@@ -138,7 +139,7 @@ Next.js on Vercel (region: Singapore)
 | Auth | **Better Auth** with its Drizzle adapter and `admin` plugin | Email and password login, roles, sessions, built-in login rate limiting. It runs inside the app. |
 | Email | **Resend** + **React Email** | Simple API. Templates are React components. |
 | Bot protection | **Cloudflare Turnstile** | Free and privacy-friendly. Usually invisible to visitors. |
-| Rate limiting | **Upstash Ratelimit** (or a Postgres fallback) | Stops floods from one IP address. |
+| Rate limiting | **A small Postgres table** (`rate_limits`) | Stops floods from one IP address, with no extra service to run or pay for. |
 | Background work | `after()` from `next/server` | Sends email after the visitor already has the response, so a slow email never blocks or breaks the form. |
 | Scheduled jobs | **Vercel Cron** | Daily retention clean-up |
 
@@ -357,7 +358,7 @@ Design notes:
 
 - **Statuses match the existing console UI** (`New`, `Contacted`, `In progress`, `Closed`). `closedReason` records why an enquiry was closed, so you can later report how many enquiries became students.
 - **Two phone columns:** the original is shown to staff; the `+94…` version builds `wa.me` links and finds repeat enquirers.
-- **No IP address is stored.** Rate limiting uses Redis with a short expiry, which follows the principle of collecting the minimum.
+- **No raw IP address is stored.** Rate limiting keeps only a one-way hash of the IP, for one day, which follows the principle of collecting the minimum.
 - Store times as `timestamptz` (UTC) and show them in `Asia/Colombo`.
 
 ### 5.6 Generate and run the first migration
@@ -517,26 +518,42 @@ A token can be used only once. After a failed submit, reset the widget (`ref.cur
 
 ### 6.3 Rate limiting
 
-**Option A (recommended): Upstash Redis**
+Rate limiting uses the **same PostgreSQL database**. There's no Redis and no extra service. At this site's traffic (a few dozen submissions a day) one tiny table is plenty.
 
-```bash
-npm install @upstash/ratelimit @upstash/redis
+Add the table to `lib/db/schema.ts`, then generate and run a migration:
+
+```ts
+import { integer, primaryKey } from "drizzle-orm/pg-core";
+
+/** One row per (form + hashed IP, time window). Rows older than a day are deleted by the daily cron (§11.1). */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").notNull(),                       // e.g. "enquiry:3f9a…" (hashed IP, never the raw IP)
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    count: integer("count").notNull().default(1),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
+);
 ```
 
+Add one secret to `.env.local` (any long random string). It's used to hash IP addresses so the raw IP is never stored:
+
 ```bash
-UPSTASH_REDIS_REST_URL="https://....upstash.io"
-UPSTASH_REDIS_REST_TOKEN="..."
+HASH_SECRET="<32+ random characters>"
 ```
 
-**Option B (no extra service):** before inserting, count the enquiries from the same `phone_e164` in the last hour and reject if there are more than 3. It is less thorough (it can't stop random numbers), but Turnstile covers most of that.
+A second, free check: before inserting an enquiry, count enquiries from the same `phone_e164` in the last hour and refuse a 4th.
 
 ### 6.4 `lib/spam.ts`
 
 ```ts
 import "server-only";
+import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
-import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
+import { sql } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { rateLimits } from "@/lib/db/schema";
 
 export async function clientIp(): Promise<string> {
   const h = await headers();
@@ -556,24 +573,28 @@ export async function verifyTurnstile(token: string | null | undefined, ip?: str
   }
 }
 
-let limiter: Ratelimit | null = null;
-function getLimiter() {
-  if (!process.env.UPSTASH_REDIS_REST_URL) return null; // not configured: skip (e.g. local dev)
-  limiter ??= new Ratelimit({
-    redis: Redis.fromEnv(),
-    limiter: Ratelimit.slidingWindow(5, "10 m"), // 5 submissions per 10 minutes per IP and form
-    prefix: "gvc",
-  });
-  return limiter;
-}
+const WINDOW_MS = 10 * 60 * 1000; // 10-minute windows
+const LIMIT = 5;                    // max 5 submissions per form, per IP, per window
 
+/** Fixed-window counter in Postgres: one atomic upsert per submission. */
 export async function allowRequest(form: "enquiry" | "eligibility" | "newsletter", ip: string) {
-  const l = getLimiter();
-  if (!l) return true;
-  const { success } = await l.limit(`${form}:${ip}`);
-  return success;
+  const ipHash = createHmac("sha256", process.env.HASH_SECRET!).update(ip).digest("hex").slice(0, 32);
+  const windowStart = new Date(Math.floor(Date.now() / WINDOW_MS) * WINDOW_MS);
+
+  const [row] = await db
+    .insert(rateLimits)
+    .values({ key: `${form}:${ipHash}`, windowStart, count: 1 })
+    .onConflictDoUpdate({
+      target: [rateLimits.key, rateLimits.windowStart],
+      set: { count: sql`${rateLimits.count} + 1` },
+    })
+    .returning({ count: rateLimits.count });
+
+  return row.count <= LIMIT;
 }
 ```
+
+If the database is unreachable, this throws, and so would saving the enquiry. The form shows its normal "couldn't send, WhatsApp us" message either way.
 
 ### 6.5 Use it in the actions
 
@@ -771,7 +792,9 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 7, // 7 days
     updateAge: 60 * 60 * 24,     // refresh daily while in use
   },
-  rateLimit: { enabled: true },  // slows down password guessing
+  // Slows down password guessing. "database" storage works on serverless, where memory isn't shared
+  // between requests. The CLI in §8.2 then also generates a `rateLimit` table.
+  rateLimit: { enabled: true, storage: "database" },
   plugins: [
     admin({ defaultRole: "consultant", adminRoles: ["admin"] }),
     nextCookies(), // must be last: lets server actions set the session cookie
@@ -1308,7 +1331,7 @@ Either way, every newsletter must include the business address and an unsubscrib
 ```ts
 import { and, eq, lt, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { inquiries, newsletterSubscribers } from "@/lib/db/schema";
+import { inquiries, newsletterSubscribers, rateLimits } from "@/lib/db/schema";
 
 const RETENTION_YEARS = 3; // must match the Privacy Policy
 
@@ -1327,6 +1350,9 @@ export async function GET(req: Request) {
   await db
     .delete(newsletterSubscribers)
     .where(and(eq(newsletterSubscribers.status, "pending"), lt(newsletterSubscribers.createdAt, sql`now() - interval '30 days'`)));
+
+  // Rate-limit counters only matter for minutes; keep at most a day
+  await db.delete(rateLimits).where(lt(rateLimits.windowStart, sql`now() - interval '1 day'`));
 
   console.info("[retention] deleted inquiries:", removed.length);
   return Response.json({ deleted: removed.length });
@@ -1375,7 +1401,7 @@ What the system above already does:
 **Update the Privacy Policy** ([app/(site)/privacy/page.tsx](../app/(site)/privacy/page.tsx)) before launch:
 
 - [ ] Replace the retention placeholder with your chosen period (for example, "up to 3 years after your enquiry is closed").
-- [ ] List the service providers that process data for you, and where: **Vercel** (hosting), **Neon** (database, Singapore), **Resend** (email), **Cloudflare** (bot protection), **Upstash** (rate limiting, no personal data stored long-term).
+- [ ] List the service providers that process data for you, and where: **Vercel** (hosting), **Neon** (database, Singapore), **Resend** (email), **Cloudflare** (bot protection).
 - [ ] State that data is stored outside Sri Lanka (Singapore), with appropriate safeguards.
 - [ ] Explain how to contact you for access and deletion requests.
 - [ ] Mention the Turnstile security check in the cookies section.
@@ -1486,7 +1512,7 @@ Run them against a **Neon test branch** with the Turnstile test keys and `STAFF_
 - [ ] Login redirects only to `/admin…` paths (no open redirect).
 - [ ] CSV export guards against formula injection and is admin-only.
 - [ ] Emails are built with React Email, which escapes input.
-- [ ] Rate limiting is on for forms (Upstash) and login (Better Auth).
+- [ ] Rate limiting is on for forms (`rate_limits` table) and login (Better Auth, `storage: "database"`).
 - [ ] 2FA is on for all provider accounts, and ideally for console admins.
 - [ ] `/admin` is no-indexed and disallowed in `robots.txt` (already done).
 - [ ] Optional: security headers in `next.config.ts` (`X-Frame-Options: DENY` for `/admin`, `Referrer-Policy`, `Permissions-Policy`). If you add a Content-Security-Policy, allow `challenges.cloudflare.com` (Turnstile) and `www.google.com` (Maps embed).
@@ -1542,8 +1568,7 @@ These map to the greyed-out console links and features mentioned on the site.
 | `DATABASE_URL` | 1 | `postgresql://…-pooler…/neondb?sslmode=require` | No | Use the pooled URL |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | 2 | `0x4AAAA…` | **Yes** | Test key in dev: `1x00000000000000000000AA` |
 | `TURNSTILE_SECRET_KEY` | 2 | `0x4AAAA…` | No | Test key in dev: `1x0000000000000000000000000000000AA` |
-| `UPSTASH_REDIS_REST_URL` | 2 | `https://….upstash.io` | No | Optional; rate limiting is skipped if unset |
-| `UPSTASH_REDIS_REST_TOKEN` | 2 | `…` | No | |
+| `HASH_SECRET` | 2 | 32+ random characters | No | Hashes IP addresses for rate limiting |
 | `RESEND_API_KEY` | 3 | `re_…` | No | Sending-only key |
 | `EMAIL_FROM` | 3 | `Greenway Visa Center <enquiries@mail.greenwayvisacenter.lk>` | No | Must use the verified domain |
 | `EMAIL_REPLY_TO` | 3 | `info@greenwayvisacenter.lk` | No | |
@@ -1560,8 +1585,7 @@ These map to the greyed-out console links and features mentioned on the site.
 DATABASE_URL=
 NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
-UPSTASH_REDIS_REST_URL=
-UPSTASH_REDIS_REST_TOKEN=
+HASH_SECRET=
 RESEND_API_KEY=
 EMAIL_FROM=
 EMAIL_REPLY_TO=

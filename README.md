@@ -49,3 +49,4 @@ The full plan (setup, translation workflow, typography, SEO and testing) is in
 Form submissions are validated but not stored yet (`lib/inquiries.ts` only logs them), and the admin console uses sample data.
 The full plan (database, spam protection, email notifications, staff login, admin console, newsletter, privacy, deployment and testing) is in
 [docs/BACKEND-IMPLEMENTATION.md](docs/BACKEND-IMPLEMENTATION.md).
+The agreed scope (including what staff can edit in the admin panel) and build order are in [docs/BACKEND-PLAN.md](docs/BACKEND-PLAN.md).

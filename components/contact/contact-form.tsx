@@ -4,7 +4,10 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { submitEnquiry, type EnquiryField, type EnquiryState } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Field, RadioPill, inputClass } from "@/components/ui/field";
+import { Honeypot } from "@/components/ui/honeypot";
+import { TurnstileField, type TurnstileHandle } from "@/components/ui/turnstile-field";
 import { AlertCircleIcon, AlertTriangleIcon, CheckIcon, SpinnerIcon } from "@/components/icons";
+import { formMessage } from "@/lib/form-messages";
 import { contact, contactMethods, enquiryServices } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -19,15 +22,18 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
 function EnquiryForm({ defaultService, onReset }: { defaultService?: string; onReset: () => void }) {
   const [state, action, pending] = useActionState(submitEnquiry, initial);
   const alertRef = useRef<HTMLDivElement>(null);
+  const turnstileRef = useRef<TurnstileHandle>(undefined);
 
   const errors = state.status === "error" ? state.errors : {};
   const values = state.status === "error" || state.status === "server-error" ? state.values : {};
   const errorCount = Object.keys(errors).length;
-  const err = (f: EnquiryField) => errors[f];
+  const err = (f: EnquiryField) => (errors[f] ? formMessage(errors[f]) : undefined);
   const invalid = (f: EnquiryField) => (errors[f] ? true : undefined);
 
   useEffect(() => {
     if (state.status === "error" || state.status === "server-error") alertRef.current?.focus();
+    // A bot-check token works once; get a fresh one after a failed attempt
+    if (state.status === "server-error") turnstileRef.current?.reset();
   }, [state]);
 
   if (state.status === "success") {
@@ -58,7 +64,8 @@ function EnquiryForm({ defaultService, onReset }: { defaultService?: string; onR
   const method = values.method ?? "WhatsApp";
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-[18px]">
+    <form action={action} noValidate className="relative flex flex-col gap-[18px]">
+      <Honeypot />
       <h2 id="form-h" className="font-display text-[28px] text-heading">Send us an enquiry</h2>
 
       {state.status === "error" && (
@@ -72,9 +79,15 @@ function EnquiryForm({ defaultService, onReset }: { defaultService?: string; onR
       {state.status === "server-error" && (
         <div ref={alertRef} tabIndex={-1} role="alert" className="flex items-start gap-3 rounded-[14px] border border-error-border bg-error-bg px-4 py-3.5 text-sm text-error-foreground">
           <AlertTriangleIcon size={20} className="text-error" />
-          <span>
-            <strong>We couldn&apos;t send your enquiry.</strong> Your details are saved — try again, or WhatsApp us on {contact.whatsappDisplay}.
-          </span>
+          {state.code === "sendFailed" ? (
+            <span>
+              <strong>We couldn&apos;t send your enquiry.</strong> Your details are still here — try again, or WhatsApp us on {contact.whatsappDisplay}.
+            </span>
+          ) : (
+            <span>
+              <strong>{formMessage(state.code)}</strong> Need us sooner? WhatsApp {contact.whatsappDisplay}.
+            </span>
+          )}
         </div>
       )}
 
@@ -125,6 +138,9 @@ function EnquiryForm({ defaultService, onReset }: { defaultService?: string; onR
         </label>
         {err("consent") && <span id="c-consent-e" className="text-[13px] text-error">{err("consent")}</span>}
       </div>
+
+      {/* Usually invisible; only shows a checkbox if Cloudflare needs the visitor to confirm they're human */}
+      <TurnstileField ref={turnstileRef} />
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} className={cn("px-7", pending && "disabled:bg-primary disabled:text-on-primary disabled:opacity-85")}>

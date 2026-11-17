@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { subscribeNewsletter, type NewsletterState } from "@/app/actions";
 import { Button } from "@/components/ui/button";
+import { Honeypot } from "@/components/ui/honeypot";
+import { formMessage } from "@/lib/form-messages";
 
 const initial: NewsletterState = { status: "idle" };
 
@@ -10,7 +12,8 @@ export function NewsletterForm() {
   const [state, action, pending] = useActionState(subscribeNewsletter, initial);
 
   return (
-    <form action={action} aria-labelledby="nl-h" className="flex flex-col gap-2.5" noValidate>
+    <form action={action} aria-labelledby="nl-h" className="relative flex flex-col gap-2.5" noValidate>
+      <Honeypot />
       <h2 id="nl-h" className="mb-1 text-sm font-semibold tracking-[.08em] text-white uppercase">
         Visa updates by email
       </h2>
@@ -32,7 +35,7 @@ export function NewsletterForm() {
         </Button>
       </div>
       <p id="nl-status" role="status" aria-live="polite" className="min-h-5 text-[13px] text-gold-light">
-        {state.status === "error" && state.message}
+        {state.status === "error" && formMessage(state.code)}
         {state.status === "success" && "Thanks — you’re subscribed to visa updates."}
       </p>
     </form>

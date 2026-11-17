@@ -1,6 +1,13 @@
 import "server-only";
+import { after } from "next/server";
+import { and, count, eq, gte } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { inquiries, inquiryEvents } from "@/lib/db/schema";
+import { notifyNewInquiry } from "@/lib/email";
+import { toE164 } from "@/lib/phone";
 
 export type InquirySource = "Contact" | "Eligibility" | "Booking" | "IELTS";
+export type InquiryMethod = "WhatsApp" | "Call" | "Email";
 
 export type NewInquiry = {
   source: InquirySource;
@@ -8,18 +15,54 @@ export type NewInquiry = {
   phone: string;
   email?: string;
   service: string;
-  method: string;
+  method: InquiryMethod;
   message?: string;
   answers?: Record<string, string>;
+  /** The visitor agreed to be contacted (consent checkbox or consent wording at submit) */
+  consent: boolean;
+  locale?: string;
 };
 
+/** Max enquiries from one phone number per hour (on top of the per-IP rate limit). */
+const MAX_PER_PHONE_PER_HOUR = 3;
+
+export async function tooManyFromPhone(phone: string): Promise<boolean> {
+  const since = new Date(Date.now() - 60 * 60 * 1000);
+  const [{ n }] = await db
+    .select({ n: count() })
+    .from(inquiries)
+    .where(and(eq(inquiries.phoneE164, toE164(phone)), gte(inquiries.createdAt, since)));
+  return n >= MAX_PER_PHONE_PER_HOUR;
+}
+
 /**
- * Persist an inquiry and notify staff.
- * TODO: replace with your database (e.g. Postgres via Drizzle/Prisma) and an
- * email/WhatsApp notification. Throwing here shows the form's "couldn't send" state.
+ * Store an inquiry and queue the email notifications.
+ * Throws if the database write fails; the form then shows "couldn't send"
+ * and keeps what the visitor typed so they can try again.
  */
-export async function saveInquiry(inquiry: NewInquiry): Promise<{ ref: string }> {
-  const ref = `GVC-${Math.floor(1000 + Math.random() * 9000)}`;
-  console.info("[inquiry]", ref, inquiry);
-  return { ref };
+export async function saveInquiry(input: NewInquiry): Promise<{ ref: string }> {
+  const [row] = await db
+    .insert(inquiries)
+    .values({
+      source: input.source,
+      name: input.name,
+      phone: input.phone,
+      phoneE164: toE164(input.phone),
+      email: input.email || null,
+      service: input.service,
+      method: input.method,
+      message: input.message || null,
+      answers: input.answers ?? null,
+      locale: input.locale ?? "en",
+      consentAt: input.consent ? new Date() : null,
+    })
+    .returning({ id: inquiries.id, ref: inquiries.ref });
+
+  await db.insert(inquiryEvents).values({ inquiryId: row.id, type: "created" });
+
+  // Runs after the response is sent: a slow or failing email never affects the visitor,
+  // and the enquiry is already safe in the database.
+  after(() => notifyNewInquiry({ ...input, ref: row.ref }));
+
+  return { ref: row.ref };
 }

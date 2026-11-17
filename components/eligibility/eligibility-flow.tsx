@@ -8,6 +8,9 @@ import { submitEligibility } from "@/app/actions";
 import { Brand } from "@/components/site/brand";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/field";
+import { Honeypot } from "@/components/ui/honeypot";
+import { TurnstileField, type TurnstileHandle } from "@/components/ui/turnstile-field";
+import { formMessage } from "@/lib/form-messages";
 import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, ClockIcon, CloseIcon, PhoneIcon, ShieldCheckIcon, SpinnerIcon, WhatsAppIcon } from "@/components/icons";
 import { contact } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -65,6 +68,9 @@ export function EligibilityFlow({ initialGoal }: { initialGoal?: string }) {
   const [emailErr, setEmailErr] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [botToken, setBotToken] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState("");
+  const turnstileRef = useRef<TurnstileHandle>(undefined);
   const headingRef = useRef<HTMLHeadingElement>(null);
   // 1 = moving forward, -1 = going back (sets the slide direction)
   const [dir, setDir] = useState(1);
@@ -90,9 +96,22 @@ export function EligibilityFlow({ initialGoal }: { initialGoal?: string }) {
       if (badPhone || badEmail) return;
       setSubmitError(null);
       startTransition(async () => {
-        const res = await submitEligibility({ name, phone, email: method === "Email" ? email : undefined, method, answers });
+        const res = await submitEligibility({
+          name,
+          phone,
+          email: method === "Email" ? email : undefined,
+          method,
+          answers,
+          turnstileToken: botToken ?? undefined,
+          company: honeypot,
+        });
         if (res.ok) setStep((s) => s + 1);
-        else setSubmitError(res.error);
+        else {
+          setSubmitError(formMessage(res.code));
+          // A bot-check token works once; get a fresh one for the retry
+          setBotToken(null);
+          turnstileRef.current?.reset();
+        }
       });
       return;
     }
@@ -324,11 +343,16 @@ export function EligibilityFlow({ initialGoal }: { initialGoal?: string }) {
                   )}
                 </AnimatePresence>
                 <p className="text-[13px] leading-normal text-muted">
-                  We only use this to contact you about your enquiry. <a href="/privacy" target="_blank">Privacy Policy</a>
+                  By sending, you agree that we can contact you about this enquiry. We use your details only for that.{" "}
+                  <a href="/privacy" target="_blank">Privacy Policy</a>
                 </p>
+                <div className="relative">
+                  <Honeypot value={honeypot} onChange={setHoneypot} />
+                  <TurnstileField ref={turnstileRef} onToken={setBotToken} />
+                </div>
                 {submitError && (
                   <p role="alert" className="rounded-[14px] border border-error-border bg-error-bg px-4 py-3 text-sm text-error-foreground">
-                    {submitError}
+                    {submitError} Need us sooner? WhatsApp {contact.whatsappDisplay}.
                   </p>
                 )}
               </>
