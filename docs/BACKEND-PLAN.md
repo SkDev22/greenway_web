@@ -37,7 +37,7 @@ The admin panel will have ten areas:
 Dashboard · Inquiries · IELTS · Promotions · Content · Site settings · Newsletter · Staff · Activity log · System
 ```
 
-**Estimated effort:** about 15–19 working days for everything in Phases 1–7. You can go live after Phase 1, with enquiries saved and staff emailed, about 3 days in.
+**Estimated effort:** about 19–24 working days for everything in Phases 1–8. You can go live after Phase 1, with enquiries saved and staff emailed, about 3 days in.
 
 ---
 
@@ -92,7 +92,7 @@ I went through every page and data file. Everything that currently needs a code 
 | Privacy Policy and Terms | Legal text should be reviewed before it changes; a code change gives a review step and history. Fill the remaining placeholders (`[Publish date]`, retention period, fees) once, now. |
 | Navigation, page layout, design | Structural |
 | The destination count ("8 study destinations") | **Calculated** from the destinations list, so it updates itself when a destination is added |
-| Blog posts | Stay in code at first. Admin blog editing is an optional later phase (§8, Phase 8). |
+| Blog posts | Stay in code at first. Admin blog editing is an optional later phase (§8, Phase 9). |
 
 ### 3.4 Small inconsistencies to fix along the way
 
@@ -118,11 +118,11 @@ I went through every page and data file. Everything that currently needs a code 
 │   ├─ Testimonials
 │   ├─ Team
 │   └─ FAQs
+├─ Eligibility check      questions, “show only if” rules, results, preview, publish, versions
 ├─ Site settings
 │   ├─ Contact & social
 │   ├─ Opening hours & closures
 │   ├─ Key figures
-│   ├─ Eligibility options
 │   └─ Notifications      who receives new-enquiry emails
 ├─ Newsletter             subscribers, export
 ├─ Staff                  accounts and roles (admins only)
@@ -193,7 +193,7 @@ I went through every page and data file. Everything that currently needs a code 
 | Contact & social | Office phone, WhatsApp number, email, address, Google Maps link, map embed link, Facebook, Instagram, TikTok |
 | Opening hours & closures | Hours for each day (open, close or closed), and **closures**: a date or date range plus a message, such as "Closed for Vesak Poya". During a closure the contact page and footer show the message, and Google's opening hours data is updated. |
 | Key figures | Years of Greenway Group heritage ("40+") and any other headline numbers |
-| Eligibility options | The budget bands shown in the eligibility check (replacing `[AMOUNT]`) |
+| ~~Eligibility options~~ | Moved to **Admin → Eligibility check** (Phase 5), where every question and answer is editable |
 | Notifications | Email addresses that receive new-enquiry alerts |
 
 Every field is checked before saving. For example, phone numbers must be valid Sri Lankan numbers, and a closure's end date can't be before its start date.
@@ -226,7 +226,9 @@ Four roles:
 | Inquiries: export, delete | ✅ | ✅ | — | — |
 | IELTS batches | ✅ | ✅ | ✅ view, confirm registrations | ✅ |
 | Promotions, Content (testimonials, team, FAQs) | ✅ | ✅ | — | ✅ |
-| Site settings: contact, hours, figures, eligibility | ✅ | ✅ | — | ✅ |
+| Site settings: contact, hours, figures | ✅ | ✅ | — | ✅ |
+| Eligibility check: edit draft, preview | ✅ | ✅ | — | ✅ |
+| Eligibility check: publish | ✅ | ✅ | — | — |
 | Site settings: notifications | ✅ | ✅ | — | — |
 | Newsletter: view | ✅ | ✅ | — | ✅ |
 | Newsletter: export | ✅ | ✅ | — | — |
@@ -293,7 +295,8 @@ Uploaded images (popup, team, testimonials) are stored in **Vercel Blob**, which
 | `inquiries` | Every enquiry. Also `locale` (for future languages, default `en`) and `ielts_batch_id`. | 1 |
 | `inquiry_events` | Timeline: created, status change, note, assignment | 1 |
 | `rate_limits` | Hashed IP + time window + count (deleted after 1 day) | 1 |
-| `site_settings` | One row per settings group (`contact`, `hours`, `figures`, `eligibility`, `notifications`), stored as checked JSON | 4 |
+| `site_settings` | One row per settings group (`contact`, `hours`, `figures`, `notifications`), stored as checked JSON | 4 |
+| `eligibility_forms` | Versions of the eligibility check (draft, published, archived) as validated JSON; enquiries store `eligibility_result` and `eligibility_version` | 5 |
 | `closures` | Start date, end date, message | 4 |
 | `ielts_batches` | Name, dates, schedule, mode, seats, fee, show-fee, registration open | 4 |
 | *(on `inquiries`)* `ielts_batch_id`, `ielts_registration` | Batch chosen on the contact form and seat status (requested, confirmed, cancelled). Stored on the enquiry: one enquiry = one seat request | 4 |
@@ -340,11 +343,12 @@ Each phase ends with something working that can be deployed.
 | **2** | **Admin access** | Staff login, roles, Staff page, admin shell with real navigation, Dashboard skeleton, activity log, "My account" (password, optional 2FA) | 2 days |
 | **3** | **Inquiries console** | Real inbox: filters in the URL, detail panel, status, notes, assign, timeline, CSV export, delete. Sample data removed. | 2–3 days |
 | **4** | **Site settings + IELTS** | Settings framework with caching and defaults; Contact, Hours & closures, Key figures, Eligibility options, Notifications; IELTS batches and registrations; every `[START DATE]` and `[AMOUNT]` replaced by live data | 3–4 days |
-| **5** | **Promotions + content** | Popup manager (schedule, frequency, preview, link to IELTS); optional top banner; Testimonials, Team, FAQs; image uploads | 3–4 days |
-| **6** | **Newsletter** | Double opt-in, confirm and unsubscribe links, subscriber list and export | 1 day |
-| **7** | **Privacy and go-live** | Daily retention clean-up, Privacy Policy updated, security checks, backups drill, monitoring, final tests, production launch | 1–2 days |
-| | **Total** | | **about 15–19 days** |
-| 8 | *Optional later* | Blog editor in admin, appointment booking, WhatsApp alerts to staff, simple reports | separately estimated |
+| **5** | **Eligibility check builder** | Questions with “show only if” conditions, result rules (first match wins, default last), test tool, draft → preview → publish (admins), version history and restore, `?goal=` link names for ads; each enquiry stores the result and form version. Replaces the budget options in Site settings. | 4–5 days |
+| **6** | **Promotions + content** | Popup manager (schedule, frequency, preview, link to IELTS); optional top banner; Testimonials, Team, FAQs; image uploads | 3–4 days |
+| **7** | **Newsletter** | Double opt-in, confirm and unsubscribe links, subscriber list and export | 1 day |
+| **8** | **Privacy and go-live** | Daily retention clean-up, Privacy Policy updated, security checks, backups drill, monitoring, final tests, production launch | 1–2 days |
+| | **Total** | | **about 19–24 days** |
+| 9 | *Optional later* | Blog editor in admin, appointment booking, WhatsApp alerts to staff, simple reports | separately estimated |
 
 **Before Phase 1, from you:**
 - A Neon project (Singapore region) with its connection string in `.env.local`
@@ -366,8 +370,8 @@ The domain email can come slightly later; for local testing we can use Resend's 
 | 2 | Popup frequency | **Once per day** by default. It's a setting, so it can be switched to every visit or once per session. |
 | 3 | IELTS seats | **Automatic.** Seats left = seats − confirmed registrations; staff confirm each registration. |
 | 4 | IELTS fee on the website | A **show or hide setting on each batch** |
-| 5 | Top banner | **Build it** with the popup manager (Phase 5) |
-| 6 | Blog editing in admin | **Later** (optional Phase 8) |
+| 5 | Top banner | **Build it** with the popup manager (Phase 6) |
+| 6 | Blog editing in admin | **Later** (optional Phase 9) |
 | 7 | Retention period for closed enquiries | **3 years**, adjustable on the System page; confirm with your advisor before launch |
 | 8 | Who receives enquiry emails | **A shared inbox + the office manager**, editable under Site settings → Notifications. Until the business email exists, alerts go to the developer's address. |
 | 9 | Language readiness | **Now:** a `locale` column on enquiries and error codes in form responses from Phase 1 |
@@ -398,6 +402,6 @@ Until then:
 
 - Editing service and destination pages in the admin panel (they stay in code; can move later)
 - Editing the Privacy Policy and Terms in the admin panel (legal text stays under review in code)
-- Appointment booking (Cal.com or custom), WhatsApp Business API alerts, reports: optional Phase 8
+- Appointment booking (Cal.com or custom), WhatsApp Business API alerts, reports: optional Phase 9
 - Sinhala and Tamil content: see [LANGUAGE-IMPLEMENTATION.md](LANGUAGE-IMPLEMENTATION.md). The admin panel itself stays in English.
 - A mobile app

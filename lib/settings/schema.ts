@@ -76,15 +76,6 @@ export const figuresSchema = z.object({
 });
 export type FiguresSettings = z.infer<typeof figuresSchema>;
 
-/* ---------- Eligibility check ---------- */
-
-export const eligibilitySchema = z.object({
-  budgetOptions: z
-    .array(z.string().trim().min(1).max(60))
-    .min(2, "Add at least two budget options")
-    .max(8, "Use at most eight options"),
-});
-export type EligibilitySettings = z.infer<typeof eligibilitySchema>;
 
 /* ---------- Notifications ---------- */
 
@@ -99,7 +90,6 @@ export const SETTINGS_SCHEMAS = {
   contact: contactSchema,
   hours: hoursSchema,
   figures: figuresSchema,
-  eligibility: eligibilitySchema,
   notifications: notificationsSchema,
 } as const;
 export type SettingsKey = keyof typeof SETTINGS_SCHEMAS;
@@ -125,10 +115,6 @@ export const SETTINGS_DEFAULTS: SiteSettings = {
     note: "Closed Sundays & public holidays",
   },
   figures: { heritageYears: 40 },
-  eligibility: {
-    // Review and edit in Admin → Site settings → Eligibility check
-    budgetOptions: ["Need a scholarship", "Up to LKR 5 million", "LKR 5 million or more", "Not sure yet"],
-  },
   notifications: { staffEmails: [] },
 };
 

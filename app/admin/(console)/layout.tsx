@@ -19,6 +19,7 @@ export default async function ConsoleLayout({ children }: Readonly<{ children: R
         { label: "Dashboard", href: "/admin", icon: "grid", show: can(staff.role, "dashboard.view") },
         { label: "Inquiries", href: "/admin/inquiries", icon: "inbox", show: can(staff.role, "inquiries.view") },
         { label: "IELTS batches", href: "/admin/ielts", icon: "book", show: can(staff.role, "ielts.manage") || can(staff.role, "ielts.registrations") },
+        { label: "Eligibility check", href: "/admin/eligibility", icon: "compass", show: can(staff.role, "eligibility.edit") },
         { label: "Site settings", href: "/admin/settings", icon: "sliders", show: can(staff.role, "settings.manage") },
         { label: "Staff", href: "/admin/staff", icon: "users", show: can(staff.role, "staff.manage") },
         { label: "Activity log", href: "/admin/activity", icon: "activity", show: can(staff.role, "activity.view") },

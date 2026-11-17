@@ -14,7 +14,7 @@ import { deriveContact, SETTINGS_DEFAULTS, SETTINGS_SCHEMAS, type ContactInfo, t
  * - If the database is unreachable, the site uses the defaults instead of failing.
  */
 
-export const CACHE_TAGS = { settings: "site-settings", closures: "closures", ielts: "ielts" } as const;
+export const CACHE_TAGS = { settings: "site-settings", closures: "closures", ielts: "ielts", eligibility: "eligibility" } as const;
 
 /* ---------- Settings ---------- */
 

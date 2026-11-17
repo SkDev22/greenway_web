@@ -1,11 +1,10 @@
 import { Body, Button, Column, Container, Head, Heading, Hr, Html, Preview, Row, Section, Text } from "@react-email/components";
-import { ANSWER_LABELS } from "@/lib/eligibility";
+import { answerEntries } from "@/lib/eligibility";
 import type { NewInquiry } from "@/lib/inquiries";
 
 /** Staff alert for a new enquiry. React Email escapes all values, so visitor input can't inject HTML. */
 
 type Props = NewInquiry & { ref: string; phoneE164: string; adminUrl: string };
-
 
 const colors = { deep: "#0B3B2C", primary: "#17804A", muted: "#5B6B63", border: "#E6E2D8", bg: "#F6F5F1", whatsapp: "#1FA855" };
 
@@ -21,7 +20,7 @@ function Field({ label, value }: { label: string; value?: string | null }) {
 
 export default function NewInquiryEmail(p: Props) {
   const wa = `https://wa.me/${p.phoneE164.replace(/^\+/, "")}`;
-  const answers = p.answers ? Object.entries(p.answers).filter(([, v]) => v) : [];
+  const answers = answerEntries(p.answers);
 
   return (
     <Html lang="en">
@@ -54,7 +53,7 @@ export default function NewInquiryEmail(p: Props) {
             <Section style={{ marginTop: 12 }}>
               <Text style={{ margin: "0 0 8px", color: colors.muted, fontSize: 13 }}>Eligibility answers</Text>
               {answers.map(([k, v]) => (
-                <Field key={k} label={ANSWER_LABELS[k] ?? k} value={v} />
+                <Field key={k} label={k} value={v} />
               ))}
             </Section>
           )}

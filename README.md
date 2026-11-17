@@ -50,3 +50,4 @@ Form submissions are validated but not stored yet (`lib/inquiries.ts` only logs 
 The full plan (database, spam protection, email notifications, staff login, admin console, newsletter, privacy, deployment and testing) is in
 [docs/BACKEND-IMPLEMENTATION.md](docs/BACKEND-IMPLEMENTATION.md).
 The agreed scope (including what staff can edit in the admin panel) and build order are in [docs/BACKEND-PLAN.md](docs/BACKEND-PLAN.md).
+Staff instructions for editing the eligibility check (questions, conditions, results, publishing) are in [docs/ELIGIBILITY-BUILDER-GUIDE.md](docs/ELIGIBILITY-BUILDER-GUIDE.md).

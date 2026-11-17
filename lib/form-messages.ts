@@ -14,6 +14,7 @@ export const FORM_MESSAGES = {
   verificationFailed: "The security check didn’t complete. Please wait a moment and try again.",
   tooManyRequests: "We’ve already received several messages from you. Please wait a while before sending another.",
   sendFailed: "We couldn’t send your details. Please try again.",
+  formChanged: "We’ve just updated this form. Please refresh the page and answer again. Sorry about that!",
 } as const;
 
 export type FormMessageCode = keyof typeof FORM_MESSAGES;

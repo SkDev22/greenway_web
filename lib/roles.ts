@@ -32,6 +32,10 @@ const PERMISSIONS = {
   "ielts.registrations": ["super_admin", "admin", "consultant"],
   "content.manage": ["super_admin", "admin", "content_editor"],
   "settings.manage": ["super_admin", "admin", "content_editor"],
+  /** Edit the eligibility check draft (questions, results) */
+  "eligibility.edit": ["super_admin", "admin", "content_editor"],
+  /** Publish it to the website: results are what people act on, so managers only */
+  "eligibility.publish": MANAGERS,
   "settings.notifications": MANAGERS,
   "newsletter.view": ["super_admin", "admin", "content_editor"],
   "newsletter.export": MANAGERS,

@@ -5,6 +5,8 @@ import { findBookableBatch, saveInquiry, tooManyFromPhone, type InquiryMethod } 
 import { allowRequest, clientIp, verifyTurnstile } from "@/lib/spam";
 import { contactMethods, enquiryServices } from "@/lib/site";
 import type { FormMessageCode } from "@/lib/form-messages";
+import { answerSnapshot, resolveForm, resultFor, type ShownResult } from "@/lib/eligibility-form";
+import { getPublishedFormFresh } from "@/lib/eligibility-store";
 
 /*
  * Public form actions. Every action runs, in order:
@@ -116,7 +118,10 @@ const eligibilitySchema = z
     phone: phoneSchema,
     email: z.string().trim().optional(),
     method: z.enum(["WhatsApp", "Call", "Email"]),
-    answers: z.record(z.string().max(40), z.string().max(80)),
+    /** questionId → optionId, checked against the published form below */
+    answers: z.record(z.string().max(40), z.string().max(40)),
+    /** Form version the visitor filled in (0 = built-in default) */
+    formVersion: z.number().int().min(0),
     turnstileToken: z.string().optional(),
     [HONEYPOT]: z.string().optional(),
   })
@@ -127,33 +132,43 @@ const eligibilitySchema = z
   });
 
 export type EligibilityInput = z.input<typeof eligibilitySchema>;
-export type EligibilityResult = { ok: true; ref: string } | { ok: false; code: FormMessageCode };
+export type EligibilityResult = { ok: true; ref: string; result: ShownResult } | { ok: false; code: FormMessageCode };
 
 export async function submitEligibility(input: EligibilityInput): Promise<EligibilityResult> {
-  if (input[HONEYPOT]) return { ok: true, ref: fakeRef() };
+  if (input[HONEYPOT]) return { ok: true, ref: fakeRef(), result: { name: "", tone: "neutral", title: "Thank you", message: "A consultant will be in touch.", ctaLabel: "", ctaHref: "" } };
 
   const parsed = eligibilitySchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: (parsed.error.issues[0]?.message as FormMessageCode) ?? "checkDetails" };
   const data = parsed.data;
 
   try {
+    // Check the answers against what's live now (never trust the browser's result)
+    const form = await getPublishedFormFresh();
+    if (form.version !== data.formVersion) return { ok: false, code: "formChanged" };
+    const { shown, answers } = resolveForm(form.config, data.answers);
+    if (shown.some((q) => !answers[q.id])) return { ok: false, code: "checkDetails" };
+    const result = resultFor(form.config, answers);
+
     const ip = await clientIp();
     if (!(await allowRequest("eligibility", ip))) return { ok: false, code: "tooManyRequests" };
     if (!(await verifyTurnstile(data.turnstileToken, ip))) return { ok: false, code: "verificationFailed" };
     if (await tooManyFromPhone(data.phone)) return { ok: false, code: "tooManyRequests" };
 
-    const { answers } = data;
     const { ref } = await saveInquiry({
       source: "Eligibility",
       name: data.name || "Eligibility check",
       phone: data.phone,
       email: data.method === "Email" ? data.email : undefined,
-      service: [answers.goal, answers.dest].filter(Boolean).join(" · ") || "Eligibility check",
+      // Shown in the inbox list, e.g. "Student Visa – Japan"
+      service: result.title.slice(0, 120),
       method: data.method,
-      answers,
+      // Readable copy ({ "Destination": "Japan" }) so old enquiries stay clear after the form changes
+      answers: answerSnapshot(form.config, answers),
+      eligibilityResult: result.name,
+      eligibilityVersion: form.version,
       consent: true, // consent wording is shown next to the submit button
     });
-    return { ok: true, ref };
+    return { ok: true, ref, result };
   } catch (e) {
     console.error("[submitEligibility]", e);
     return { ok: false, code: "sendFailed" };

@@ -8,3 +8,16 @@ export const ANSWER_LABELS: Record<string, string> = {
   work: "Work experience",
   budget: "Budget",
 };
+
+/**
+ * Stored answers on an enquiry. New enquiries keep them as an ordered list of
+ * [question, answer] pairs (Postgres JSON objects don't keep key order); older ones
+ * may be a plain object. Always read them through answerEntries().
+ */
+export type StoredAnswers = [string, string][] | Record<string, string>;
+
+export function answerEntries(answers: StoredAnswers | null | undefined): [string, string][] {
+  if (!answers) return [];
+  const list = Array.isArray(answers) ? answers : Object.entries(answers);
+  return list.filter(([, v]) => Boolean(v)).map(([k, v]) => [ANSWER_LABELS[k] ?? k, v]);
+}

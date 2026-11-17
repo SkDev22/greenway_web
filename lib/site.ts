@@ -159,11 +159,3 @@ export const enquiryServices = [
 ] as const;
 
 export const contactMethods = ["WhatsApp", "Phone call", "Email"] as const;
-
-/** Maps ?goal= on /eligibility to the first question's answer. */
-export const GOAL_PARAM: Record<string, string> = {
-  study: "Study abroad",
-  pr: "Migrate (PR)",
-  visit: "Visit family",
-  travel: "Travel / tourism",
-};

@@ -1,11 +1,12 @@
 import { exportInquiries, parseFilters } from "@/lib/admin/inquiries";
+import { answerEntries } from "@/lib/eligibility";
 import { logActivity } from "@/lib/audit";
 import { getStaff, pendingSetup } from "@/lib/auth-guard";
 import { can } from "@/lib/roles";
 
 /** CSV of the enquiries matching the current filters. Admins and super admins only. */
 
-const ANSWER_KEYS = ["goal", "dest", "age", "edu", "eng", "work", "budget"] as const;
+// Answer columns follow the questions actually asked (they can change in Admin → Eligibility check)
 
 /** Quote a CSV cell, and stop spreadsheet formula injection (cells starting with = + - @). */
 function cell(value: unknown) {
@@ -28,8 +29,10 @@ export async function GET(request: Request) {
   const filters = parseFilters(Object.fromEntries(new URL(request.url).searchParams));
   const rows = await exportInquiries(filters, staff.id);
 
-  const header = ["Ref", "Received (Sri Lanka)", "Source", "Status", "Closed reason", "Name", "Phone", "Email", "Service", "Prefers", "Message", "Assigned to", "First reply", ...ANSWER_KEYS.map((k) => `Answer: ${k}`)];
-  const lines = rows.map(({ inquiry: r, assignedName }) =>
+  const answerMaps = rows.map(({ inquiry }) => new Map(answerEntries(inquiry.answers)));
+  const answerKeys = [...new Set(answerMaps.flatMap((m) => [...m.keys()]))];
+  const header = ["Ref", "Received (Sri Lanka)", "Source", "Status", "Closed reason", "Name", "Phone", "Email", "Service", "Prefers", "Message", "Assigned to", "First reply", "Eligibility result", ...answerKeys];
+  const lines = rows.map(({ inquiry: r, assignedName }, i) =>
     [
       r.ref,
       colombo(r.createdAt),
@@ -44,7 +47,8 @@ export async function GET(request: Request) {
       r.message,
       assignedName,
       colombo(r.firstContactedAt),
-      ...ANSWER_KEYS.map((k) => r.answers?.[k]),
+      r.eligibilityResult,
+      ...answerKeys.map((k) => answerMaps[i]!.get(k)),
     ]
       .map(cell)
       .join(","),

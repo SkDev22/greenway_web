@@ -18,7 +18,6 @@ const LABELS: Record<SettingsKey, string> = {
   contact: "contact details",
   hours: "opening hours",
   figures: "key figures",
-  eligibility: "eligibility check options",
   notifications: "enquiry alert recipients",
 };
 

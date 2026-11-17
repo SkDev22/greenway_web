@@ -11,28 +11,10 @@ import { inputClass } from "@/components/ui/field";
 import { Honeypot } from "@/components/ui/honeypot";
 import { TurnstileField, type TurnstileHandle } from "@/components/ui/turnstile-field";
 import { formMessage } from "@/lib/form-messages";
-import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, ClockIcon, CloseIcon, PhoneIcon, ShieldCheckIcon, SpinnerIcon, WhatsAppIcon } from "@/components/icons";
+import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, ClockIcon, CloseIcon, CompassIcon, PhoneIcon, ShieldCheckIcon, SpinnerIcon, WhatsAppIcon } from "@/components/icons";
+import { resolveForm, resultFor, type Answers, type FormConfig, type ShownResult } from "@/lib/eligibility-form";
 import { useContact } from "@/components/site/site-data";
 import { cn } from "@/lib/utils";
-
-type Group = { key: string; label: string; options: string[] };
-type Question = { step: string; q: string; hint?: string; groups: Group[] };
-
-const QUESTIONS: Question[] = [
-  { step: "Your goal", q: "What is your goal?", hint: "Pick the one that fits best — you can talk through the details with a consultant.", groups: [{ key: "goal", label: "Choose one", options: ["Study abroad", "Migrate (PR)", "Visit family", "Travel / tourism"] }] },
-  { step: "Destination", q: "Which destination interests you?", groups: [{ key: "dest", label: "Choose one", options: ["Japan", "Australia", "New Zealand", "United Kingdom", "Sweden", "France", "Canada", "Ireland", "Not sure yet"] }] },
-  {
-    step: "About you",
-    q: "Tell us about you",
-    groups: [
-      { key: "age", label: "Age", options: ["Under 18", "18–24", "25–34", "35+"] },
-      { key: "edu", label: "Highest education", options: ["O/L", "A/L", "Diploma", "Degree", "Master’s", "Other"] },
-    ],
-  },
-  { step: "English test", q: "Have you taken an English test?", groups: [{ key: "eng", label: "Choose one", options: ["IELTS — 6.5+", "IELTS — under 6.5", "PTE", "Not yet"] }] },
-  { step: "Work experience", q: "How much work experience do you have?", groups: [{ key: "work", label: "Choose one", options: ["None", "Under 2 years", "2–5 years", "5+ years"] }] },
-  { step: "Budget", q: "What is your yearly budget for study and living?", hint: "A rough guide is fine.", groups: [{ key: "budget", label: "Choose one", options: [] /* from Admin → Site settings → Eligibility check */ }] },
-];
 
 const slideVariants: Variants = {
   enter: (d: number) => ({ opacity: 0, x: d * 32 }),
@@ -40,32 +22,22 @@ const slideVariants: Variants = {
   exit: (d: number) => ({ opacity: 0, x: d * -32 }),
 };
 
-const STEP_LABELS =[...QUESTIONS.map((q) => q.step), "Your details"];
-const TOTAL = STEP_LABELS.length;
 const METHODS = ["WhatsApp", "Call", "Email"] as const;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function resultFor(answers: Record<string, string>) {
-  const goal = answers.goal ?? "Study abroad";
-  const dest = answers.dest && answers.dest !== "Not sure yet" ? answers.dest : "your chosen country";
-  const map: Record<string, [string, string]> = {
-    "Study abroad": [`Student Visa — ${dest}`, "Based on your education and English test, a student pathway looks possible. We’ll suggest courses, intakes and scholarships."],
-    "Migrate (PR)": ["Skilled migration / PR pathway", "Your age and work experience suggest a points assessment is worth doing. We’ll check the pathways open to you."],
-    "Visit family": [`Visitor Visa — ${dest}`, "We’ll help you prepare invitation, financial and travel documents."],
-    "Travel / tourism": [`Tourist Visa — ${dest}`, "We’ll prepare a clear checklist and book your appointment."],
-  };
-  return map[goal] ?? map["Study abroad"];
-}
-
-export function EligibilityFlow({ initialGoal, budgetOptions }: { initialGoal?: string; budgetOptions: string[] }) {
-  // Budget options are edited in Admin → Site settings → Eligibility check
-  const questions = useMemo(
-    () => QUESTIONS.map((q) => (q.step === "Budget" ? { ...q, groups: q.groups.map((g) => ({ ...g, options: budgetOptions })) } : q)),
-    [budgetOptions],
-  );
+/**
+ * The free eligibility check. Questions, "show only if" conditions and results come from
+ * Admin → Eligibility check (lib/eligibility-form.ts). One question per screen.
+ */
+export function EligibilityFlow({ form, version, preview = false, initialAnswers = {} }: { form: FormConfig; version: number; preview?: boolean; initialAnswers?: Answers }) {
   const contact = useContact();
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>(initialGoal ? { goal: initialGoal } : {});
+  const [answers, setAnswers] = useState<Answers>(initialAnswers);
+  const [result, setResult] = useState<ShownResult | null>(null);
+  // Questions shown for the current answers (conditional questions appear or disappear)
+  const questions = useMemo(() => resolveForm(form, answers).shown, [form, answers]);
+  const STEP_LABELS = [...questions.map((q) => q.label), "Your details"];
+  const TOTAL = STEP_LABELS.length;
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [method, setMethod] = useState<(typeof METHODS)[number]>("WhatsApp");
@@ -84,7 +56,8 @@ export function EligibilityFlow({ initialGoal, budgetOptions }: { initialGoal?: 
   const isQuestion = step < questions.length;
   const isContact = step === questions.length;
   const isResult = step > questions.length;
-  const ready = isQuestion ? questions[step].groups.every((g) => answers[g.key]) : true;
+  const current = isQuestion ? questions[step] : undefined;
+  const ready = current ? current.options.some((o) => o.id === answers[current.id]) : true;
   const progress = isResult ? 100 : (step / TOTAL) * 100;
 
   // After the old step slides out, move focus to the new question so screen-reader
@@ -101,18 +74,27 @@ export function EligibilityFlow({ initialGoal, budgetOptions }: { initialGoal?: 
       setEmailErr(badEmail);
       if (badPhone || badEmail) return;
       setSubmitError(null);
+      // Draft preview for staff: show the result without saving or sending anything
+      if (preview) {
+        setResult(resultFor(form, answers));
+        setStep((s) => s + 1);
+        return;
+      }
       startTransition(async () => {
         const res = await submitEligibility({
           name,
           phone,
           email: method === "Email" ? email : undefined,
           method,
-          answers,
+          answers: resolveForm(form, answers).answers,
+          formVersion: version,
           turnstileToken: botToken ?? undefined,
           company: honeypot,
         });
-        if (res.ok) setStep((s) => s + 1);
-        else {
+        if (res.ok) {
+          setResult(res.result);
+          setStep((s) => s + 1);
+        } else {
           setSubmitError(formMessage(res.code));
           // A bot-check token works once; get a fresh one for the retry
           setBotToken(null);
@@ -133,6 +115,7 @@ export function EligibilityFlow({ initialGoal, budgetOptions }: { initialGoal?: 
     setDir(-1);
     setStep(0);
     setAnswers({});
+    setResult(null);
     setName("");
     setPhone("");
     setPhoneErr(false);
@@ -140,10 +123,13 @@ export function EligibilityFlow({ initialGoal, budgetOptions }: { initialGoal?: 
     setEmailErr(false);
   };
 
-  const [resultTitle, resultText] = resultFor(answers);
-
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background">
+      {preview && (
+        <div role="status" className="bg-gold-light px-4 py-2.5 text-center text-sm font-semibold text-deep">
+          Preview of the unpublished draft · nothing you enter here is saved or sent
+        </div>
+      )}
       {/* Top bar */}
       <header className="border-b border-border bg-background">
         <div className="container-page flex h-16 items-center justify-between">
@@ -166,7 +152,7 @@ export function EligibilityFlow({ initialGoal, budgetOptions }: { initialGoal?: 
           </span>
           <h1 className="mt-4 font-display text-[30px] leading-[1.1] font-bold">Check your visa eligibility</h1>
           <p className="mt-3 text-sm leading-relaxed text-on-deep-muted">
-            Seven quick questions. No documents needed. A consultant follows up with your options.
+            {questions.length} quick questions. No documents needed. A consultant follows up with your options.
           </p>
 
           <ol className="mt-7 flex flex-col">
@@ -174,7 +160,7 @@ export function EligibilityFlow({ initialGoal, budgetOptions }: { initialGoal?: 
               const done = isResult || i < step;
               const current = !isResult && i === step;
               return (
-                <li key={label} aria-current={current ? "step" : undefined} className="relative flex items-center gap-3 pb-4 last:pb-0">
+                <li key={`${i}-${label}`} aria-current={current ? "step" : undefined} className="relative flex items-center gap-3 pb-4 last:pb-0">
                   {i < STEP_LABELS.length - 1 && (
                     <span aria-hidden="true" className={cn("absolute top-7 bottom-0 left-[13px] w-0.5", done ? "bg-gold-light/60" : "bg-white/12")} />
                   )}
@@ -237,30 +223,28 @@ export function EligibilityFlow({ initialGoal, budgetOptions }: { initialGoal?: 
             transition={{ duration: 0.3, ease: EASE_OUT }}
             className="flex flex-1 flex-col gap-6 px-5 pt-7 pb-8 sm:px-8 sm:pt-8"
           >
-            {isQuestion && (
+            {current && (
               <>
                 <div>
                   <h2 id="elig-q" ref={headingRef} tabIndex={-1} className="font-display text-[28px] leading-[1.1] font-bold text-heading outline-none sm:text-[34px]">
-                    {questions[step].q}
+                    {current.text}
                   </h2>
-                  {questions[step].hint && <p className="mt-2 text-[15px] text-muted">{questions[step].hint}</p>}
+                  {current.hint && <p className="mt-2 text-[15px] text-muted">{current.hint}</p>}
                 </div>
-                {questions[step].groups.map((g) => (
-                  <fieldset key={g.key} className="m-0 min-w-0 border-0 p-0">
-                    <legend className="mb-3 p-0 text-sm font-semibold text-muted">{g.label}</legend>
-                    <div className={cn("grid grid-cols-1 gap-3 min-[400px]:grid-cols-2", g.options.length > 6 && "lg:grid-cols-3")}>
-                      {g.options.map((o) => (
-                        <OptionCard
-                          key={o}
-                          name={g.key}
-                          label={o}
-                          checked={answers[g.key] === o}
-                          onSelect={() => setAnswers((a) => ({ ...a, [g.key]: o }))}
-                        />
-                      ))}
-                    </div>
-                  </fieldset>
-                ))}
+                <fieldset className="m-0 min-w-0 border-0 p-0">
+                  <legend className="mb-3 p-0 text-sm font-semibold text-muted">Choose one</legend>
+                  <div className={cn("grid grid-cols-1 gap-3 min-[400px]:grid-cols-2", current.options.length > 6 && "lg:grid-cols-3")}>
+                    {current.options.map((o) => (
+                      <OptionCard
+                        key={o.id}
+                        name={current.id}
+                        label={o.label}
+                        checked={answers[current.id] === o.id}
+                        onSelect={() => setAnswers((a) => ({ ...a, [current.id]: o.id }))}
+                      />
+                    ))}
+                  </div>
+                </fieldset>
               </>
             )}
 
@@ -364,17 +348,23 @@ export function EligibilityFlow({ initialGoal, budgetOptions }: { initialGoal?: 
               </>
             )}
 
-            {isResult && (
+            {isResult && result && (
               <div className="flex flex-col items-start gap-5">
-                <span className="inline-flex size-16 items-center justify-center rounded-[20px] bg-mint text-primary">
-                  <CheckIcon size={32} />
+                <span className={cn("inline-flex size-16 items-center justify-center rounded-[20px]", result.tone === "positive" ? "bg-mint text-primary" : "bg-cream text-gold-text")}>
+                  {result.tone === "positive" ? <CheckIcon size={32} /> : <CompassIcon size={32} />}
                 </span>
                 <h2 id="elig-q" ref={headingRef} tabIndex={-1} className="font-display text-[28px] leading-[1.1] font-bold text-heading outline-none sm:text-[34px]">
-                  Good news — you may be eligible for:
+                  {result.tone === "positive" ? "Good news: you may be eligible for" : "Here’s what we suggest"}
                 </h2>
-                <div className="flex w-full flex-col gap-2 rounded-[18px] border border-primary/30 bg-mint/50 p-5">
-                  <strong className="font-display text-[22px] text-heading">{resultTitle}</strong>
-                  <span className="text-[15px] leading-normal text-muted">{resultText}</span>
+                <div className={cn("flex w-full flex-col gap-2 rounded-[18px] border p-5", result.tone === "positive" ? "border-primary/30 bg-mint/50" : "border-gold/30 bg-cream/60")}>
+                  <strong className="font-display text-[22px] text-heading">{result.title}</strong>
+                  <span className="text-[15px] leading-normal whitespace-pre-line text-muted">{result.message}</span>
+                  {result.ctaLabel && result.ctaHref && (
+                    <a href={result.ctaHref} className={cn(buttonVariants({ variant: "primary", size: "md" }), "mt-2 self-start")}>
+                      {result.ctaLabel}
+                      <ArrowRightIcon size={18} />
+                    </a>
+                  )}
                 </div>
                 <p className="text-[15px] leading-normal text-muted-strong">
                   A consultant will contact you within 1 working day. This is a guide, not a visa decision.

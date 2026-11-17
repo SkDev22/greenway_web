@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { CloseIcon, MailIcon, PhoneIcon, SearchIcon, WhatsAppIcon } from "@/components/icons";
 import { adminControl, formatDateTime, Notice, PageHeader, StatCard } from "@/components/admin/ui";
 import type { InboxFilters, InboxRow, InquiryDetail, InquiryStatus } from "@/lib/admin/inquiries";
-import { ANSWER_LABELS } from "@/lib/eligibility";
+import { answerEntries } from "@/lib/eligibility";
 import { waLink } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 
@@ -260,7 +260,7 @@ function DetailDrawer({
     });
 
   const statusDirty = status !== inquiry.status || (status === "Closed" && closedReason !== (inquiry.closedReason ?? ""));
-  const answers = inquiry.answers ? Object.entries(inquiry.answers).filter(([, v]) => v) : [];
+  const answers = answerEntries(inquiry.answers);
   const firstName = inquiry.name.split(" ")[0];
 
   return (
@@ -318,11 +318,11 @@ function DetailDrawer({
 
         {answers.length > 0 && (
           <div className="rounded-xl border border-[#EEEAE0] px-4 py-3">
-            <h3 className="mb-2 text-[13px] text-muted">Eligibility answers</h3>
+            <h3 className="mb-2 text-[13px] text-muted">Eligibility answers{inquiry.eligibilityResult && <> · result shown: <strong className="text-heading">{inquiry.eligibilityResult}</strong></>}{inquiry.eligibilityVersion != null && <span className="text-muted"> (form v{inquiry.eligibilityVersion})</span>}</h3>
             <dl className="m-0 grid grid-cols-[130px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
               {answers.map(([k, v]) => (
                 <div key={k} className="contents">
-                  <dt className="text-muted">{ANSWER_LABELS[k] ?? k}</dt>
+                  <dt className="text-muted">{k}</dt>
                   <dd className="m-0">{v}</dd>
                 </div>
               ))}

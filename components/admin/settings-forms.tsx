@@ -14,7 +14,6 @@ const SECTIONS = [
   { id: "contact", label: "Contact & social" },
   { id: "hours", label: "Opening hours & closures" },
   { id: "figures", label: "Key figures" },
-  { id: "eligibility", label: "Eligibility check" },
   { id: "notifications", label: "Notifications" },
 ] as const;
 
@@ -76,7 +75,6 @@ export function SettingsForms({ settings, closures, canEditNotifications }: { se
         <HoursForm initial={settings.hours} />
         <ClosuresPanel closures={closures} />
         <FiguresForm initial={settings.figures} />
-        <EligibilityForm initial={settings.eligibility} />
         {canEditNotifications && <NotificationsForm initial={settings.notifications} />}
       </div>
     </div>
@@ -228,7 +226,7 @@ function FiguresForm({ initial }: { initial: SiteSettings["figures"] }) {
   );
 }
 
-/* ---------- Eligibility ---------- */
+/* ---------- List editor ---------- */
 
 function ListEditor({ items, onChange, placeholder, addLabel, inputType = "text", idPrefix }: {
   items: string[]; onChange: (items: string[]) => void; placeholder: string; addLabel: string; inputType?: string; idPrefix: string;
@@ -251,20 +249,6 @@ function ListEditor({ items, onChange, placeholder, addLabel, inputType = "text"
   );
 }
 
-function EligibilityForm({ initial }: { initial: SiteSettings["eligibility"] }) {
-  const [v, setV] = useState(initial);
-  const [saved, setSaved] = useState(initial);
-  const { pending, result, save } = useSave("eligibility");
-  const dirty = JSON.stringify(v) !== JSON.stringify(saved);
-  return (
-    <Panel id="eligibility" title="Eligibility check" description='Answers for "What is your yearly budget for study and living?" in the free eligibility check. Shown in this order.'>
-      <form onSubmit={(e) => { e.preventDefault(); const clean = { budgetOptions: v.budgetOptions.map((s) => s.trim()).filter(Boolean) }; setV(clean); save(clean, () => setSaved(clean)); }} noValidate className="max-w-xl">
-        <ListEditor idPrefix="bud" items={v.budgetOptions} onChange={(budgetOptions) => setV({ budgetOptions })} placeholder="e.g. Up to LKR 5 million" addLabel="Add an option" />
-        <SaveBar pending={pending} result={result} dirty={dirty} />
-      </form>
-    </Panel>
-  );
-}
 
 /* ---------- Notifications ---------- */
 

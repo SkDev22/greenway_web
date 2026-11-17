@@ -4,6 +4,7 @@ import { and, count, eq, gte } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { ieltsBatches, inquiries, inquiryEvents } from "@/lib/db/schema";
 import { todayInColombo } from "@/lib/ielts";
+import type { StoredAnswers } from "@/lib/eligibility";
 import { notifyNewInquiry } from "@/lib/email";
 import { toE164 } from "@/lib/phone";
 
@@ -18,12 +19,15 @@ export type NewInquiry = {
   service: string;
   method: InquiryMethod;
   message?: string;
-  answers?: Record<string, string>;
+  answers?: StoredAnswers;
   /** The visitor agreed to be contacted (consent checkbox or consent wording at submit) */
   consent: boolean;
   locale?: string;
   /** IELTS batch the visitor chose; saved as a seat request for staff to confirm */
   ieltsBatchId?: string;
+  /** Eligibility check result (internal name) and form version */
+  eligibilityResult?: string;
+  eligibilityVersion?: number;
 };
 
 /** A batch the contact form may book: registration open and not started (Sri Lanka date). */
@@ -69,6 +73,8 @@ export async function saveInquiry(input: NewInquiry): Promise<{ ref: string }> {
       locale: input.locale ?? "en",
       ieltsBatchId: input.ieltsBatchId ?? null,
       ieltsRegistration: input.ieltsBatchId ? "requested" : null,
+      eligibilityResult: input.eligibilityResult ?? null,
+      eligibilityVersion: input.eligibilityVersion ?? null,
       consentAt: input.consent ? new Date() : null,
     })
     .returning({ id: inquiries.id, ref: inquiries.ref });

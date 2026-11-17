@@ -1,5 +1,7 @@
 import { sql } from "drizzle-orm";
-import { boolean, date, index, integer, jsonb, pgEnum, pgSequence, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgEnum, pgSequence, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import type { FormConfig } from "../eligibility-form";
+import type { StoredAnswers } from "../eligibility";
 import { user } from "./auth-schema";
 
 /*
@@ -36,7 +38,7 @@ export const inquiries = pgTable(
     method: contactMethod("method").notNull(),
     message: text("message"),
     /** Eligibility-check answers, keyed by question (goal, dest, age, …) */
-    answers: jsonb("answers").$type<Record<string, string>>(),
+    answers: jsonb("answers").$type<StoredAnswers>(),
     /** Language the visitor used (ready for Sinhala/Tamil, see docs/LANGUAGE-IMPLEMENTATION.md) */
     locale: text("locale").notNull().default("en"),
     consentAt: timestamp("consent_at", { withTimezone: true }),
@@ -48,6 +50,9 @@ export const inquiries = pgTable(
     /** IELTS registrations: the batch chosen on the contact form, and whether staff confirmed a seat */
     ieltsBatchId: uuid("ielts_batch_id").references(() => ieltsBatches.id, { onDelete: "set null" }),
     ieltsRegistration: ieltsRegistrationStatus("ielts_registration"),
+    /** Eligibility check: the result shown to the visitor (internal name) and the form version used */
+    eligibilityResult: text("eligibility_result"),
+    eligibilityVersion: integer("eligibility_version"),
 
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
@@ -166,3 +171,31 @@ export const ieltsBatches = pgTable(
 
 export type InquiryRow = typeof inquiries.$inferSelect;
 export type NewInquiryRow = typeof inquiries.$inferInsert;
+
+/* ---------- Eligibility check builder ---------- */
+
+export const eligibilityFormStatus = pgEnum("eligibility_form_status", ["draft", "published", "archived"]);
+
+/**
+ * Versions of the eligibility check (Admin → Eligibility check). At most one draft and one
+ * published version exist at a time; publishing archives the previous one. The id is the
+ * version number shown to staff and stored on each enquiry.
+ */
+export const eligibilityForms = pgTable(
+  "eligibility_forms",
+  {
+    id: serial("id").primaryKey(),
+    status: eligibilityFormStatus("status").notNull().default("draft"),
+    config: jsonb("config").$type<FormConfig>().notNull(),
+    note: text("note"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    publishedBy: text("published_by").references(() => user.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    uniqueIndex("eligibility_forms_one_draft").on(t.status).where(sql`${t.status} = 'draft'`),
+    uniqueIndex("eligibility_forms_one_published").on(t.status).where(sql`${t.status} = 'published'`),
+  ],
+);
