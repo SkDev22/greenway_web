@@ -4,6 +4,8 @@ import { useEffect, useOptimistic, useRef, useState, useTransition } from "react
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { addNote, assignInquiry, deleteInquiry, updateStatus } from "@/app/admin/(console)/inquiries/actions";
+import { setPlacement } from "@/app/admin/(console)/ielts/actions";
+import { formatDay } from "@/lib/ielts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CloseIcon, MailIcon, PhoneIcon, SearchIcon, WhatsAppIcon } from "@/components/icons";
@@ -42,9 +44,11 @@ type Props = {
   currentUserId: string;
   canExport: boolean;
   canDelete: boolean;
+  /** Batches for the IELTS section of the panel (only for staff who can register students) */
+  ieltsBatches?: PanelBatch[];
 };
 
-export function InquiriesInbox({ list, kpis, filters: serverFilters, selected, missingRef, staffOptions, currentUserId, canExport, canDelete }: Props) {
+export function InquiriesInbox({ list, kpis, filters: serverFilters, selected, missingRef, staffOptions, currentUserId, canExport, canDelete, ieltsBatches }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -203,6 +207,7 @@ export function InquiriesInbox({ list, kpis, filters: serverFilters, selected, m
           staffOptions={staffOptions}
           currentUserId={currentUserId}
           canDelete={canDelete}
+          ieltsBatches={ieltsBatches}
           onClose={() => setParams({ ref: null }, { resetPage: false })}
         />
       )}
@@ -217,12 +222,14 @@ function DetailDrawer({
   staffOptions,
   currentUserId,
   canDelete,
+  ieltsBatches,
   onClose,
 }: {
   inquiry: InquiryDetail;
   staffOptions: { id: string; name: string }[];
   currentUserId: string;
   canDelete: boolean;
+  ieltsBatches?: PanelBatch[];
   onClose: () => void;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -304,7 +311,7 @@ function DetailDrawer({
           <dt className="text-muted">Phone</dt><dd className="m-0">{inquiry.phone}</dd>
           {inquiry.email && (<><dt className="text-muted">Email</dt><dd className="m-0 break-all">{inquiry.email}</dd></>)}
           <dt className="text-muted">Prefers</dt><dd className="m-0">{methodLabel(inquiry.method)}</dd>
-          {inquiry.ieltsBatchId && (<><dt className="text-muted">IELTS batch</dt><dd className="m-0"><Link href={`/admin/ielts#batch-${inquiry.ieltsBatchId}`} className="font-semibold">{inquiry.batchName ?? "Batch"}</Link>{inquiry.ieltsRegistration && <Badge variant={inquiry.ieltsRegistration === "confirmed" ? "mint" : inquiry.ieltsRegistration === "cancelled" ? "neutral" : "info"} className="ml-2">Seat {inquiry.ieltsRegistration}</Badge>}</dd></>)}
+          {inquiry.ieltsBatchId && (<><dt className="text-muted">IELTS batch</dt><dd className="m-0">{inquiry.batchName ?? "Batch"}{inquiry.ieltsRegistration && <Badge variant={inquiry.ieltsRegistration === "registered" ? "mint" : inquiry.ieltsRegistration === "cancelled" ? "neutral" : "info"} className="ml-2">{inquiry.ieltsRegistration === "registered" ? "Registered" : inquiry.ieltsRegistration === "cancelled" ? "Cancelled" : "Interested (no seat)"}</Badge>}</dd></>)}
           <dt className="text-muted">Consent</dt><dd className="m-0">{inquiry.consentAt ? `Given ${formatDateTime(inquiry.consentAt)}` : "Not recorded"}</dd>
           {inquiry.locale !== "en" && (<><dt className="text-muted">Language</dt><dd className="m-0">{inquiry.locale}</dd></>)}
         </dl>
@@ -331,6 +338,8 @@ function DetailDrawer({
         )}
 
         {error && <Notice tone="error">{error}</Notice>}
+
+        {ieltsBatches && <IeltsPlacement inquiry={inquiry} batches={ieltsBatches} />}
 
         {/* Status */}
         <div className="flex flex-col gap-2">
@@ -435,6 +444,65 @@ function DetailDrawer({
           </div>
         )}
       </section>
+    </div>
+  );
+}
+
+/* ---------- IELTS batch (register, move, cancel) ---------- */
+
+export type PanelBatch = { id: string; name: string; startsOn: string; seats: number; registered: number; status: "Open" | "Full" | "Started" | "Closed" };
+
+const PLACEMENT_LABELS = { interested: "Interested (no seat)", registered: "Registered (uses a seat)", cancelled: "Cancelled" } as const;
+
+function IeltsPlacement({ inquiry, batches }: { inquiry: InquiryDetail; batches: PanelBatch[] }) {
+  const isIelts = inquiry.source === "IELTS" || Boolean(inquiry.ieltsBatchId);
+  const [open, setOpen] = useState(isIelts);
+  const [batchId, setBatchId] = useState(inquiry.ieltsBatchId ?? "");
+  const [status, setStatus] = useState<keyof typeof PLACEMENT_LABELS>(inquiry.ieltsRegistration ?? "registered");
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) {
+    return <button type="button" onClick={() => setOpen(true)} className="self-start text-sm font-semibold text-primary underline">Add to an IELTS batch</button>;
+  }
+
+  // Closed or started batches only appear if this enquiry is already in them
+  const options = batches.filter((b) => b.status === "Open" || b.status === "Full" || b.id === inquiry.ieltsBatchId);
+  const dirty = batchId !== (inquiry.ieltsBatchId ?? "") || (batchId !== "" && status !== inquiry.ieltsRegistration);
+  const save = () =>
+    start(async () => {
+      setError(null);
+      const r = await setPlacement({ inquiryId: inquiry.id, batchId: batchId || null, status });
+      if (!r.ok) setError(r.error);
+    });
+
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-[#EEEAE0] p-3.5">
+      <h3 className="text-sm font-semibold">IELTS batch</h3>
+      {options.length === 0 && !inquiry.ieltsBatchId ? (
+        <p className="text-[13px] text-muted">No open batches. Add one in Admin → IELTS batches.</p>
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-2">
+            <select aria-label="IELTS batch" value={batchId} onChange={(e) => setBatchId(e.target.value)} className={cn(adminControl, "min-w-0 flex-[2_1_200px]")}>
+              <option value="">Not in a batch</option>
+              {options.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name} · starts {formatDay(b.startsOn, { weekday: false, year: false })} · {Math.max(0, b.seats - b.registered)} seats left
+                </option>
+              ))}
+            </select>
+            {batchId && (
+              <select aria-label="IELTS status" value={status} onChange={(e) => setStatus(e.target.value as keyof typeof PLACEMENT_LABELS)} className={cn(adminControl, "min-w-0 flex-[1_1_160px]")}>
+                {(Object.keys(PLACEMENT_LABELS) as (keyof typeof PLACEMENT_LABELS)[]).map((s) => <option key={s} value={s}>{PLACEMENT_LABELS[s]}</option>)}
+              </select>
+            )}
+            <Button size="sm" disabled={pending || !dirty} onClick={save}>{pending ? "Saving…" : "Save"}</Button>
+          </div>
+          <p className="text-[12px] text-muted">Register when they enrol. Interested people use no seat; the website counts registered students only.</p>
+        </>
+      )}
+      {error && <Notice tone="error">{error}</Notice>}
     </div>
   );
 }

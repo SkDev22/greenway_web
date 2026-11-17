@@ -153,9 +153,9 @@ I went through every page and data file. Everything that currently needs a code 
 - The website always shows the **next upcoming batch**. If there isn't one, it shows "New batches announced soon — register your interest" instead of an old date.
 
 **IELTS → Registrations**
-- When someone picks "IELTS Preparation" on the contact form, a **"Preferred batch"** dropdown appears, listing open batches.
-- Staff confirm a registration in the console. **Only confirmed registrations use a seat**, so enquiries that never enrol don't block seats.
-- Seats left = seats − confirmed registrations. At zero the site shows "Fully booked — join the waiting list" automatically.
+- **Website = interest only.** Choosing "IELTS Preparation" on the contact form shows an optional **"Which batch are you interested in?"** list. The enquiry is marked **Interested** in that batch and **uses no seat** (most people are just asking).
+- **Staff register students**, which uses a seat: from **Admin → IELTS batches** (Register an interested person, or **Add student** for walk-in, phone and WhatsApp students; an existing enquiry with the same phone number is reused), or from the **enquiry panel** (register, move to another batch, cancel). Statuses: *interested* → *registered* → *cancelled*.
+- Seats left = seats − registered students. At zero the site shows "Current batches are full · Join the waiting list" automatically.
 
 **Promotions** (the IELTS popup, made reusable)
 - Fields:
@@ -368,7 +368,7 @@ The domain email can come slightly later; for local testing we can use Resend's 
 |---|---|---|
 | 1 | Roles | **Super admin + Admin + Consultant + Content editor** (§4.3) |
 | 2 | Popup frequency | **Once per day** by default. It's a setting, so it can be switched to every visit or once per session. |
-| 3 | IELTS seats | **Automatic.** Seats left = seats − confirmed registrations; staff confirm each registration. |
+| 3 | IELTS seats | **Automatic.** Seats left = seats − registered students. Website enquiries only record interest; staff register students (revised 17 Nov 2026). |
 | 4 | IELTS fee on the website | A **show or hide setting on each batch** |
 | 5 | Top banner | **Build it** with the popup manager (Phase 6) |
 | 6 | Blog editing in admin | **Later** (optional Phase 9) |

@@ -100,7 +100,7 @@ const readIelts = unstable_cache(
     const confirmed = await db
       .select({ batchId: inquiries.ieltsBatchId, n: count() })
       .from(inquiries)
-      .where(eq(inquiries.ieltsRegistration, "confirmed"))
+      .where(eq(inquiries.ieltsRegistration, "registered"))
       .groupBy(inquiries.ieltsBatchId);
     const taken = new Map(confirmed.map((c) => [c.batchId, c.n]));
 
@@ -129,7 +129,7 @@ export async function getIeltsOverview(): Promise<IeltsOverview> {
   }
 }
 
-/** Open batches a visitor can choose on the contact form (upcoming, seats left). */
+/** Open upcoming batches a visitor can say they are interested in (full ones included, marked as full). */
 export async function getBookableBatches(): Promise<PublicBatch[]> {
-  return (await getIeltsOverview()).upcoming.filter((b) => b.seatsLeft > 0);
+  return (await getIeltsOverview()).upcoming;
 }

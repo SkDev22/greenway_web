@@ -15,7 +15,8 @@ import { user } from "./auth-schema";
 export const inquirySource = pgEnum("inquiry_source", ["Contact", "Eligibility", "Booking", "IELTS"]);
 export const inquiryStatus = pgEnum("inquiry_status", ["New", "Contacted", "In progress", "Closed"]);
 export const contactMethod = pgEnum("contact_method", ["WhatsApp", "Call", "Email"]);
-export const ieltsRegistrationStatus = pgEnum("ielts_registration_status", ["requested", "confirmed", "cancelled"]);
+/** interested = asked about a batch (website, uses no seat) · registered = staff enrolled them (uses a seat) · cancelled */
+export const ieltsRegistrationStatus = pgEnum("ielts_registration_status", ["interested", "registered", "cancelled"]);
 export const inquiryEventType = pgEnum("inquiry_event_type", ["created", "status", "note", "assigned", "ielts"]);
 
 /** Readable, sequential references: GVC-1001, GVC-1002, … */
@@ -48,7 +49,7 @@ export const inquiries = pgTable(
     assignedTo: text("assigned_to").references(() => user.id, { onDelete: "set null" }),
     closedReason: text("closed_reason"),
     firstContactedAt: timestamp("first_contacted_at", { withTimezone: true }),
-    /** IELTS registrations: the batch chosen on the contact form, and whether staff confirmed a seat */
+    /** IELTS: the batch this person is interested in or registered for (registered = uses a seat) */
     ieltsBatchId: uuid("ielts_batch_id").references(() => ieltsBatches.id, { onDelete: "set null" }),
     ieltsRegistration: ieltsRegistrationStatus("ielts_registration"),
     /** Eligibility check: the result shown to the visitor (internal name) and the form version used */

@@ -1,14 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { count, eq } from "drizzle-orm";
+import { count, desc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { confirmedCount, getBatch } from "@/lib/admin/ielts";
+import { getBatch, registeredCount } from "@/lib/admin/ielts";
 import { logActivity } from "@/lib/audit";
 import { assertPermission, ForbiddenError, type StaffUser } from "@/lib/auth-guard";
 import { db } from "@/lib/db";
 import { ieltsBatches, inquiries, inquiryEvents } from "@/lib/db/schema";
 import { IELTS_MODES } from "@/lib/ielts";
+import { toE164 } from "@/lib/phone";
 import type { Permission } from "@/lib/roles";
 import { refreshPublicSite } from "@/lib/settings/refresh";
 
@@ -77,9 +78,9 @@ export async function saveBatch(input: BatchInput): Promise<IeltsResult> {
     if (id) {
       const existing = await getBatch(id);
       if (!existing) return { ok: false, error: "This batch no longer exists." };
-      const confirmed = await confirmedCount(id);
-      if (values.seats < confirmed) {
-        return { ok: false, error: "Too few seats.", fieldErrors: { seats: `${confirmed} seats are already confirmed` } };
+      const registered = await registeredCount(id);
+      if (values.seats < registered) {
+        return { ok: false, error: "Too few seats.", fieldErrors: { seats: `${registered} students are already registered` } };
       }
       await db.update(ieltsBatches).set(values).where(eq(ieltsBatches.id, id));
       await logActivity({ actorId: actor.id, action: "ielts.batch_update", summary: `Updated IELTS batch “${values.name}”`, entityType: "ielts_batch", entityId: id });
@@ -103,37 +104,149 @@ export async function deleteBatch(id: string): Promise<IeltsResult> {
   });
 }
 
-const regSchema = z.object({ inquiryId: z.uuid(), status: z.enum(["requested", "confirmed", "cancelled"]) });
-const REG_TEXT = { requested: "moved the IELTS seat back to requested", confirmed: "confirmed an IELTS seat", cancelled: "cancelled the IELTS seat" } as const;
 
-export async function setRegistration(input: z.input<typeof regSchema>): Promise<IeltsResult> {
+/* ---------- Interested / registered / cancelled ---------- */
+
+const STATUS_TEXT = {
+  interested: "marked as interested in",
+  registered: "registered them in",
+  cancelled: "cancelled their place in",
+} as const;
+
+const placementSchema = z.object({
+  inquiryId: z.uuid(),
+  /** null = remove from any batch */
+  batchId: z.uuid().nullable(),
+  status: z.enum(["interested", "registered", "cancelled"]),
+});
+
+/**
+ * Put an enquiry in a batch (or take it out) with a status. Used by Admin → IELTS and the
+ * enquiry panel. Only "registered" uses a seat, and it's refused when the batch is full.
+ */
+export async function setPlacement(input: z.input<typeof placementSchema>): Promise<IeltsResult> {
   return run("ielts.registrations", async (actor) => {
-    const { inquiryId, status } = regSchema.parse(input);
+    const { inquiryId, batchId, status } = placementSchema.parse(input);
     const [inq] = await db
       .select({ id: inquiries.id, ref: inquiries.ref, name: inquiries.name, batchId: inquiries.ieltsBatchId, current: inquiries.ieltsRegistration })
       .from(inquiries)
       .where(eq(inquiries.id, inquiryId))
       .limit(1);
-    if (!inq?.batchId) return { ok: false, error: "This enquiry isn't registered for a batch." };
-    if (inq.current === status) return { ok: true };
-    const batch = await getBatch(inq.batchId);
-    if (!batch) return { ok: false, error: "The batch no longer exists." };
+    if (!inq) return { ok: false, error: "This enquiry no longer exists." };
 
-    if (status === "confirmed" && (await confirmedCount(batch.id)) >= batch.seats) {
-      return { ok: false, error: `“${batch.name}” is full. Add seats to the batch first.` };
+    if (!batchId) {
+      if (!inq.batchId) return { ok: true };
+      const old = await getBatch(inq.batchId);
+      await db.batch([
+        db.update(inquiries).set({ ieltsBatchId: null, ieltsRegistration: null }).where(eq(inquiries.id, inq.id)),
+        db.insert(inquiryEvents).values({ inquiryId: inq.id, type: "ielts", body: `removed them from “${old?.name ?? "the batch"}”`, actorId: actor.id }),
+      ]);
+      await logActivity({ actorId: actor.id, action: "ielts.remove", summary: `Removed ${inq.name} (${inq.ref}) from IELTS batch “${old?.name ?? "?"}”`, entityType: "inquiry", entityId: inq.id });
+      return { ok: true };
+    }
+
+    if (inq.batchId === batchId && inq.current === status) return { ok: true };
+    const batch = await getBatch(batchId);
+    if (!batch) return { ok: false, error: "That batch no longer exists." };
+    if (status === "registered" && (await registeredCount(batch.id, inq.id)) >= batch.seats) {
+      return { ok: false, error: `“${batch.name}” is full (${batch.seats} seats). Add seats to the batch first.` };
     }
 
     await db.batch([
-      db.update(inquiries).set({ ieltsRegistration: status }).where(eq(inquiries.id, inq.id)),
-      db.insert(inquiryEvents).values({ inquiryId: inq.id, type: "ielts", body: `${REG_TEXT[status]} for “${batch.name}”`, actorId: actor.id }),
+      db.update(inquiries).set({ ieltsBatchId: batch.id, ieltsRegistration: status }).where(eq(inquiries.id, inq.id)),
+      db.insert(inquiryEvents).values({ inquiryId: inq.id, type: "ielts", body: `${STATUS_TEXT[status]} “${batch.name}”`, actorId: actor.id }),
     ]);
     await logActivity({
       actorId: actor.id,
-      action: `ielts.registration_${status}`,
-      summary: `${REG_TEXT[status][0].toUpperCase()}${REG_TEXT[status].slice(1)} for ${inq.name} (${inq.ref}) in “${batch.name}”`,
+      action: `ielts.${status}`,
+      summary: `${status === "registered" ? "Registered" : status === "cancelled" ? "Cancelled" : "Marked interested:"} ${inq.name} (${inq.ref}) ${status === "registered" ? "in" : status === "cancelled" ? "in" : "for"} “${batch.name}”`,
       entityType: "inquiry",
       entityId: inq.id,
     });
     return { ok: true };
   });
+}
+
+/* ---------- Add a student who registered in person, by phone or on WhatsApp ---------- */
+
+const CHANNELS = ["Walk-in", "Phone", "WhatsApp"] as const;
+
+const addStudentSchema = z.object({
+  batchId: z.uuid(),
+  name: z.string().trim().min(2, "Enter their name").max(120),
+  phone: z
+    .string()
+    .trim()
+    .refine((v) => v.replace(/\D/g, "").length === 10, "Enter a 10-digit number, e.g. 077 123 4567"),
+  email: z.union([z.literal(""), z.string().trim().email("Enter a valid email")]),
+  channel: z.enum(CHANNELS),
+});
+
+export type AddStudentResult = IeltsResult & { reused?: string };
+
+/**
+ * Registers a student directly (uses a seat). If an enquiry from the same phone number exists,
+ * that enquiry is registered instead of creating a duplicate. No emails are sent.
+ */
+export async function addStudent(input: z.input<typeof addStudentSchema>): Promise<AddStudentResult> {
+  let reused: string | undefined;
+  const result = await run("ielts.registrations", async (actor) => {
+    const parsed = addStudentSchema.safeParse(input);
+    if (!parsed.success) {
+      const fieldErrors: Record<string, string> = {};
+      for (const i of parsed.error.issues) fieldErrors[i.path.join(".")] ??= i.message;
+      return { ok: false, error: "Please fix the highlighted fields.", fieldErrors };
+    }
+    const d = parsed.data;
+    const batch = await getBatch(d.batchId);
+    if (!batch) return { ok: false, error: "That batch no longer exists." };
+
+    const phoneE164 = toE164(d.phone);
+    const [existing] = await db
+      .select({ id: inquiries.id, ref: inquiries.ref })
+      .from(inquiries)
+      .where(eq(inquiries.phoneE164, phoneE164))
+      .orderBy(desc(inquiries.createdAt))
+      .limit(1);
+
+    if ((await registeredCount(batch.id, existing?.id)) >= batch.seats) {
+      return { ok: false, error: `“${batch.name}” is full (${batch.seats} seats). Add seats to the batch first.` };
+    }
+
+    if (existing) {
+      reused = existing.ref;
+      await db.batch([
+        db.update(inquiries).set({ ieltsBatchId: batch.id, ieltsRegistration: "registered" }).where(eq(inquiries.id, existing.id)),
+        db.insert(inquiryEvents).values({ inquiryId: existing.id, type: "ielts", body: `registered them in “${batch.name}” (${d.channel.toLowerCase()})`, actorId: actor.id }),
+      ]);
+      await logActivity({ actorId: actor.id, action: "ielts.registered", summary: `Registered ${d.name} (${existing.ref}) in “${batch.name}” (${d.channel})`, entityType: "inquiry", entityId: existing.id });
+      return { ok: true };
+    }
+
+    const now = new Date();
+    const [row] = await db
+      .insert(inquiries)
+      .values({
+        source: "IELTS",
+        status: "Contacted",
+        name: d.name,
+        phone: d.phone,
+        phoneE164,
+        email: d.email || null,
+        service: `IELTS Preparation · ${batch.name}`,
+        method: d.channel === "WhatsApp" ? "WhatsApp" : "Call",
+        message: `Registered by ${actor.name} (${d.channel.toLowerCase()}).`,
+        firstContactedAt: now,
+        ieltsBatchId: batch.id,
+        ieltsRegistration: "registered",
+      })
+      .returning({ id: inquiries.id, ref: inquiries.ref });
+    await db.insert(inquiryEvents).values([
+      { inquiryId: row.id, type: "created", actorId: actor.id },
+      { inquiryId: row.id, type: "ielts", body: `registered them in “${batch.name}” (${d.channel.toLowerCase()})`, actorId: actor.id },
+    ]);
+    await logActivity({ actorId: actor.id, action: "ielts.registered", summary: `Added ${d.name} (${row.ref}) to “${batch.name}” (${d.channel})`, entityType: "inquiry", entityId: row.id });
+    return { ok: true };
+  });
+  return result.ok ? { ...result, reused } : result;
 }

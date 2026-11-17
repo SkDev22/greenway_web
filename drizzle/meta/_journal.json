@@ -43,6 +43,13 @@
       "when": 1794901895634,
       "tag": "0005_content_promotions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794911890608,
+      "tag": "0006_ielts_interest_statuses",
+      "breakpoints": true
     }
   ]
 }

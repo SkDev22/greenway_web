@@ -124,16 +124,18 @@ function EnquiryForm({ defaultService, ieltsBatches, onReset }: { defaultService
         </Field>
       </div>
 
-      {/* IELTS: choose an open batch (Admin → IELTS). Staff confirm the seat afterwards. */}
+      {/* IELTS: which batch they're asking about (Admin → IELTS). Records interest only, uses no seat;
+          staff register students when they enrol. */}
       {showBatches && (
-        <Field label="Preferred IELTS batch" htmlFor="c-batch" hint="(we'll confirm your seat)">
-          <select id="c-batch" name="ieltsBatch" defaultValue={values.ieltsBatch ?? ieltsBatches[0]!.id} className={cn(inputClass, "px-3")}>
+        <Field label="Which batch are you interested in?" htmlFor="c-batch" hint="(optional)">
+          <select id="c-batch" name="ieltsBatch" defaultValue={values.ieltsBatch ?? ""} className={cn(inputClass, "px-3")}>
+            <option value="">Not sure yet / just asking</option>
             {ieltsBatches.map((b) => (
               <option key={b.id} value={b.id}>
-                {b.name} · starts {formatDay(b.startsOn)} · {b.schedule}{b.seatsLeft <= 5 ? ` · ${b.seatsLeft} left` : ""}
+                {b.name} · starts {formatDay(b.startsOn)} · {b.schedule}
+                {b.seatsLeft === 0 ? " · full (waiting list)" : b.seatsLeft <= 5 ? ` · ${b.seatsLeft} seats left` : ""}
               </option>
             ))}
-            <option value="">Not sure yet</option>
           </select>
         </Field>
       )}

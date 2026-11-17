@@ -23,14 +23,14 @@ export type NewInquiry = {
   /** The visitor agreed to be contacted (consent checkbox or consent wording at submit) */
   consent: boolean;
   locale?: string;
-  /** IELTS batch the visitor chose; saved as a seat request for staff to confirm */
+  /** IELTS batch the visitor is interested in (uses no seat until staff register them) */
   ieltsBatchId?: string;
   /** Eligibility check result (internal name) and form version */
   eligibilityResult?: string;
   eligibilityVersion?: number;
 };
 
-/** A batch the contact form may book: registration open and not started (Sri Lanka date). */
+/** A batch the contact form may mention: registration open and not started (Sri Lanka date). */
 export async function findBookableBatch(id: string) {
   const [batch] = await db
     .select({ id: ieltsBatches.id, name: ieltsBatches.name })
@@ -72,7 +72,8 @@ export async function saveInquiry(input: NewInquiry): Promise<{ ref: string }> {
       answers: input.answers ?? null,
       locale: input.locale ?? "en",
       ieltsBatchId: input.ieltsBatchId ?? null,
-      ieltsRegistration: input.ieltsBatchId ? "requested" : null,
+      // Website enquiries only record interest; staff register students (Admin → IELTS)
+      ieltsRegistration: input.ieltsBatchId ? "interested" : null,
       eligibilityResult: input.eligibilityResult ?? null,
       eligibilityVersion: input.eligibilityVersion ?? null,
       consentAt: input.consent ? new Date() : null,
