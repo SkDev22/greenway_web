@@ -1,151 +1,238 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { addNote, assignInquiry, deleteInquiry, updateStatus } from "@/app/admin/(console)/inquiries/actions";
 import { Badge } from "@/components/ui/badge";
-import { CloseIcon, MoreIcon, SearchIcon } from "@/components/icons";
-import type { Inquiry, InquiryStatus } from "@/lib/sample-inquiries";
+import { Button } from "@/components/ui/button";
+import { CloseIcon, MailIcon, PhoneIcon, SearchIcon, WhatsAppIcon } from "@/components/icons";
+import { adminControl, formatDateTime, Notice, PageHeader, StatCard } from "@/components/admin/ui";
+import type { InboxFilters, InboxRow, InquiryDetail, InquiryStatus } from "@/lib/admin/inquiries";
+import { ANSWER_LABELS } from "@/lib/eligibility";
+import { waLink } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 
-const TABS = ["All", "Contact", "Eligibility", "Booking", "IELTS"] as const;
+// Kept in sync with lib/admin/inquiries.ts (that module is server-only)
+const SOURCES = ["Contact", "Eligibility", "IELTS"] as const;
 const STATUSES: InquiryStatus[] = ["New", "Contacted", "In progress", "Closed"];
+const CLOSED_REASONS = ["Enrolled / visa lodged", "Not eligible", "Not interested", "Couldn't reach them", "Chose another agent", "Duplicate", "Spam", "Other"] as const;
 const statusVariant = { New: "info", Contacted: "cream", "In progress": "mint", Closed: "neutral" } as const;
+const methodLabel = (m: string) => (m === "Call" ? "Phone call" : m);
 
-const control = "h-11 rounded-[10px] border border-[#DAD5C8] bg-white px-3 text-sm text-ink dark:border-border dark:bg-surface dark:text-foreground";
+/** "Today, 9:12 AM" / "Yesterday, 4:05 PM" / "12 Nov, 10:30 AM" in Sri Lanka time */
+function received(d: Date | string) {
+  const date = new Date(d);
+  const day = (x: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo" }).format(x);
+  const time = new Intl.DateTimeFormat("en-LK", { timeZone: "Asia/Colombo", hour: "numeric", minute: "2-digit" }).format(date);
+  const today = new Date();
+  const yesterday = new Date(today.getTime() - 86_400_000);
+  if (day(date) === day(today)) return `Today, ${time}`;
+  if (day(date) === day(yesterday)) return `Yesterday, ${time}`;
+  return `${new Intl.DateTimeFormat("en-LK", { timeZone: "Asia/Colombo", day: "numeric", month: "short" }).format(date)}, ${time}`;
+}
 
-export function InquiriesInbox({ inquiries }: { inquiries: Inquiry[] }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("All");
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<InquiryStatus | "">("");
-  const [selected, setSelected] = useState<Inquiry | null>(null);
+type Props = {
+  list: { rows: InboxRow[]; total: number; page: number; pageCount: number };
+  kpis: { newToday: number; awaiting: number; inProgress: number; avgReplyHours: number | null };
+  filters: InboxFilters;
+  selected: InquiryDetail | null;
+  missingRef: string | null;
+  staffOptions: { id: string; name: string }[];
+  currentUserId: string;
+  canExport: boolean;
+  canDelete: boolean;
+};
 
-  const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return inquiries.filter(
-      (r) =>
-        (tab === "All" || r.source === tab) &&
-        (!status || r.status === status) &&
-        (!q || `${r.name} ${r.ref} ${r.service}`.toLowerCase().includes(q)),
-    );
-  }, [inquiries, tab, query, status]);
+export function InquiriesInbox({ list, kpis, filters: serverFilters, selected, missingRef, staffOptions, currentUserId, canExport, canDelete }: Props) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [query, setQuery] = useState(serverFilters.q ?? "");
+  const [loading, startNavigation] = useTransition();
+  // Filters respond instantly; the server's results follow
+  const [filters, setOptimisticFilters] = useOptimistic(serverFilters, (current, changes: Record<string, string | null>) => ({
+    ...current,
+    ...Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v ?? undefined])),
+  }));
 
-  const kpis = [
-    { label: "New today", value: "[00]" },
-    { label: "Awaiting reply", value: "[00]" },
-    { label: "Appointments this week", value: "[00]" },
-    { label: "IELTS seats left", value: "[00]" },
-  ];
+  /** Update the URL (the server re-renders with the new filters). Filter changes go back to page 1. */
+  const setParams = (changes: Record<string, string | null>, { resetPage = true } = {}) => {
+    const params = new URLSearchParams(searchParams.toString());
+    for (const [k, v] of Object.entries(changes)) {
+      if (v) params.set(k, v);
+      else params.delete(k);
+    }
+    if (resetPage && !("page" in changes)) params.delete("page");
+    const qs = params.toString();
+    startNavigation(() => {
+      setOptimisticFilters(changes);
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    });
+  };
+
+  // Debounced search
+  useEffect(() => {
+    if ((filters.q ?? "") === query.trim()) return;
+    const t = setTimeout(() => setParams({ q: query.trim() || null }), 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
+
+  const exportHref = `/admin/inquiries/export?${new URLSearchParams(
+    Object.entries({ source: filters.source, status: filters.status, q: filters.q, mine: filters.mine }).filter((e): e is [string, string] => Boolean(e[1])),
+  )}`;
+
+  const avgReply =
+    kpis.avgReplyHours == null ? "—" : kpis.avgReplyHours < 1 ? `${Math.max(1, Math.round(kpis.avgReplyHours * 60))} min` : kpis.avgReplyHours < 48 ? `${kpis.avgReplyHours.toFixed(1)} h` : `${Math.round(kpis.avgReplyHours / 24)} days`;
+
+  const from = list.total === 0 ? 0 : (list.page - 1) * 25 + 1;
+  const to = Math.min(list.total, list.page * 25);
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-[30px] text-heading">Inquiries</h1>
-          <p className="mt-1 text-sm text-muted">
-            From contact, eligibility, booking and IELTS forms · <Badge variant="cream" className="px-2 py-0.5">Sample data</Badge>
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button type="button" className={cn(control, "font-semibold")}>Export CSV</button>
-          <button type="button" className="h-11 rounded-[10px] bg-primary px-3.5 text-sm font-semibold text-on-primary">New inquiry</button>
-        </div>
-      </div>
+      <PageHeader
+        title="Inquiries"
+        description="Everything sent through the contact form, the eligibility check and IELTS registration."
+        actions={canExport && <a href={exportHref} className={cn(adminControl, "inline-flex items-center font-semibold no-underline hover:bg-[#F3F0E8]")}>Export CSV</a>}
+      />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpis.map((k) => (
-          <div key={k.label} className="rounded-[14px] border border-[#E6E2D8] bg-white p-4 dark:border-border dark:bg-surface">
-            <span className="text-[13px] text-muted">{k.label}</span>
-            <strong className="block font-display text-[28px] text-heading">{k.value}</strong>
-          </div>
-        ))}
+        <StatCard label="New today" value={kpis.newToday} />
+        <StatCard label="Awaiting first reply" value={kpis.awaiting} hint="Status: New" />
+        <StatCard label="In progress" value={kpis.inProgress} />
+        <StatCard label="Average first reply" value={avgReply} hint="Last 30 days" />
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-[#E6E2D8] bg-white dark:border-border dark:bg-surface">
-        <div className="flex flex-wrap items-center gap-2.5 border-b border-[#EEEAE0] p-3.5 dark:border-border">
-          <div role="group" aria-label="Source" className="flex flex-wrap rounded-[10px] bg-[#F3F0E8] p-[3px] dark:bg-background">
-            {TABS.map((t) => (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={tab === t}
-                onClick={() => setTab(t)}
-                className={cn("h-[38px] rounded-sm px-3 text-[13px] font-semibold", tab === t ? "bg-white text-heading shadow-sm dark:bg-surface" : "text-muted")}
-              >
-                {t}
-              </button>
-            ))}
+      {missingRef && <Notice tone="warning">Enquiry {missingRef} wasn&apos;t found. It may have been deleted.</Notice>}
+
+      <div className="overflow-hidden rounded-2xl border border-[#E6E2D8] bg-white">
+        {/* Filters */}
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-[#EEEAE0] p-3.5">
+          <div role="group" aria-label="Source" className="flex flex-wrap rounded-[10px] bg-[#F3F0E8] p-[3px]">
+            {(["All", ...SOURCES] as const).map((s) => {
+              const active = (filters.source ?? "All") === s;
+              return (
+                <button key={s} type="button" aria-pressed={active} onClick={() => setParams({ source: s === "All" ? null : s })}
+                  className={cn("h-[38px] rounded-sm px-3 text-[13px] font-semibold", active ? "bg-white text-heading shadow-sm" : "text-muted hover:text-heading")}>
+                  {s}
+                </button>
+              );
+            })}
           </div>
           <div className="relative flex-[1_1_220px]">
-            <label htmlFor="ad-q" className="sr-only">Search inquiries</label>
+            <label htmlFor="ad-q" className="sr-only">Search enquiries</label>
             <SearchIcon size={16} className="pointer-events-none absolute top-3.5 left-3 text-[#6B756F]" />
-            <input id="ad-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, phone, reference…" className={cn(control, "w-full pl-9")} />
+            <input id="ad-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, phone, email, reference…" className={cn(adminControl, "w-full pl-9")} />
           </div>
           <label htmlFor="ad-s" className="sr-only">Status</label>
-          <select id="ad-s" value={status} onChange={(e) => setStatus(e.target.value as InquiryStatus | "")} className={control}>
+          <select id="ad-s" value={filters.status ?? ""} onChange={(e) => setParams({ status: e.target.value || null })} className={adminControl}>
             <option value="">All statuses</option>
             {STATUSES.map((s) => <option key={s}>{s}</option>)}
           </select>
+          <label className="flex h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-[#DAD5C8] px-3 text-sm has-checked:border-primary has-checked:bg-mint/40">
+            <input type="checkbox" checked={Boolean(filters.mine)} onChange={(e) => setParams({ mine: e.target.checked ? "1" : null })} className="size-4 accent-primary" />
+            Assigned to me
+          </label>
         </div>
 
-        {/* `relative` keeps absolutely positioned children (the sr-only "Actions" label) inside the scroller */}
-        <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[860px] border-collapse text-sm">
+        {/* Table (dimmed while new results load) */}
+        <div aria-busy={loading || undefined} className={cn("relative overflow-x-auto transition-opacity", loading && "opacity-60")}>
+          <table className="w-full min-w-[820px] border-collapse text-sm">
             <thead>
-              <tr className="bg-[#FBFAF6] text-left text-xs tracking-[.06em] text-muted uppercase dark:bg-background">
-                <th scope="col" className="w-11 px-3.5 py-3"><input type="checkbox" aria-label="Select all" className="size-[18px] accent-primary" /></th>
-                <th scope="col" className="px-2 py-3">Name</th>
-                <th scope="col" className="px-2 py-3">Source</th>
-                <th scope="col" className="px-2 py-3">Service</th>
-                <th scope="col" className="px-2 py-3">Contact</th>
-                <th scope="col" className="px-2 py-3">Received</th>
-                <th scope="col" className="px-2 py-3">Status</th>
-                <th scope="col" className="px-3.5 py-3 text-right"><span className="sr-only">Actions</span></th>
+              <tr className="bg-[#FBFAF6] text-left text-xs tracking-[.06em] text-muted uppercase">
+                <th scope="col" className="px-4 py-3">Name</th>
+                <th scope="col" className="px-4 py-3">Source</th>
+                <th scope="col" className="px-4 py-3">Service</th>
+                <th scope="col" className="px-4 py-3">Prefers</th>
+                <th scope="col" className="px-4 py-3">Received</th>
+                <th scope="col" className="px-4 py-3">Assigned</th>
+                <th scope="col" className="px-4 py-3">Status</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={r.ref} className={cn("border-t border-[#EEEAE0] hover:bg-[#F7F5EF] dark:border-border dark:hover:bg-background", r.status === "New" && "bg-[#FFFEFA] dark:bg-transparent")}>
-                  <td className="px-3.5 py-3"><input type="checkbox" aria-label={`Select ${r.name}`} className="size-[18px] accent-primary" /></td>
-                  <td className="px-2 py-3">
-                    <button type="button" onClick={() => setSelected(r)} className="min-h-11 text-left">
-                      <strong className="block text-heading">{r.name}</strong>
-                      <span className="text-xs text-muted">{r.ref}</span>
-                    </button>
-                  </td>
-                  <td className="px-2 py-3 text-muted-strong">{r.source}</td>
-                  <td className="px-2 py-3">{r.service}</td>
-                  <td className="px-2 py-3 text-muted-strong">{r.method}</td>
-                  <td className="px-2 py-3 text-muted-strong">{r.received}</td>
-                  <td className="px-2 py-3"><Badge variant={statusVariant[r.status]}>{r.status}</Badge></td>
-                  <td className="px-3.5 py-3 text-right">
-                    <button type="button" aria-label={`More actions for ${r.name}`} className="inline-flex size-10 items-center justify-center rounded-[10px] hover:bg-[#F3F0E8] dark:hover:bg-background">
-                      <MoreIcon size={18} />
-                    </button>
+              {list.rows.map((r) => {
+                const isSelected = selected?.id === r.id;
+                return (
+                  <tr
+                    key={r.id}
+                    // The whole row opens the enquiry; the name is also a button for keyboard and screen-reader users
+                    onClick={() => setParams({ ref: r.ref }, { resetPage: false })}
+                    className={cn("cursor-pointer border-t border-[#EEEAE0] hover:bg-[#F3F0E8]", r.status === "New" && "bg-[#FFFEFA]", isSelected && "bg-mint/40")}
+                  >
+                    <td className="px-4 py-3">
+                      <button type="button" aria-label={`Open ${r.name}, ${r.ref}`} className="text-left">
+                        <strong className={cn("block text-heading underline-offset-2 hover:underline", r.status === "New" && "font-bold")}>{r.name}</strong>
+                        <span className="text-xs text-muted">{r.ref}</span>
+                      </button>
+                    </td>
+                    <td className="px-4 py-3">{r.source}</td>
+                    <td className="max-w-[220px] truncate px-4 py-3" title={r.service}>{r.service}</td>
+                    <td className="px-4 py-3">{methodLabel(r.method)}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-muted">{received(r.createdAt)}</td>
+                    <td className="px-4 py-3 text-muted">{r.assignedName ?? "—"}</td>
+                    <td className="px-4 py-3"><Badge variant={statusVariant[r.status]}>{r.status}</Badge></td>
+                  </tr>
+                );
+              })}
+              {list.rows.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-4 py-12 text-center text-muted">
+                    {filters.q || filters.source || filters.status || filters.mine ? "No enquiries match these filters." : "No enquiries yet. They appear here as soon as someone sends a form."}
                   </td>
                 </tr>
-              ))}
-              {rows.length === 0 && (
-                <tr><td colSpan={8} className="px-4 py-10 text-center text-muted">No inquiries match these filters.</td></tr>
               )}
             </tbody>
           </table>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEEAE0] px-3.5 py-3 text-[13px] text-muted dark:border-border">
-          <span>Showing {rows.length} of {inquiries.length}</span>
+
+        {/* Pagination */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEEAE0] px-4 py-3 text-[13px] text-muted">
+          <span>{list.total === 0 ? "0 enquiries" : `Showing ${from}–${to} of ${list.total}`}</span>
           <div className="flex gap-1.5">
-            <button type="button" className={cn(control, "h-10 font-semibold")}>Previous</button>
-            <button type="button" className={cn(control, "h-10 font-semibold")}>Next</button>
+            <button type="button" disabled={list.page <= 1} onClick={() => setParams({ page: String(list.page - 1) }, { resetPage: false })} className={cn(adminControl, "h-10 font-semibold disabled:opacity-50")}>Previous</button>
+            <button type="button" disabled={list.page >= list.pageCount} onClick={() => setParams({ page: String(list.page + 1) }, { resetPage: false })} className={cn(adminControl, "h-10 font-semibold disabled:opacity-50")}>Next</button>
           </div>
         </div>
       </div>
 
-      {selected && <DetailDrawer inquiry={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <DetailDrawer
+          key={selected.id}
+          inquiry={selected}
+          staffOptions={staffOptions}
+          currentUserId={currentUserId}
+          canDelete={canDelete}
+          onClose={() => setParams({ ref: null }, { resetPage: false })}
+        />
+      )}
     </>
   );
 }
 
-function DetailDrawer({ inquiry, onClose }: { inquiry: Inquiry; onClose: () => void }) {
+/* ---------- Detail drawer ---------- */
+
+function DetailDrawer({
+  inquiry,
+  staffOptions,
+  currentUserId,
+  canDelete,
+  onClose,
+}: {
+  inquiry: InquiryDetail;
+  staffOptions: { id: string; name: string }[];
+  currentUserId: string;
+  canDelete: boolean;
+  onClose: () => void;
+}) {
   const ref = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<InquiryStatus>(inquiry.status);
+  const [closedReason, setClosedReason] = useState<string>(inquiry.closedReason ?? "");
+  const [note, setNote] = useState("");
+
   useEffect(() => {
     closeRef.current = onClose;
   }, [onClose]);
@@ -155,11 +242,26 @@ function DetailDrawer({ inquiry, onClose }: { inquiry: Inquiry; onClose: () => v
     ref.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
     document.addEventListener("keydown", onKey);
+    const overflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = overflow;
       prev?.focus();
     };
   }, []);
+
+  const act = (fn: () => Promise<{ ok: true } | { ok: false; error: string }>, after?: () => void) =>
+    start(async () => {
+      setError(null);
+      const r = await fn();
+      if (!r.ok) setError(r.error);
+      else after?.();
+    });
+
+  const statusDirty = status !== inquiry.status || (status === "Closed" && closedReason !== (inquiry.closedReason ?? ""));
+  const answers = inquiry.answers ? Object.entries(inquiry.answers).filter(([, v]) => v) : [];
+  const firstName = inquiry.name.split(" ")[0];
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-ink/35" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -168,57 +270,168 @@ function DetailDrawer({ inquiry, onClose }: { inquiry: Inquiry; onClose: () => v
         role="dialog"
         aria-modal="true"
         aria-labelledby="det-h"
-        className="flex h-full w-[min(460px,100%)] flex-col gap-[18px] overflow-y-auto bg-white p-6 text-ink shadow-[-30px_0_60px_-30px_rgb(0_0_0/0.4)] dark:bg-surface dark:text-foreground"
+        className="flex h-full w-[min(500px,100%)] flex-col gap-5 overflow-y-auto bg-white p-5 text-ink shadow-[-30px_0_60px_-30px_rgb(0_0_0/0.4)] md:p-6"
       >
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <span className="text-xs text-muted">{inquiry.ref} · {inquiry.source}</span>
-            <h2 id="det-h" className="mt-1 font-display text-[26px] text-heading">{inquiry.name}</h2>
+          <div className="min-w-0">
+            <span className="text-xs text-muted">{inquiry.ref} · {inquiry.source} · {formatDateTime(inquiry.createdAt)}</span>
+            <h2 id="det-h" className="mt-1 font-display text-[26px] leading-tight text-heading">{inquiry.name}</h2>
+            <Badge variant={statusVariant[inquiry.status]} className="mt-2">{inquiry.status}{inquiry.status === "Closed" && inquiry.closedReason ? ` · ${inquiry.closedReason}` : ""}</Badge>
           </div>
-          <button type="button" data-autofocus onClick={onClose} aria-label="Close details" className="inline-flex size-11 items-center justify-center rounded-[10px] border border-[#DAD5C8] dark:border-border">
+          <button type="button" data-autofocus onClick={onClose} aria-label="Close details" className="inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-[#DAD5C8]">
             <CloseIcon size={18} />
           </button>
         </div>
+
+        {/* Quick contact */}
         <div className="flex gap-2">
-          <a href="#" className="flex h-11 flex-1 items-center justify-center rounded-[10px] bg-whatsapp text-sm font-semibold text-white no-underline hover:text-white">WhatsApp</a>
-          <a href="#" className="flex h-11 flex-1 items-center justify-center rounded-[10px] border border-[#DAD5C8] text-sm font-semibold text-heading no-underline dark:border-border">Call</a>
-          <a href="#" className="flex h-11 flex-1 items-center justify-center rounded-[10px] border border-[#DAD5C8] text-sm font-semibold text-heading no-underline dark:border-border">Book</a>
+          <a href={waLink(inquiry.phoneE164)} target="_blank" rel="noopener noreferrer" className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-whatsapp text-sm font-semibold text-white no-underline hover:text-white">
+            <WhatsAppIcon size={16} /> WhatsApp
+          </a>
+          <a href={`tel:${inquiry.phoneE164}`} className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-[#DAD5C8] text-sm font-semibold text-heading no-underline hover:bg-[#F3F0E8]">
+            <PhoneIcon size={16} /> Call
+          </a>
+          {inquiry.email && (
+            <a href={`mailto:${inquiry.email}?subject=${encodeURIComponent(`Your enquiry ${inquiry.ref} – Greenway Visa Center`)}`} className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-[#DAD5C8] text-sm font-semibold text-heading no-underline hover:bg-[#F3F0E8]">
+              <MailIcon size={16} /> Email
+            </a>
+          )}
         </div>
+
+        {/* Details */}
         <dl className="m-0 grid grid-cols-[120px_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
           <dt className="text-muted">Service</dt><dd className="m-0 font-semibold">{inquiry.service}</dd>
-          <dt className="text-muted">Phone</dt><dd className="m-0">077 XXX XXXX</dd>
-          <dt className="text-muted">Prefers</dt><dd className="m-0">{inquiry.method}</dd>
-          <dt className="text-muted">Received</dt><dd className="m-0">{inquiry.received}</dd>
-          <dt className="text-muted">Answers</dt><dd className="m-0 text-muted-strong">Goal: Study · Australia · 18–24 · A/L · IELTS 6.5+</dd>
+          <dt className="text-muted">Phone</dt><dd className="m-0">{inquiry.phone}</dd>
+          {inquiry.email && (<><dt className="text-muted">Email</dt><dd className="m-0 break-all">{inquiry.email}</dd></>)}
+          <dt className="text-muted">Prefers</dt><dd className="m-0">{methodLabel(inquiry.method)}</dd>
+          <dt className="text-muted">Consent</dt><dd className="m-0">{inquiry.consentAt ? `Given ${formatDateTime(inquiry.consentAt)}` : "Not recorded"}</dd>
+          {inquiry.locale !== "en" && (<><dt className="text-muted">Language</dt><dd className="m-0">{inquiry.locale}</dd></>)}
         </dl>
-        <div className="flex flex-col gap-1.5">
+
+        {inquiry.message && (
+          <div className="rounded-xl bg-[#F6F5F1] px-4 py-3 text-sm">
+            <span className="text-[13px] text-muted">Message</span>
+            <p className="mt-1 whitespace-pre-wrap text-ink">{inquiry.message}</p>
+          </div>
+        )}
+
+        {answers.length > 0 && (
+          <div className="rounded-xl border border-[#EEEAE0] px-4 py-3">
+            <h3 className="mb-2 text-[13px] text-muted">Eligibility answers</h3>
+            <dl className="m-0 grid grid-cols-[130px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
+              {answers.map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="text-muted">{ANSWER_LABELS[k] ?? k}</dt>
+                  <dd className="m-0">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+
+        {error && <Notice tone="error">{error}</Notice>}
+
+        {/* Status */}
+        <div className="flex flex-col gap-2">
           <label htmlFor="det-s" className="text-sm font-semibold">Status</label>
-          <select id="det-s" defaultValue={inquiry.status} className={control}>
-            {STATUSES.map((s) => <option key={s}>{s}</option>)}
-          </select>
+          <div className="flex flex-wrap gap-2">
+            <select id="det-s" value={status} onChange={(e) => setStatus(e.target.value as InquiryStatus)} className={cn(adminControl, "flex-1")}>
+              {STATUSES.map((s) => <option key={s}>{s}</option>)}
+            </select>
+            {status === "Closed" && (
+              <select aria-label="Why is it closed?" value={closedReason} onChange={(e) => setClosedReason(e.target.value)} className={cn(adminControl, "flex-1")}>
+                <option value="">Why is it closed?</option>
+                {CLOSED_REASONS.map((r) => <option key={r}>{r}</option>)}
+              </select>
+            )}
+            <Button size="sm" disabled={pending || !statusDirty || (status === "Closed" && !closedReason)}
+              onClick={() => act(() => updateStatus({ id: inquiry.id, status, closedReason: status === "Closed" ? (closedReason as (typeof CLOSED_REASONS)[number]) : undefined }))}>
+              Save
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-col gap-1.5">
+
+        {/* Assign */}
+        <div className="flex flex-col gap-2">
           <label htmlFor="det-a" className="text-sm font-semibold">Assigned to</label>
-          <select id="det-a" className={control}><option>[Consultant name]</option></select>
+          <div className="flex flex-wrap gap-2">
+            <select id="det-a" value={inquiry.assignedTo ?? ""} disabled={pending}
+              onChange={(e) => act(() => assignInquiry({ id: inquiry.id, userId: e.target.value || null }))}
+              className={cn(adminControl, "flex-1")}>
+              <option value="">Nobody yet</option>
+              {staffOptions.map((s) => <option key={s.id} value={s.id}>{s.name}{s.id === currentUserId ? " (me)" : ""}</option>)}
+            </select>
+            {inquiry.assignedTo !== currentUserId && (
+              <Button variant="outline" size="sm" disabled={pending} onClick={() => act(() => assignInquiry({ id: inquiry.id, userId: currentUserId }))}>Assign to me</Button>
+            )}
+          </div>
         </div>
-        <div className="flex flex-col gap-1.5">
+
+        {/* Note */}
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            act(() => addNote({ id: inquiry.id, body: note }), () => setNote(""));
+          }}
+        >
           <label htmlFor="det-n" className="text-sm font-semibold">Add a note</label>
-          <textarea id="det-n" rows={3} placeholder="Called, will send document checklist…" className={cn(control, "h-auto py-2.5 leading-normal")} />
-          <button type="button" className="h-11 self-end rounded-[10px] bg-primary px-4 text-sm font-semibold text-on-primary">Save note</button>
-        </div>
+          <textarea id="det-n" rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={4000}
+            placeholder={`Called ${firstName}, sending the document checklist…`} className={cn(adminControl, "h-auto py-2.5 leading-normal")} />
+          <Button type="submit" size="sm" disabled={pending || !note.trim()} className="self-end">Save note</Button>
+        </form>
+
+        {/* Timeline */}
         <div>
-          <h3 className="mb-2.5 text-sm tracking-[.06em] text-muted uppercase">Activity</h3>
-          <ol className="flex flex-col gap-3 text-sm">
-            <li className="flex gap-2.5">
-              <span className="mt-[5px] size-2.5 shrink-0 rounded-full bg-[#17804A]" />
-              <span>Inquiry received via {inquiry.source} form<br /><span className="text-xs text-muted">{inquiry.received}</span></span>
-            </li>
-            <li className="flex gap-2.5">
-              <span className="mt-[5px] size-2.5 shrink-0 rounded-full bg-gold" />
-              <span>Auto-reply sent on WhatsApp</span>
-            </li>
+          <h3 className="mb-3 text-sm tracking-[.06em] text-muted uppercase">Timeline</h3>
+          <ol className="flex flex-col gap-3.5 text-sm">
+            {inquiry.events.map((e) => (
+              <li key={e.id} className="flex gap-2.5">
+                <span aria-hidden="true" className={cn("mt-[6px] size-2.5 shrink-0 rounded-full", e.type === "created" ? "bg-primary" : e.type === "note" ? "bg-gold" : "bg-[#9AA59F]")} />
+                <span className="min-w-0">
+                  {e.type === "created" && <>Received via the {inquiry.source.toLowerCase()} form</>}
+                  {e.type === "status" && <><strong>{e.actorName ?? "Someone"}</strong> changed status {e.fromStatus} → {e.toStatus}{e.body ? ` (${e.body})` : ""}</>}
+                  {e.type === "assigned" && <><strong>{e.actorName ?? "Someone"}</strong> {e.body ? <>assigned it to {e.body}</> : "removed the assignment"}</>}
+                  {e.type === "note" && (
+                    <>
+                      <strong>{e.actorName ?? "Someone"}</strong> added a note
+                      <span className="mt-1 block rounded-lg bg-[#F6F5F1] px-3 py-2 whitespace-pre-wrap">{e.body}</span>
+                    </>
+                  )}
+                  <span className="block text-xs text-muted">{formatDateTime(e.createdAt)}</span>
+                </span>
+              </li>
+            ))}
           </ol>
         </div>
+
+        {inquiry.previous.length > 0 && (
+          <div>
+            <h3 className="mb-2 text-sm tracking-[.06em] text-muted uppercase">Other enquiries from this number</h3>
+            <ul className="flex flex-col gap-1.5 text-sm">
+              {inquiry.previous.map((p) => (
+                <li key={p.ref}>
+                  <Link href={`/admin/inquiries?ref=${p.ref}`} scroll={false} className="font-semibold">{p.ref}</Link>{" "}
+                  <span className="text-muted">· {p.service} · {formatDateTime(p.createdAt)} · {p.status}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {canDelete && (
+          <div className="mt-auto border-t border-[#EEEAE0] pt-4">
+            <button type="button" disabled={pending}
+              onClick={() => {
+                if (window.confirm(`Delete ${inquiry.ref} (${inquiry.name}) permanently? Use this for privacy requests. It can't be undone.`)) {
+                  act(() => deleteInquiry({ id: inquiry.id }), onClose);
+                }
+              }}
+              className="text-sm font-semibold text-error underline">
+              Delete this enquiry
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );

@@ -1,19 +1,11 @@
 import { Body, Button, Column, Container, Head, Heading, Hr, Html, Preview, Row, Section, Text } from "@react-email/components";
+import { ANSWER_LABELS } from "@/lib/eligibility";
 import type { NewInquiry } from "@/lib/inquiries";
 
 /** Staff alert for a new enquiry. React Email escapes all values, so visitor input can't inject HTML. */
 
 type Props = NewInquiry & { ref: string; phoneE164: string; adminUrl: string };
 
-const ANSWER_LABELS: Record<string, string> = {
-  goal: "Goal",
-  dest: "Destination",
-  age: "Age",
-  edu: "Highest education",
-  eng: "English test",
-  work: "Work experience",
-  budget: "Budget",
-};
 
 const colors = { deep: "#0B3B2C", primary: "#17804A", muted: "#5B6B63", border: "#E6E2D8", bg: "#F6F5F1", whatsapp: "#1FA855" };
 
