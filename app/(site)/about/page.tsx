@@ -22,6 +22,8 @@ import {
 } from "@/components/icons";
 import { destinations, serviceGroups, steps } from "@/lib/site";
 import { getContact } from "@/lib/settings";
+import { getTeam } from "@/lib/cms";
+import { mediaUrl } from "@/lib/cms/schema";
 import { KenBurns, Reveal, Stagger, StaggerItem } from "@/components/motion/motion";
 import { cn } from "@/lib/utils";
 
@@ -47,13 +49,6 @@ const facts = [
   { value: "Mon–Sat", label: "8:00 AM–5:00 PM in Kurunegala", Icon: ClockIcon },
 ];
 
-// Placeholder team — replace with real names, roles and photos (with permission).
-const team = [
-  { name: "[Consultant name]", role: "[Role — e.g. Managing Director]" },
-  { name: "[Consultant name]", role: "[Role — e.g. Senior Visa Consultant]" },
-  { name: "[Consultant name]", role: "[Role — e.g. Student Counsellor]" },
-  { name: "[Consultant name]", role: "[Role — e.g. IELTS Trainer]" },
-];
 
 export default function AboutPage() {
   return (
@@ -234,22 +229,31 @@ function Process() {
   );
 }
 
-function Team() {
+/** From Admin → Website content → Team. The section is hidden until someone is added. */
+async function Team() {
+  const team = await getTeam();
+  if (team.length === 0) return null;
   return (
     <section aria-labelledby="team-h" className="container-page pb-14 md:pb-[88px]">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4 md:mb-10">
+      <div className="mb-8 md:mb-10">
         <SectionHeading id="team-h" eyebrow="Our people" title="Meet the team" />
-        <Badge variant="cream">Team profiles – to be replaced</Badge>
       </div>
       <Stagger as="ul" className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
-        {team.map((m, i) => (
-          <StaggerItem as="li" key={i} className="overflow-hidden rounded-xl border-[1.5px] border-dashed border-border-strong bg-surface">
-            <div role="img" aria-label="Team member photo placeholder" className="ph flex aspect-[4/5] items-end p-3 text-xs">
-              Photo · portrait 4:5
+        {team.map((m) => (
+          <StaggerItem as="li" key={m.id} className="overflow-hidden rounded-xl border border-border bg-surface">
+            <div className="relative aspect-[4/5] bg-mint">
+              {m.photo ? (
+                <Image src={mediaUrl(m.photo.id)} alt={m.photo.alt || m.name} fill sizes="(min-width: 1024px) 280px, 50vw" className="object-cover object-top" />
+              ) : (
+                <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-display text-5xl font-bold text-primary/60">
+                  {m.name.trim()[0]?.toUpperCase()}
+                </span>
+              )}
             </div>
             <div className="p-4 md:p-5">
               <strong className="block font-display text-base text-heading md:text-lg">{m.name}</strong>
               <span className="text-[13px] text-muted md:text-sm">{m.role}</span>
+              {m.bio && <p className="mt-2 text-[13px] leading-relaxed text-muted">{m.bio}</p>}
             </div>
           </StaggerItem>
         ))}

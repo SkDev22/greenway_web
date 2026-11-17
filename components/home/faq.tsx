@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { EASE_OUT, Reveal } from "@/components/motion/motion";
-import { faqs } from "@/lib/site";
+import type { PublicFaq } from "@/lib/cms/schema";
 import { cn } from "@/lib/utils";
 
-export function Faq() {
+/** Home page FAQ, from Admin → Website content → FAQs (built-in questions until staff add their own). */
+export function Faq({ items: faqs }: { items: PublicFaq[] }) {
   const [open, setOpen] = useState(0);
 
   return (
@@ -21,7 +22,7 @@ export function Faq() {
         {faqs.map((f, i) => {
           const isOpen = open === i;
           return (
-            <div key={f.q} className="rounded-[14px] border border-border bg-surface md:rounded-lg">
+            <div key={f.id} className="rounded-[14px] border border-border bg-surface md:rounded-lg">
               <h3>
                 <button
                   type="button"
@@ -30,7 +31,7 @@ export function Faq() {
                   onClick={() => setOpen(isOpen ? -1 : i)}
                   className="flex min-h-14 w-full items-center justify-between gap-4 px-4 py-3 text-left text-[15px] font-semibold text-heading md:min-h-16 md:px-5 md:py-4 md:text-[17px]"
                 >
-                  {f.q}
+                  {f.question}
                   <motion.span
                     aria-hidden="true"
                     animate={{ rotate: isOpen ? 45 : 0 }}
@@ -53,7 +54,7 @@ export function Faq() {
                 aria-hidden={!isOpen}
                 className="overflow-hidden"
               >
-                <p className="px-4 pb-4 text-sm leading-relaxed text-muted md:px-5 md:pb-5 md:text-[15px]">{f.a}</p>
+                <p className="px-4 pb-4 text-sm leading-relaxed text-muted md:px-5 md:pb-5 md:text-[15px]">{f.answer}</p>
               </motion.div>
             </div>
           );

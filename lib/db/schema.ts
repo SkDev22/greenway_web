@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { boolean, date, index, integer, jsonb, pgEnum, pgSequence, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { FormConfig } from "../eligibility-form";
 import type { StoredAnswers } from "../eligibility";
+import type { BannerContent, ImageRef, PopupContent } from "../cms/schema";
 import { user } from "./auth-schema";
 
 /*
@@ -199,3 +200,79 @@ export const eligibilityForms = pgTable(
     uniqueIndex("eligibility_forms_one_published").on(t.status).where(sql`${t.status} = 'published'`),
   ],
 );
+
+/* ---------- Phase 6: media, promotions, testimonials, team, FAQs ---------- */
+
+/**
+ * Uploaded images, stored in the database (resized to max 1600px and converted to WebP first,
+ * so each is roughly 50–250 KB). Served publicly from /media/<id> with long-lived caching.
+ */
+export const media = pgTable("media", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  /** Base64-encoded image bytes */
+  data: text("data").notNull(),
+  contentType: text("content_type").notNull(),
+  width: integer("width").notNull(),
+  height: integer("height").notNull(),
+  bytes: integer("bytes").notNull(),
+  alt: text("alt").notNull().default(""),
+  filename: text("filename"),
+  uploadedBy: text("uploaded_by").references(() => user.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const promotionKind = pgEnum("promotion_kind", ["popup", "banner"]);
+export const promotionPages = pgEnum("promotion_pages", ["home", "all"]);
+export const promotionFrequency = pgEnum("promotion_frequency", ["every_visit", "once_per_day", "once_per_session"]);
+
+/** Popups and top banners (Admin → Promotions). */
+export const promotions = pgTable("promotions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  kind: promotionKind("kind").notNull(),
+  name: text("name").notNull(),
+  enabled: boolean("enabled").notNull().default(false),
+  startsAt: timestamp("starts_at", { withTimezone: true }),
+  endsAt: timestamp("ends_at", { withTimezone: true }),
+  pages: promotionPages("pages").notNull().default("home"),
+  frequency: promotionFrequency("frequency").notNull().default("once_per_day"),
+  content: jsonb("content").$type<PopupContent | BannerContent>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
+export const testimonials = pgTable("testimonials", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  quote: text("quote").notNull(),
+  name: text("name").notNull(),
+  destination: text("destination").notNull().default(""),
+  visa: text("visa").notNull().default(""),
+  photo: jsonb("photo").$type<ImageRef>(),
+  /** Written permission from the person quoted (required before publishing) */
+  permission: boolean("permission").notNull().default(false),
+  published: boolean("published").notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
+export const teamMembers = pgTable("team_members", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  role: text("role").notNull(),
+  bio: text("bio").notNull().default(""),
+  photo: jsonb("photo").$type<ImageRef>(),
+  visible: boolean("visible").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
+export const faqs = pgTable("faqs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  question: text("question").notNull(),
+  answer: text("answer").notNull(),
+  visible: boolean("visible").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});

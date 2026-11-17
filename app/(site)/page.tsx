@@ -7,7 +7,6 @@ import { SectionHeading } from "@/components/home/section-heading";
 import { DestinationsSection } from "@/components/home/destinations-section";
 import { Testimonials } from "@/components/home/testimonials";
 import { Faq } from "@/components/home/faq";
-import { IeltsPopup } from "@/components/home/ielts-popup";
 import { FlightPath } from "@/components/home/flight-path";
 import { BusinessSchema } from "@/components/site/business-schema";
 import { LocationMap } from "@/components/site/location-map";
@@ -26,6 +25,7 @@ import {
 } from "@/components/icons";
 import { destinations, ieltsModules, quickPaths, steps, visaCategories, whyUs } from "@/lib/site";
 import { getContact, getIeltsOverview } from "@/lib/settings";
+import { getFaqs, getTestimonials } from "@/lib/cms";
 import { ieltsHeadline } from "@/lib/ielts";
 import { getAllPosts } from "@/lib/blog";
 import { PostCard } from "@/components/blog/post-card";
@@ -35,7 +35,8 @@ import { cn } from "@/lib/utils";
 const cardLift = "transition-[transform,box-shadow] duration-200 motion-safe:hover:-translate-y-1 hover:shadow-card";
 
 export default async function HomePage() {
-  const ielts = await getIeltsOverview();
+  // From Admin → Website content (testimonials hide until one is published)
+  const [testimonials, faqItems] = await Promise.all([getTestimonials(), getFaqs()]);
   return (
     <>
       <BusinessSchema />
@@ -46,12 +47,11 @@ export default async function HomePage() {
       <HowItWorks />
       <WhyUs />
       <IeltsBand />
-      <Testimonials />
+      {testimonials.length > 0 && <Testimonials items={testimonials} />}
       <EligibilityTeaser />
       <Blog />
-      <Faq />
+      <Faq items={faqItems} />
       <FinalCta />
-      <IeltsPopup ielts={ielts} />
     </>
   );
 }

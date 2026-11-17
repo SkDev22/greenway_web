@@ -36,6 +36,13 @@
       "when": 1794896314557,
       "tag": "0004_eligibility_builder",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794901895634,
+      "tag": "0005_content_promotions",
+      "breakpoints": true
     }
   ]
 }

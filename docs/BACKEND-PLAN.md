@@ -281,9 +281,9 @@ Some things change **by themselves** at a set time: a popup's end date, a closur
 
 ### 5.4 Images
 
-Uploaded images (popup, team, testimonials) are stored in **Vercel Blob**, which is part of the Vercel account, so there's no extra sign-up. They are served through `next/image` for automatic resizing.
-- **Limits:** JPG, PNG or WebP, up to 5 MB each.
-- **Alt text:** a required field on every upload, for accessibility.
+Uploaded images (popup, team, testimonials) are stored **in the same PostgreSQL database** (decided in Phase 6 instead of Vercel Blob: one fewer service, and it works locally without a Vercel account). Each upload is auto-rotated, resized to fit 1600×1600 and converted to WebP with `sharp` (typically 20–250 KB), then served from `/media/<id>` with year-long caching and through `next/image` for per-screen sizes. Unused images are deleted when replaced or removed. If image volume ever grows large, the storage can move to Vercel Blob without changing the admin screens.
+- **Limits:** JPG, PNG or WebP, up to 8 MB each before resizing.
+- **Alt text:** asked for on every upload (optional for decorative photos), for accessibility.
 
 ---
 
@@ -322,7 +322,7 @@ Uploaded images (popup, team, testimonials) are stored in **Vercel Blob**, which
 | `@marsidev/react-turnstile` | dependency | Turnstile widget | 1 |
 | `resend`, `@react-email/components` | dependency | Email sending and templates | 1 |
 | `better-auth` | dependency | Staff login, roles, sessions, 2FA | 2 |
-| `@vercel/blob` | dependency | Image uploads | 5 |
+| `sharp` | dependency | Resize uploaded images (already used by Next.js) | 6 |
 | `vitest`, `@playwright/test` | dev | Unit and end-to-end tests | throughout |
 | `react-email` | dev (optional) | Preview email templates | 1 |
 | `@sentry/nextjs` | optional | Error alerts in production | 7 |

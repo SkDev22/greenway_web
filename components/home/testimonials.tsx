@@ -3,13 +3,13 @@
 import { useRef, useState } from "react";
 import { SectionHeading } from "@/components/home/section-heading";
 import { Reveal } from "@/components/motion/motion";
-import { Badge } from "@/components/ui/badge";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
-import { testimonials } from "@/lib/site";
+import Image from "next/image";
+import { mediaUrl, type PublicTestimonial } from "@/lib/cms/schema";
 import { cn } from "@/lib/utils";
 
-// Placeholder reviews — replace with real client words, with permission.
-export function Testimonials() {
+/** Client stories from Admin → Website content → Testimonials (published, with written permission). */
+export function Testimonials({ items: testimonials }: { items: PublicTestimonial[] }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
 
@@ -52,20 +52,24 @@ export function Testimonials() {
         onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / Math.max(step(), 1)))}
         className="grid snap-x snap-mandatory auto-cols-[100%] grid-flow-col gap-4 overflow-x-auto [scrollbar-width:none] md:auto-cols-[calc((100%-48px)/3)] md:gap-6 [&::-webkit-scrollbar]:hidden"
       >
-        {testimonials.map((t, i) => (
+        {testimonials.map((t) => (
           <figure
-            key={i}
-            className="m-0 flex snap-start flex-col gap-3.5 rounded-xl border-[1.5px] border-dashed border-border-strong bg-surface p-5 md:gap-[18px] md:p-6"
+            key={t.id}
+            className="m-0 flex snap-start flex-col gap-3.5 rounded-xl border border-border bg-surface p-5 md:gap-[18px] md:p-6"
           >
-            <Badge variant="cream" className="self-start">Client review – to be replaced</Badge>
-            <blockquote className="m-0 text-[15px] leading-relaxed text-muted md:text-base">{t.quote}</blockquote>
+            <span aria-hidden="true" className="font-display text-[44px] leading-[0.6] text-gold">“</span>
+            <blockquote className="m-0 flex-1 text-[15px] leading-relaxed text-muted md:text-base">{t.quote}</blockquote>
             <figcaption className="flex items-center gap-3 text-sm">
-              <span role="img" aria-label="Client photo placeholder" className="ph size-11 shrink-0 rounded-full md:size-12" />
+              {t.photo ? (
+                <Image src={mediaUrl(t.photo.id)} alt="" width={48} height={48} className="size-11 shrink-0 rounded-full object-cover md:size-12" />
+              ) : (
+                <span aria-hidden="true" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-mint font-display font-bold text-primary md:size-12">
+                  {t.name.trim()[0]?.toUpperCase()}
+                </span>
+              )}
               <span>
                 <strong className="block text-heading">{t.name}</strong>
-                <span className="text-muted">
-                  {t.dest} · {t.visa}
-                </span>
+                {(t.destination || t.visa) && <span className="text-muted">{[t.destination, t.visa].filter(Boolean).join(" · ")}</span>}
               </span>
             </figcaption>
           </figure>

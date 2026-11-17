@@ -1,8 +1,14 @@
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { QuickContact } from "@/components/site/quick-contact";
+import { PromoBannerSlot, PromoPopupSlot } from "@/components/promotions/promotion-slots";
+import { getPromotions } from "@/lib/cms";
+import { getIeltsOverview } from "@/lib/settings";
 
-export default function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Popups and top banners from Admin → Promotions (the browser decides which one is live now)
+  const [promos, ielts] = await Promise.all([getPromotions(), getIeltsOverview()]);
+
   return (
     <>
       <a
@@ -11,12 +17,14 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
       >
         Skip to content
       </a>
+      <PromoBannerSlot promos={promos} />
       <Header />
       {/* overflow-x-clip: never let anything (e.g. a card waiting to slide in from the right) widen the page
           on phones. Unlike `hidden`, `clip` doesn't create a scroll container, so sticky elements keep working. */}
       <main id="main" className="overflow-x-clip">{children}</main>
       <Footer />
       <QuickContact />
+      <PromoPopupSlot promos={promos} ielts={ielts} />
     </>
   );
 }
