@@ -74,6 +74,7 @@ export const LogOutIcon = make(<><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3
 export const KeyIcon = make(<><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M17 6l3 3M14.5 8.5l2 2" /></>, { strokeWidth: 1.8 });
 export const CopyIcon = make(<><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" /></>, { strokeWidth: 1.8 });
 export const ActivityIcon = make(<path d="M3 12h4l3-8 4 16 3-8h4" />, { strokeWidth: 1.8 });
+export const SlidersIcon = make(<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" />, { strokeWidth: 1.8 });
 export const ServerIcon = make(<><rect x="4" y="4" width="16" height="7" rx="2" /><rect x="4" y="13" width="16" height="7" rx="2" /><path d="M8 7.5h.01M8 16.5h.01" /></>, { strokeWidth: 1.8 });
 
 export const BookIcon = make(<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 21V5M8 7h7" />, { strokeWidth: 1.7 });

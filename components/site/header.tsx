@@ -9,7 +9,8 @@ import { Brand } from "@/components/site/brand";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ChevronDownIcon, CloseIcon, MenuIcon } from "@/components/icons";
-import { contact, destinations, mainNav, serviceGroups } from "@/lib/site";
+import { destinations, mainNav, serviceGroups } from "@/lib/site";
+import { useContact } from "@/components/site/site-data";
 import { cn } from "@/lib/utils";
 
 type Mega = "services" | "destinations";
@@ -227,6 +228,7 @@ export function FlagChip({ code, large = false }: { code: string; large?: boolea
 }
 
 function MobileSheet({ onClose }: { onClose: () => void }) {
+  const contact = useContact();
   const ref = useRef<HTMLDivElement>(null);
   const [openSub, setOpenSub] = useState<Mega | null>(null);
   const closeRef = useRef(onClose);

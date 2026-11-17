@@ -2,7 +2,8 @@ import "server-only";
 import { after } from "next/server";
 import { and, count, eq, gte } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { inquiries, inquiryEvents } from "@/lib/db/schema";
+import { ieltsBatches, inquiries, inquiryEvents } from "@/lib/db/schema";
+import { todayInColombo } from "@/lib/ielts";
 import { notifyNewInquiry } from "@/lib/email";
 import { toE164 } from "@/lib/phone";
 
@@ -21,7 +22,19 @@ export type NewInquiry = {
   /** The visitor agreed to be contacted (consent checkbox or consent wording at submit) */
   consent: boolean;
   locale?: string;
+  /** IELTS batch the visitor chose; saved as a seat request for staff to confirm */
+  ieltsBatchId?: string;
 };
+
+/** A batch the contact form may book: registration open and not started (Sri Lanka date). */
+export async function findBookableBatch(id: string) {
+  const [batch] = await db
+    .select({ id: ieltsBatches.id, name: ieltsBatches.name })
+    .from(ieltsBatches)
+    .where(and(eq(ieltsBatches.id, id), eq(ieltsBatches.registrationOpen, true), gte(ieltsBatches.startsOn, todayInColombo())))
+    .limit(1);
+  return batch ?? null;
+}
 
 /** Max enquiries from one phone number per hour (on top of the per-IP rate limit). */
 const MAX_PER_PHONE_PER_HOUR = 3;
@@ -54,6 +67,8 @@ export async function saveInquiry(input: NewInquiry): Promise<{ ref: string }> {
       message: input.message || null,
       answers: input.answers ?? null,
       locale: input.locale ?? "en",
+      ieltsBatchId: input.ieltsBatchId ?? null,
+      ieltsRegistration: input.ieltsBatchId ? "requested" : null,
       consentAt: input.consent ? new Date() : null,
     })
     .returning({ id: inquiries.id, ref: inquiries.ref });

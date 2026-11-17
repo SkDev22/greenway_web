@@ -1,15 +1,15 @@
 import { Body, Container, Head, Heading, Hr, Html, Link, Preview, Text } from "@react-email/components";
-import { contact } from "@/lib/site";
+import type { ContactInfo } from "@/lib/settings/schema";
 import type { InquiryMethod } from "@/lib/inquiries";
 
 /** Confirmation to the visitor. Deliberately short: no copy of their message or answers. */
 
-type Props = { name: string; ref: string; method: InquiryMethod };
+type Props = { name: string; ref: string; method: InquiryMethod; contact: ContactInfo };
 
 const colors = { deep: "#0B3B2C", primary: "#17804A", muted: "#5B6B63", border: "#E6E2D8", bg: "#F6F5F1" };
 const methodText: Record<InquiryMethod, string> = { WhatsApp: "WhatsApp", Call: "phone", Email: "email" };
 
-export default function InquiryReceivedEmail({ name, ref, method }: Props) {
+export default function InquiryReceivedEmail({ name, ref, method, contact }: Props) {
   const firstName = name.split(" ")[0] || "there";
   return (
     <Html lang="en">

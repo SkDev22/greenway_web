@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EligibilityFlow } from "@/components/eligibility/eligibility-flow";
 import { GOAL_PARAM } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Free eligibility check",
@@ -8,6 +9,6 @@ export const metadata: Metadata = {
 };
 
 export default async function EligibilityPage({ searchParams }: { searchParams: Promise<{ goal?: string }> }) {
-  const { goal } = await searchParams;
-  return <EligibilityFlow initialGoal={goal ? GOAL_PARAM[goal] : undefined} />;
+  const [{ goal }, settings] = await Promise.all([searchParams, getSettings()]);
+  return <EligibilityFlow initialGoal={goal ? GOAL_PARAM[goal] : undefined} budgetOptions={settings.eligibility.budgetOptions} />;
 }

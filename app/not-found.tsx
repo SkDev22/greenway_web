@@ -4,7 +4,7 @@ import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { buttonVariants } from "@/components/ui/button";
 import { ArrowRightIcon, PLANE_PATH } from "@/components/icons";
-import { contact } from "@/lib/site";
+import { getContact } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -20,7 +20,8 @@ const suggestions = [
 ];
 
 /** Shown for any unknown URL (and when a page calls notFound()). */
-export default function NotFound() {
+export default async function NotFound() {
+  const contact = await getContact();
   return (
     <>
       <Header />

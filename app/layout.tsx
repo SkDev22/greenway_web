@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
 import { MotionProvider } from "@/components/motion/motion";
+import { SiteDataProvider } from "@/components/site/site-data";
+import { getContact } from "@/lib/settings";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -27,11 +29,13 @@ export const viewport: Viewport = {
   themeColor: "#0B3B2C",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${bricolage.variable} ${inter.variable} ${notoSi.variable} ${notoTa.variable}`}>
       <body className="min-h-dvh antialiased">
-        <MotionProvider>{children}</MotionProvider>
+        <SiteDataProvider contact={await getContact()}>
+          <MotionProvider>{children}</MotionProvider>
+        </SiteDataProvider>
       </body>
     </html>
   );

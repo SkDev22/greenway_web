@@ -197,7 +197,8 @@ export const services: Service[] = [
       { title: "Weekday and weekend classes", desc: "Choose a schedule that fits around school, university or work." },
     ],
     faqs: [
-      { q: "When does the next batch start?", a: "Registration is open now for the batch starting [START DATE]. Seats are limited." },
+      // "{{ielts-next-batch}}" is replaced with the live answer from Admin → IELTS batches
+      { q: "When does the next batch start?", a: "{{ielts-next-batch}}" },
       { q: "Academic or General Training?", a: "Academic is usually for university study; General Training is often for work and migration. We’ll confirm which you need." },
     ],
     destinations: ["australia", "new-zealand", "united-kingdom", "canada", "ireland"],

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/content/legal-page";
-import { contact } from "@/lib/site";
+import { getContact } from "@/lib/settings";
+import type { ContactInfo } from "@/lib/settings/schema";
 import type { Block } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 // DRAFT — review with a legal adviser (including against Sri Lanka's Personal Data Protection Act) before launch.
-const blocks: Block[] = [
+const buildBlocks = (contact: ContactInfo): Block[] => [
   { type: "h2", text: "Who we are" },
   {
     type: "p",
@@ -64,7 +65,8 @@ const blocks: Block[] = [
   { type: "p", text: `${contact.name}, ${contact.address}. Phone ${contact.phoneDisplay} · Email ${contact.email}. Office hours ${contact.hours}.` },
 ];
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const blocks = buildBlocks(await getContact());
   return (
     <LegalPage
       breadcrumb="Privacy Policy"

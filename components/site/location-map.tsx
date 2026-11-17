@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { MapPinSolidIcon } from "@/components/icons";
-import { contact } from "@/lib/site";
+import { useContact } from "@/components/site/site-data";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,6 +20,7 @@ export function LocationMap({
   className?: string;
   children?: React.ReactNode;
 }) {
+  const contact = useContact();
   const [loaded, setLoaded] = useState(loadOn === "lazy");
 
   return (

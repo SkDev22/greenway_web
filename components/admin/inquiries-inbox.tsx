@@ -304,6 +304,7 @@ function DetailDrawer({
           <dt className="text-muted">Phone</dt><dd className="m-0">{inquiry.phone}</dd>
           {inquiry.email && (<><dt className="text-muted">Email</dt><dd className="m-0 break-all">{inquiry.email}</dd></>)}
           <dt className="text-muted">Prefers</dt><dd className="m-0">{methodLabel(inquiry.method)}</dd>
+          {inquiry.ieltsBatchId && (<><dt className="text-muted">IELTS batch</dt><dd className="m-0"><Link href={`/admin/ielts#batch-${inquiry.ieltsBatchId}`} className="font-semibold">{inquiry.batchName ?? "Batch"}</Link>{inquiry.ieltsRegistration && <Badge variant={inquiry.ieltsRegistration === "confirmed" ? "mint" : inquiry.ieltsRegistration === "cancelled" ? "neutral" : "info"} className="ml-2">Seat {inquiry.ieltsRegistration}</Badge>}</dd></>)}
           <dt className="text-muted">Consent</dt><dd className="m-0">{inquiry.consentAt ? `Given ${formatDateTime(inquiry.consentAt)}` : "Not recorded"}</dd>
           {inquiry.locale !== "en" && (<><dt className="text-muted">Language</dt><dd className="m-0">{inquiry.locale}</dd></>)}
         </dl>
@@ -392,6 +393,7 @@ function DetailDrawer({
                   {e.type === "created" && <>Received via the {inquiry.source.toLowerCase()} form</>}
                   {e.type === "status" && <><strong>{e.actorName ?? "Someone"}</strong> changed status {e.fromStatus} → {e.toStatus}{e.body ? ` (${e.body})` : ""}</>}
                   {e.type === "assigned" && <><strong>{e.actorName ?? "Someone"}</strong> {e.body ? <>assigned it to {e.body}</> : "removed the assignment"}</>}
+                  {e.type === "ielts" && <><strong>{e.actorName ?? "Someone"}</strong> {e.body}</>}
                   {e.type === "note" && (
                     <>
                       <strong>{e.actorName ?? "Someone"}</strong> added a note

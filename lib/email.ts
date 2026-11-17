@@ -4,7 +4,8 @@ import NewInquiryEmail from "@/emails/new-inquiry";
 import InquiryReceivedEmail from "@/emails/inquiry-received";
 import type { NewInquiry } from "@/lib/inquiries";
 import { toE164 } from "@/lib/phone";
-import { contact } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
+import { deriveContact } from "@/lib/settings/schema";
 
 /*
  * Email through Resend. Configured with environment variables (see .env.example):
@@ -13,7 +14,7 @@ import { contact } from "@/lib/site";
  *                          use "Greenway Visa Center <onboarding@resend.dev>", which can only
  *                          deliver to the Resend account owner's own address.
  *   EMAIL_REPLY_TO       – where replies to confirmation emails go
- *   STAFF_NOTIFY_EMAILS  – comma-separated; moves to Admin → Site settings → Notifications in Phase 4
+ *   STAFF_NOTIFY_EMAILS  – comma-separated fallback; Admin → Site settings → Notifications takes priority
  *   APP_URL              – used for links in emails
  */
 
@@ -26,11 +27,14 @@ function resend() {
   return client;
 }
 
-const staffRecipients = () =>
-  (process.env.STAFF_NOTIFY_EMAILS ?? "")
+/** Recipients saved in Admin → Site settings → Notifications, else the STAFF_NOTIFY_EMAILS fallback. */
+function staffRecipients(saved: string[]) {
+  if (saved.length) return saved;
+  return (process.env.STAFF_NOTIFY_EMAILS ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
+}
 
 /** Staff alert + visitor confirmation for a new enquiry. Never throws. */
 export async function notifyNewInquiry(i: NewInquiry & { ref: string }) {
@@ -40,10 +44,12 @@ export async function notifyNewInquiry(i: NewInquiry & { ref: string }) {
     return;
   }
 
+  const settings = await getSettings();
+  const contact = deriveContact(settings);
   const from = process.env.EMAIL_FROM || DEFAULT_FROM;
   const replyTo = process.env.EMAIL_REPLY_TO || contact.email;
   const appUrl = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
-  const staff = staffRecipients();
+  const staff = staffRecipients(settings.notifications.staffEmails);
 
   const jobs: Promise<unknown>[] = [];
 
@@ -61,7 +67,7 @@ export async function notifyNewInquiry(i: NewInquiry & { ref: string }) {
         .then(({ error }) => error && console.error(`[email] staff alert for ${i.ref} failed:`, error)),
     );
   } else {
-    console.warn(`[email] no staff alert for ${i.ref}: STAFF_NOTIFY_EMAILS is not set`);
+    console.warn(`[email] no staff alert for ${i.ref}: no recipients in Site settings → Notifications or STAFF_NOTIFY_EMAILS`);
   }
 
   if (i.email) {
@@ -72,7 +78,7 @@ export async function notifyNewInquiry(i: NewInquiry & { ref: string }) {
           to: i.email,
           replyTo,
           subject: `We've received your enquiry (${i.ref})`,
-          react: InquiryReceivedEmail({ name: i.name, ref: i.ref, method: i.method }),
+          react: InquiryReceivedEmail({ name: i.name, ref: i.ref, method: i.method, contact }),
         })
         .then(({ error }) => error && console.error(`[email] confirmation for ${i.ref} failed:`, error)),
     );

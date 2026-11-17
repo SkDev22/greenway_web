@@ -12,12 +12,14 @@ export default async function ConsoleLayout({ children }: Readonly<{ children: R
   const setup = pendingSetup(staff);
   const setupRequired = setup.password || setup.twoFactor;
 
-  // Only built areas are listed; IELTS, Promotions, Content, Site settings and Newsletter arrive in Phases 4–6.
+  // Only built areas are listed; Promotions, Content and Newsletter arrive in Phases 5–6.
   const nav: NavItem[] = setupRequired
     ? []
     : ([
         { label: "Dashboard", href: "/admin", icon: "grid", show: can(staff.role, "dashboard.view") },
         { label: "Inquiries", href: "/admin/inquiries", icon: "inbox", show: can(staff.role, "inquiries.view") },
+        { label: "IELTS batches", href: "/admin/ielts", icon: "book", show: can(staff.role, "ielts.manage") || can(staff.role, "ielts.registrations") },
+        { label: "Site settings", href: "/admin/settings", icon: "sliders", show: can(staff.role, "settings.manage") },
         { label: "Staff", href: "/admin/staff", icon: "users", show: can(staff.role, "staff.manage") },
         { label: "Activity log", href: "/admin/activity", icon: "activity", show: can(staff.role, "activity.view") },
         { label: "System", href: "/admin/system", icon: "server", show: can(staff.role, "system.manage") },

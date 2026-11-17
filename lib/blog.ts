@@ -52,7 +52,7 @@ const posts: Post[] = [
     author: TEAM,
     cover: officeImage,
     body: [
-      { type: "p", text: "Registration is now open for our next IELTS preparation batch at Greenway Visa Center, Kurunegala. Classes start on [START DATE] and seats are limited so every student gets individual attention." },
+      { type: "p", text: "Registration is now open for our next IELTS preparation batch at Greenway Visa Center, Kurunegala. Seats are limited so every student gets individual attention. See the IELTS Preparation page for the next start date and how many seats are left." },
       { type: "h2", text: "What the course covers" },
       { type: "ul", items: ["All four modules — Listening, Reading, Writing and Speaking", "Timed practice with real exam-style questions", "Full mock exams with marked feedback", "One-to-one speaking practice with a trainer"] },
       { type: "h2", text: "Class options" },

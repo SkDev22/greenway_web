@@ -20,14 +20,15 @@ import {
   StarIcon,
   WhatsAppIcon,
 } from "@/components/icons";
-import { contact, destinations, serviceGroups, steps } from "@/lib/site";
+import { destinations, serviceGroups, steps } from "@/lib/site";
+import { getContact } from "@/lib/settings";
 import { KenBurns, Reveal, Stagger, StaggerItem } from "@/components/motion/motion";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "About us",
   description:
-    "Greenway Visa Center is the newest company in Greenway Group, trusted by families in Kurunegala for over 40 years. Honest visa and study-abroad guidance from first chat to arrival.",
+    "Greenway Visa Center is the newest company in Greenway Group, trusted by families in Kurunegala for decades. Honest visa and study-abroad guidance from first chat to arrival.",
 };
 
 const values = [
@@ -40,7 +41,7 @@ const values = [
 const serviceIcons = [GraduationIcon, GlobeIcon, SendIcon, IdCardIcon];
 
 const facts = [
-  { value: "40+", label: "years of Greenway Group heritage", Icon: StarIcon },
+  { value: "{years}+", label: "years of Greenway Group heritage", Icon: StarIcon },
   { value: String(destinations.length), label: "study destinations", Icon: GlobeIcon },
   { value: "Free", label: "consultations, always. In office or online", Icon: IdCardIcon },
   { value: "Mon–Sat", label: "8:00 AM–5:00 PM in Kurunegala", Icon: ClockIcon },
@@ -115,15 +116,16 @@ function PageHero() {
   );
 }
 
-function Story() {
+async function Story() {
+  const contact = await getContact();
   return (
     <section aria-labelledby="story-h" className="container-page py-14 md:py-[88px]">
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-16">
         <div>
-          <SectionHeading id="story-h" eyebrow="Our story" title="Built on 40+ years of Greenway Group heritage" mobileTitle="Our story" className="mb-6" />
+          <SectionHeading id="story-h" eyebrow="Our story" title={`Built on ${contact.heritageYears}+ years of Greenway Group heritage`} mobileTitle="Our story" className="mb-6" />
           <Reveal delay={0.1} className="flex flex-col gap-4 text-base leading-relaxed text-muted md:text-[17px]">
             <p>
-              Greenway Group has served families in Kurunegala for more than forty years. Greenway Visa Center brings that same
+              Greenway Group has served families in Kurunegala for more than {contact.heritageYears} years. Greenway Visa Center brings that same
               reputation for honesty and care to one of the biggest decisions a family can make. Studying, working or living abroad.
             </p>
             <p>
@@ -141,7 +143,7 @@ function Story() {
             {facts.map(({ value, label, Icon }) => (
               <StaggerItem as="li" key={label} className="flex flex-col gap-2 rounded-[18px] border border-white/12 bg-white/6 p-5">
                 <Icon size={22} className="text-gold-light" />
-                <strong className="font-display text-[32px] leading-none">{value}</strong>
+                <strong className="font-display text-[32px] leading-none">{value.replace("{years}", String(contact.heritageYears))}</strong>
                 <span className="text-sm text-on-deep-soft">{label}</span>
               </StaggerItem>
             ))}
@@ -256,7 +258,8 @@ function Team() {
   );
 }
 
-function Visit() {
+async function Visit() {
+  const contact = await getContact();
   return (
     <section aria-labelledby="visit-h" className="container-page pb-14 md:pb-[88px]">
       <Reveal y={40} className="grid grid-cols-1 items-stretch gap-6 rounded-3xl border border-border bg-surface p-6 md:grid-cols-2 md:gap-10 md:p-10">

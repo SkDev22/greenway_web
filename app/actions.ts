@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { saveInquiry, tooManyFromPhone, type InquiryMethod } from "@/lib/inquiries";
+import { findBookableBatch, saveInquiry, tooManyFromPhone, type InquiryMethod } from "@/lib/inquiries";
 import { allowRequest, clientIp, verifyTurnstile } from "@/lib/spam";
 import { contactMethods, enquiryServices } from "@/lib/site";
 import type { FormMessageCode } from "@/lib/form-messages";
@@ -41,6 +41,8 @@ const enquirySchema = z.object({
   method: z.enum(contactMethods),
   message: z.string().trim().max(2000, "messageTooLong").optional(),
   consent: z.literal("on", { message: "consentRequired" }),
+  /** IELTS batch chosen on the form (empty = not sure yet) */
+  ieltsBatch: z.union([z.literal(""), z.uuid()]).optional(),
 });
 
 export type EnquiryField = keyof z.infer<typeof enquirySchema>;
@@ -63,6 +65,7 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
     method: String(formData.get("method") ?? "WhatsApp"),
     message: String(formData.get("message") ?? ""),
     consent: formData.get("consent") ? "on" : "",
+    ieltsBatch: String(formData.get("ieltsBatch") ?? ""),
   };
 
   const parsed = enquirySchema.safeParse(values);
@@ -84,12 +87,16 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
     }
     if (await tooManyFromPhone(data.phone)) return { status: "server-error", code: "tooManyRequests", values };
 
+    // Only accept a batch that is still open; otherwise save the enquiry without one
+    const batch = data.service === "IELTS Preparation" && data.ieltsBatch ? await findBookableBatch(data.ieltsBatch) : null;
+
     const { ref } = await saveInquiry({
       source: data.service === "IELTS Preparation" ? "IELTS" : "Contact",
       name: data.name,
       phone: data.phone,
       email: data.email || undefined,
-      service: data.service,
+      service: batch ? `${data.service} · ${batch.name}` : data.service,
+      ieltsBatchId: batch?.id,
       method: METHOD_FROM_LABEL[data.method],
       message: data.message,
       consent: true, // the consent checkbox is required by the schema

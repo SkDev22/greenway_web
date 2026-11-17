@@ -11,7 +11,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { ArrowRightIcon, CheckIcon, ClipboardCheckIcon, PhoneIcon } from "@/components/icons";
 import { headingId } from "@/lib/content";
 import { getService, serviceGroupLabels, services } from "@/lib/services";
-import { contact, destinations, steps } from "@/lib/site";
+import { destinations, steps } from "@/lib/site";
+import { getContact, getIeltsOverview } from "@/lib/settings";
+import { ieltsNextBatchSentence } from "@/lib/ielts";
 import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -33,9 +35,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ServicePage({ params }: Props) {
+  const contact = await getContact();
   const { slug } = await params;
   const s = getService(slug);
   if (!s) notFound();
+
+  // Live IELTS batch answer (Admin → IELTS) replaces the {{ielts-next-batch}} token
+  const faqs = s.faqs.some((f) => f.a.includes("{{ielts-next-batch}}"))
+    ? await getIeltsOverview().then((o) => s.faqs.map((f) => ({ ...f, a: f.a.replace("{{ielts-next-batch}}", ieltsNextBatchSentence(o)) })))
+    : s.faqs;
 
   const enquiryHref = `/contact?service=${encodeURIComponent(s.enquiry)}`;
   const dests = destinations.filter((d) => s.destinations.includes(d.slug));
@@ -166,7 +174,7 @@ export default async function ServicePage({ params }: Props) {
         )}
 
         <div className="mx-auto w-full max-w-230">
-          <FaqList id="service-faq-h" items={s.faqs} />
+          <FaqList id="service-faq-h" items={faqs} />
           <p className="mt-6 text-sm text-muted">
             General guidance only. Requirements change and differ by country and course. A consultant will confirm what applies to you.
           </p>

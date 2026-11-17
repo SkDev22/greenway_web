@@ -14,7 +14,8 @@ import {
   PhoneIcon,
   WhatsAppIcon,
 } from "@/components/icons";
-import { contact } from "@/lib/site";
+import { announceableClosures, getBookableBatches, getContact, getUpcomingClosures } from "@/lib/settings";
+import { formatDateRange } from "@/lib/ielts";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/motion";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,9 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ service?: string }> }) {
+  const contact = await getContact();
+  const closures = announceableClosures(await getUpcomingClosures(), 21);
+  const ieltsBatches = await getBookableBatches();
   const { service } = await searchParams;
 
   const cards = [
@@ -62,13 +66,18 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           <span className="inline-flex size-11 items-center justify-center rounded-md bg-gold-light/16 text-gold-light"><ClockIcon size={22} /></span>
           <strong className="text-[13px] tracking-[.06em] text-on-deep-soft uppercase">Opening hours</strong>
           <span className="text-base font-semibold">{contact.hours}</span>
-          <span className="text-sm text-on-deep-soft">Closed Sundays &amp; public holidays</span>
+          {contact.hoursNote && <span className="text-sm text-on-deep-soft">{contact.hoursNote}</span>}
+          {closures.map((c) => (
+            <span key={c.id} className="mt-1 rounded-lg bg-gold-light/14 px-2.5 py-1.5 text-[13px] font-semibold text-gold-light">
+              Closed {formatDateRange(c.startsOn, c.endsOn)}: {c.message}
+            </span>
+          ))}
         </StaggerItem>
       </Stagger>
 
       <div className="grid grid-cols-1 items-start gap-8 min-[1000px]:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
         <Reveal as="section" delay={0.1} y={32} className="rounded-2xl border border-border bg-surface p-5 md:p-8">
-          <ContactForm defaultService={service} />
+          <ContactForm defaultService={service} ieltsBatches={ieltsBatches} />
         </Reveal>
 
         <aside aria-label="Social and quick contact" className="flex flex-col gap-4">

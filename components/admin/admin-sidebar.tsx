@@ -3,12 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ActivityIcon, GlobeIcon, GridIcon, IdCardIcon, InboxIcon, LogOutIcon, MenuIcon, CloseIcon, ServerIcon, UsersIcon } from "@/components/icons";
+import { ActivityIcon, BookIcon, GlobeIcon, GridIcon, IdCardIcon, InboxIcon, LogOutIcon, MenuIcon, CloseIcon, ServerIcon, SlidersIcon, UsersIcon } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
 import { ROLE_LABELS, type Role } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
-const ICONS = { grid: GridIcon, inbox: InboxIcon, users: UsersIcon, activity: ActivityIcon, server: ServerIcon } as const;
+const ICONS = { grid: GridIcon, inbox: InboxIcon, book: BookIcon, sliders: SlidersIcon, users: UsersIcon, activity: ActivityIcon, server: ServerIcon } as const;
 
 export type NavItem = { label: string; href: string; icon: keyof typeof ICONS };
 

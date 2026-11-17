@@ -3,7 +3,7 @@ import { and, count, desc, eq, gte, ilike, inArray, ne, or, sql, type SQL } from
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/auth-schema";
-import { inquiries, inquiryEvents } from "@/lib/db/schema";
+import { ieltsBatches, inquiries, inquiryEvents } from "@/lib/db/schema";
 
 /* Queries for the admin inquiries console (Phase 3). */
 
@@ -98,9 +98,10 @@ export type InboxRow = Awaited<ReturnType<typeof listInquiries>>["rows"][number]
 /** Everything for the detail panel, or null if the reference doesn't exist. */
 export async function getInquiryDetail(ref: string) {
   const [row] = await db
-    .select({ inquiry: inquiries, assignedName: user.name })
+    .select({ inquiry: inquiries, assignedName: user.name, batchName: ieltsBatches.name })
     .from(inquiries)
     .leftJoin(user, eq(user.id, inquiries.assignedTo))
+    .leftJoin(ieltsBatches, eq(ieltsBatches.id, inquiries.ieltsBatchId))
     .where(eq(inquiries.ref, ref))
     .limit(1);
   if (!row) return null;
@@ -129,7 +130,7 @@ export async function getInquiryDetail(ref: string) {
       .limit(10),
   ]);
 
-  return { ...row.inquiry, assignedName: row.assignedName, events, previous };
+  return { ...row.inquiry, assignedName: row.assignedName, batchName: row.batchName, events, previous };
 }
 
 export type InquiryDetail = NonNullable<Awaited<ReturnType<typeof getInquiryDetail>>>;

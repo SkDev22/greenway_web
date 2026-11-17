@@ -5,7 +5,8 @@ import Image, { type StaticImageData } from "next/image";
 import graduatePhoto from "@/public/images/ielts-graduate.png";
 import Link from "next/link";
 import { ArrowRightIcon, CheckIcon, CloseIcon } from "@/components/icons";
-import { contact } from "@/lib/site";
+import { useContact } from "@/components/site/site-data";
+import { ieltsHeadline, type IeltsOverview } from "@/lib/ielts";
 
 /**
  * IELTS new-batch popup, shown every time the home page loads.
@@ -25,7 +26,8 @@ const features = [
   { title: "Limited Seats Available", desc: "Register early to secure your place" },
 ];
 
-export function IeltsPopup() {
+export function IeltsPopup({ ielts }: { ielts: IeltsOverview }) {
+  const contact = useContact();
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -98,6 +100,11 @@ export function IeltsPopup() {
           <span aria-hidden="true" className="mt-4 h-0.5 w-16 rounded-full bg-[linear-gradient(90deg,#C8962E,#F2C76B)]" />
           <p id="ielts-popup-desc" className="mt-4 text-sm leading-relaxed text-muted">
             Achieve your target IELTS score with professional training, individual guidance and comprehensive exam preparation.
+          </p>
+          {/* Live from Admin → IELTS: next batch date and seats, or "announced soon" */}
+          <p className="mt-3 inline-flex items-center gap-2 self-start rounded-full bg-mint px-3 py-1.5 text-[13px] font-semibold text-mint-foreground">
+            <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
+            {ieltsHeadline(ielts)}
           </p>
 
           <ul className="mt-5 grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">

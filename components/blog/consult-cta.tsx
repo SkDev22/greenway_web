@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/icons";
-import { contact } from "@/lib/site";
+import { getContact } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
 /** Deep-green call-to-action band used at the bottom of blog pages. */
-export function ConsultCta() {
+export async function ConsultCta() {
+  const contact = await getContact();
   return (
     <section aria-labelledby="blog-cta-h" className="relative overflow-hidden rounded-3xl bg-deep px-6 py-10 text-white md:px-12 md:py-12">
       <div aria-hidden="true" className="absolute -top-24 -right-24 size-72 rounded-full border border-white/10" />

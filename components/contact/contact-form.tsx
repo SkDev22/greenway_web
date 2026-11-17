@@ -8,21 +8,30 @@ import { Honeypot } from "@/components/ui/honeypot";
 import { TurnstileField, type TurnstileHandle } from "@/components/ui/turnstile-field";
 import { AlertCircleIcon, AlertTriangleIcon, CheckIcon, SpinnerIcon } from "@/components/icons";
 import { formMessage } from "@/lib/form-messages";
-import { contact, contactMethods, enquiryServices } from "@/lib/site";
+import { formatDay, type PublicBatch } from "@/lib/ielts";
+
+const IELTS_SERVICE = "IELTS Preparation";
+import { contactMethods, enquiryServices } from "@/lib/site";
+import { useContact } from "@/components/site/site-data";
 import { cn } from "@/lib/utils";
 
 const initial: EnquiryState = { status: "idle" };
 
 /** Remounting with a new key resets the form and its action state without reloading the page. */
-export function ContactForm({ defaultService }: { defaultService?: string }) {
+export function ContactForm({ defaultService, ieltsBatches = [] }: { defaultService?: string; ieltsBatches?: PublicBatch[] }) {
   const [formKey, setFormKey] = useState(0);
-  return <EnquiryForm key={formKey} defaultService={defaultService} onReset={() => setFormKey((k) => k + 1)} />;
+  return <EnquiryForm key={formKey} defaultService={defaultService} ieltsBatches={ieltsBatches} onReset={() => setFormKey((k) => k + 1)} />;
 }
 
-function EnquiryForm({ defaultService, onReset }: { defaultService?: string; onReset: () => void }) {
+function EnquiryForm({ defaultService, ieltsBatches, onReset }: { defaultService?: string; ieltsBatches: PublicBatch[]; onReset: () => void }) {
+  const contact = useContact();
   const [state, action, pending] = useActionState(submitEnquiry, initial);
   const alertRef = useRef<HTMLDivElement>(null);
   const turnstileRef = useRef<TurnstileHandle>(undefined);
+  // Tracked so the IELTS batch picker can appear when "IELTS Preparation" is chosen
+  const [selectedService, setSelectedService] = useState(
+    defaultService && (enquiryServices as readonly string[]).includes(defaultService) ? defaultService : "",
+  );
 
   const errors = state.status === "error" ? state.errors : {};
   const values = state.status === "error" || state.status === "server-error" ? state.values : {};
@@ -62,6 +71,7 @@ function EnquiryForm({ defaultService, onReset }: { defaultService?: string; onR
   const defaultServiceValue =
     values.service ?? (defaultService && (enquiryServices as readonly string[]).includes(defaultService) ? defaultService : "");
   const method = values.method ?? "WhatsApp";
+  const showBatches = selectedService === IELTS_SERVICE && ieltsBatches.length > 0;
 
   return (
     <form action={action} noValidate className="relative flex flex-col gap-[18px]">
@@ -105,7 +115,7 @@ function EnquiryForm({ defaultService, onReset }: { defaultService?: string; onR
           <input id="c-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={values.email} aria-invalid={invalid("email")} aria-describedby={err("email") ? "c-email-e" : undefined} className={inputClass} />
         </Field>
         <Field label="Service interested in" htmlFor="c-svc" error={err("service")} errorId="c-svc-e">
-          <select id="c-svc" name="service" key={defaultServiceValue} defaultValue={defaultServiceValue} aria-invalid={invalid("service")} aria-describedby={err("service") ? "c-svc-e" : undefined} className={cn(inputClass, "px-3")}>
+          <select id="c-svc" name="service" key={defaultServiceValue} defaultValue={defaultServiceValue} onChange={(e) => setSelectedService(e.target.value)} aria-invalid={invalid("service")} aria-describedby={err("service") ? "c-svc-e" : undefined} className={cn(inputClass, "px-3")}>
             <option value="">Choose a service</option>
             {enquiryServices.map((s) => (
               <option key={s}>{s}</option>
@@ -113,6 +123,20 @@ function EnquiryForm({ defaultService, onReset }: { defaultService?: string; onR
           </select>
         </Field>
       </div>
+
+      {/* IELTS: choose an open batch (Admin → IELTS). Staff confirm the seat afterwards. */}
+      {showBatches && (
+        <Field label="Preferred IELTS batch" htmlFor="c-batch" hint="(we'll confirm your seat)">
+          <select id="c-batch" name="ieltsBatch" defaultValue={values.ieltsBatch ?? ieltsBatches[0]!.id} className={cn(inputClass, "px-3")}>
+            {ieltsBatches.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name} · starts {formatDay(b.startsOn)} · {b.schedule}{b.seatsLeft <= 5 ? ` · ${b.seatsLeft} left` : ""}
+              </option>
+            ))}
+            <option value="">Not sure yet</option>
+          </select>
+        </Field>
+      )}
 
       <fieldset className="m-0 min-w-0 border-0 p-0">
         <legend className="mb-2 p-0 text-sm font-semibold">Preferred contact method</legend>

@@ -1,10 +1,15 @@
-import { SITE_URL, contact } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
+import { getSettings, getUpcomingClosures } from "@/lib/settings";
+import { deriveContact, openingHoursSpecification } from "@/lib/settings/schema";
 
 /**
  * schema.org structured data so Google can show the office (address, hours, phone, map)
  * in local search results. Rendered on the home page.
  */
-export function BusinessSchema() {
+export async function BusinessSchema() {
+  const settings = await getSettings();
+  const contact = deriveContact(settings);
+  const closures = await getUpcomingClosures();
   const data = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
@@ -14,11 +19,11 @@ export function BusinessSchema() {
     logo: `${SITE_URL}/icon.svg`,
     image: `${SITE_URL}/opengraph-image`,
     description: "Visa and study-abroad consultancy in Kurunegala: student, guardian, schooling, visitor and PR visa guidance, IELTS preparation and free consultations.",
-    telephone: "+94 37 710 0170",
+    telephone: contact.phoneE164,
     email: contact.email,
     address: {
       "@type": "PostalAddress",
-      streetAddress: "No. 67 Colombo Road",
+      streetAddress: contact.address.replace(/,\s*Kurunegala$/i, ""),
       addressLocality: "Kurunegala",
       addressRegion: "North Western Province",
       addressCountry: "LK",
@@ -26,14 +31,17 @@ export function BusinessSchema() {
     // Approximate — taken from the Google Maps embed
     geo: { "@type": "GeoCoordinates", latitude: 7.48497, longitude: 80.36136 },
     hasMap: contact.mapsHref,
-    openingHoursSpecification: [
-      {
+    openingHoursSpecification: openingHoursSpecification(settings.hours),
+    // Closures (Poya days, holidays): tells Google the office is closed on those dates
+    ...(closures.length > 0 && {
+      specialOpeningHoursSpecification: closures.map((c) => ({
         "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-        opens: "08:00",
-        closes: "17:00",
-      },
-    ],
+        validFrom: c.startsOn,
+        validThrough: c.endsOn,
+        opens: "00:00",
+        closes: "00:00",
+      })),
+    }),
     parentOrganization: { "@type": "Organization", name: "Greenway Group" },
     areaServed: "LK",
     sameAs: [contact.facebookHref, contact.instagramHref, contact.tiktokHref].filter((u) => u.startsWith("http")),

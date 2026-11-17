@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ArrowRightIcon, ClipboardCheckIcon, FacebookIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { categoryLabel, formatDate, getAllPosts, getPost, getRelatedPosts, headingId, readMinutes, type Block } from "@/lib/blog";
-import { SITE_URL, contact } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
+import { getContact } from "@/lib/settings";
 import { BodyBlock } from "@/components/content/body-block";
 import { ReadingProgress, Reveal, Stagger, StaggerItem } from "@/components/motion/motion";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ArticlePage({ params }: Props) {
+  const contact = await getContact();
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) notFound();

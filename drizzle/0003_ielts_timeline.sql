@@ -1,0 +1,1 @@
+ALTER TYPE "public"."inquiry_event_type" ADD VALUE 'ielts';

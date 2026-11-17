@@ -296,7 +296,7 @@ Uploaded images (popup, team, testimonials) are stored in **Vercel Blob**, which
 | `site_settings` | One row per settings group (`contact`, `hours`, `figures`, `eligibility`, `notifications`), stored as checked JSON | 4 |
 | `closures` | Start date, end date, message | 4 |
 | `ielts_batches` | Name, dates, schedule, mode, seats, fee, show-fee, registration open | 4 |
-| `ielts_registrations` | Inquiry ↔ batch, status (requested, confirmed, cancelled) | 4 |
+| *(on `inquiries`)* `ielts_batch_id`, `ielts_registration` | Batch chosen on the contact form and seat status (requested, confirmed, cancelled). Stored on the enquiry: one enquiry = one seat request | 4 |
 | `promotions` | Popup or banner: on/off, start and end, pages, frequency, content, image, link to IELTS | 5 |
 | `testimonials` | Quote, name, destination, visa, photo, permission confirmed, published, order | 5 |
 | `team_members` | Name, role, bio, photo, visible, order | 5 |

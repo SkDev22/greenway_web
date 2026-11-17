@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/content/legal-page";
-import { contact } from "@/lib/site";
+import { getContact } from "@/lib/settings";
+import type { ContactInfo } from "@/lib/settings/schema";
 import type { Block } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 // DRAFT — review with a legal adviser before launch.
-const blocks: Block[] = [
+const buildBlocks = (contact: ContactInfo): Block[] => [
   { type: "h2", text: "About these terms" },
   {
     type: "p",
@@ -51,7 +52,8 @@ const blocks: Block[] = [
   { type: "p", text: `Questions about these terms? Email ${contact.email} or call ${contact.phoneDisplay}.` },
 ];
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const blocks = buildBlocks(await getContact());
   return (
     <LegalPage
       breadcrumb="Terms of Use"

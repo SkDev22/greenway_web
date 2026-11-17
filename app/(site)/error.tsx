@@ -4,10 +4,11 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { AlertTriangleIcon } from "@/components/icons";
-import { contact } from "@/lib/site";
+import { useContact } from "@/components/site/site-data";
 
 /** Shown inside the normal header/footer if a page crashes while rendering. */
 export default function SiteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const contact = useContact();
   useEffect(() => {
     console.error(error);
   }, [error]);

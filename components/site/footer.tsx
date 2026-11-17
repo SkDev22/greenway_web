@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { NewsletterForm } from "@/components/site/newsletter-form";
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
-import { contact, destinations } from "@/lib/site";
+import { destinations } from "@/lib/site";
+import { announceableClosures, getContact, getUpcomingClosures } from "@/lib/settings";
+import { formatDateRange } from "@/lib/ielts";
 
 const services = [
   { label: "Student Visa", href: "/services/student-visa" },
@@ -34,7 +36,10 @@ function LinkList({ items, twoCol = false }: { items: { label: string; href: str
   );
 }
 
-export function Footer() {
+export async function Footer() {
+  const contact = await getContact();
+  // Announce closures in the footer from a week before
+  const closures = announceableClosures(await getUpcomingClosures(), 7);
   const mobileGroups = [
     { title: "Services", items: services },
     { title: "Destinations", items: dests, twoCol: true },
@@ -52,6 +57,12 @@ export function Footer() {
               <br />
               {contact.hours}
               <br />
+              {closures.map((c) => (
+                <span key={c.id} className="font-semibold text-gold-light">
+                  Closed {formatDateRange(c.startsOn, c.endsOn)}: {c.message}
+                  <br />
+                </span>
+              ))}
               <a href={contact.phoneHref} className="text-gold-light hover:text-white">{contact.phoneDisplay}</a>
               <br />
               <a href={contact.whatsappHref} className="text-gold-light hover:text-white">WhatsApp {contact.whatsappDisplay}</a>
@@ -59,7 +70,7 @@ export function Footer() {
               <a href={`mailto:${contact.email}`} className="text-gold-light hover:text-white">{contact.email}</a>
             </p>
             <span className="self-start rounded-full border border-gold-light/50 px-3 py-1.5 text-[11px] tracking-[.1em] text-gold-light uppercase md:text-xs">
-              Part of Greenway Group · 40+ years
+              Part of Greenway Group · {contact.heritageYears}+ years
             </span>
           </div>
 

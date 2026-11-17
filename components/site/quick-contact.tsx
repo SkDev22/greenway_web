@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { PhoneIcon, WhatsAppIcon } from "@/components/icons";
-import { contact } from "@/lib/site";
+import { getContact } from "@/lib/settings";
 
 /** Floating WhatsApp button (desktop) + sticky Call / WhatsApp / Book bar (mobile). */
-export function QuickContact() {
+export async function QuickContact() {
+  const contact = await getContact();
   return (
     <>
       <div className="fixed right-6 bottom-6 z-30 hidden items-center gap-2.5 md:flex">

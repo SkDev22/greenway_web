@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { EASE_OUT } from "@/components/motion/motion";
@@ -12,7 +12,7 @@ import { Honeypot } from "@/components/ui/honeypot";
 import { TurnstileField, type TurnstileHandle } from "@/components/ui/turnstile-field";
 import { formMessage } from "@/lib/form-messages";
 import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, ClockIcon, CloseIcon, PhoneIcon, ShieldCheckIcon, SpinnerIcon, WhatsAppIcon } from "@/components/icons";
-import { contact } from "@/lib/site";
+import { useContact } from "@/components/site/site-data";
 import { cn } from "@/lib/utils";
 
 type Group = { key: string; label: string; options: string[] };
@@ -31,7 +31,7 @@ const QUESTIONS: Question[] = [
   },
   { step: "English test", q: "Have you taken an English test?", groups: [{ key: "eng", label: "Choose one", options: ["IELTS — 6.5+", "IELTS — under 6.5", "PTE", "Not yet"] }] },
   { step: "Work experience", q: "How much work experience do you have?", groups: [{ key: "work", label: "Choose one", options: ["None", "Under 2 years", "2–5 years", "5+ years"] }] },
-  { step: "Budget", q: "What is your yearly budget for study and living?", hint: "A rough guide is fine.", groups: [{ key: "budget", label: "Choose one", options: ["Need a scholarship", "Up to [AMOUNT]", "[AMOUNT] or more", "Not sure yet"] }] },
+  { step: "Budget", q: "What is your yearly budget for study and living?", hint: "A rough guide is fine.", groups: [{ key: "budget", label: "Choose one", options: [] /* from Admin → Site settings → Eligibility check */ }] },
 ];
 
 const slideVariants: Variants = {
@@ -57,7 +57,13 @@ function resultFor(answers: Record<string, string>) {
   return map[goal] ?? map["Study abroad"];
 }
 
-export function EligibilityFlow({ initialGoal }: { initialGoal?: string }) {
+export function EligibilityFlow({ initialGoal, budgetOptions }: { initialGoal?: string; budgetOptions: string[] }) {
+  // Budget options are edited in Admin → Site settings → Eligibility check
+  const questions = useMemo(
+    () => QUESTIONS.map((q) => (q.step === "Budget" ? { ...q, groups: q.groups.map((g) => ({ ...g, options: budgetOptions })) } : q)),
+    [budgetOptions],
+  );
+  const contact = useContact();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>(initialGoal ? { goal: initialGoal } : {});
   const [name, setName] = useState("");
@@ -75,10 +81,10 @@ export function EligibilityFlow({ initialGoal }: { initialGoal?: string }) {
   // 1 = moving forward, -1 = going back (sets the slide direction)
   const [dir, setDir] = useState(1);
 
-  const isQuestion = step < QUESTIONS.length;
-  const isContact = step === QUESTIONS.length;
-  const isResult = step > QUESTIONS.length;
-  const ready = isQuestion ? QUESTIONS[step].groups.every((g) => answers[g.key]) : true;
+  const isQuestion = step < questions.length;
+  const isContact = step === questions.length;
+  const isResult = step > questions.length;
+  const ready = isQuestion ? questions[step].groups.every((g) => answers[g.key]) : true;
   const progress = isResult ? 100 : (step / TOTAL) * 100;
 
   // After the old step slides out, move focus to the new question so screen-reader
@@ -235,11 +241,11 @@ export function EligibilityFlow({ initialGoal }: { initialGoal?: string }) {
               <>
                 <div>
                   <h2 id="elig-q" ref={headingRef} tabIndex={-1} className="font-display text-[28px] leading-[1.1] font-bold text-heading outline-none sm:text-[34px]">
-                    {QUESTIONS[step].q}
+                    {questions[step].q}
                   </h2>
-                  {QUESTIONS[step].hint && <p className="mt-2 text-[15px] text-muted">{QUESTIONS[step].hint}</p>}
+                  {questions[step].hint && <p className="mt-2 text-[15px] text-muted">{questions[step].hint}</p>}
                 </div>
-                {QUESTIONS[step].groups.map((g) => (
+                {questions[step].groups.map((g) => (
                   <fieldset key={g.key} className="m-0 min-w-0 border-0 p-0">
                     <legend className="mb-3 p-0 text-sm font-semibold text-muted">{g.label}</legend>
                     <div className={cn("grid grid-cols-1 gap-3 min-[400px]:grid-cols-2", g.options.length > 6 && "lg:grid-cols-3")}>

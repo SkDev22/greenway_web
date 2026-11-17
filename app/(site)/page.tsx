@@ -24,7 +24,9 @@ import {
   WhatsAppIcon,
   categoryIcons,
 } from "@/components/icons";
-import { contact, ieltsModules, quickPaths, steps, visaCategories, whyUs } from "@/lib/site";
+import { destinations, ieltsModules, quickPaths, steps, visaCategories, whyUs } from "@/lib/site";
+import { getContact, getIeltsOverview } from "@/lib/settings";
+import { ieltsHeadline } from "@/lib/ielts";
 import { getAllPosts } from "@/lib/blog";
 import { PostCard } from "@/components/blog/post-card";
 import { KenBurns, Reveal, Stagger, StaggerItem } from "@/components/motion/motion";
@@ -32,7 +34,8 @@ import { cn } from "@/lib/utils";
 
 const cardLift = "transition-[transform,box-shadow] duration-200 motion-safe:hover:-translate-y-1 hover:shadow-card";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const ielts = await getIeltsOverview();
   return (
     <>
       <BusinessSchema />
@@ -48,16 +51,17 @@ export default function HomePage() {
       <Blog />
       <Faq />
       <FinalCta />
-      <IeltsPopup />
+      <IeltsPopup ielts={ielts} />
     </>
   );
 }
 
-function Hero() {
+async function Hero() {
+  const contact = await getContact();
   const trust = [
-    { label: "40+ years Greenway Group", Icon: StarIcon },
+    { label: `${contact.heritageYears}+ years Greenway Group`, Icon: StarIcon },
     { label: "Expert consultants", Icon: ShieldCheckIcon },
-    { label: "8 study destinations", Icon: GlobeIcon },
+    { label: `${destinations.length} study destinations`, Icon: GlobeIcon },
   ];
   return (
     <section aria-labelledby="hero-h" className="relative flex min-h-[640px] items-end overflow-hidden bg-deep md:min-h-[680px] md:items-center">
@@ -132,7 +136,8 @@ function Hero() {
   );
 }
 
-function QuickPaths() {
+async function QuickPaths() {
+  const ielts = await getIeltsOverview();
   return (
     <section aria-labelledby="path-h" className="container-page relative -mt-12 pb-10 md:-mt-14 md:pb-[72px]">
       <Reveal immediate delay={0.5} y={32} className="rounded-xl border border-white/8 bg-deep p-5 text-white shadow-float md:rounded-2xl md:p-7">
@@ -151,7 +156,7 @@ function QuickPaths() {
               <span className="hidden size-10 shrink-0 items-center justify-center rounded-md bg-gold-light/16 font-display text-[15px] text-gold-light md:inline-flex">{p.n}</span>
               <span className="flex flex-col">
                 <span>{p.title}</span>
-                <span className="hidden text-[13px] font-normal text-on-deep-soft md:inline">{p.sub}</span>
+                <span className="hidden text-[13px] font-normal text-on-deep-soft md:inline">{p.n === "05" ? (ielts.next ? "New batch open" : "Register interest") : p.sub}</span>
               </span>
               <ArrowRightIcon size={18} className="ml-auto text-gold-light md:hidden" />
             </Link>
@@ -229,7 +234,8 @@ function HowItWorks() {
   );
 }
 
-function WhyUs() {
+async function WhyUs() {
+  const { heritageYears } = await getContact();
   return (
     <section aria-labelledby="why-h" className="container-page pb-10 md:pb-[88px]">
       <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-2">
@@ -245,7 +251,7 @@ function WhyUs() {
         <div>
           <SectionHeading id="why-h" eyebrow="Why Greenway" title="Guidance families can trust" mobileTitle="Why Greenway" className="mb-4 md:mb-7" />
           <Stagger as="ul" className="flex flex-col gap-3.5 md:gap-[18px]">
-            {whyUs.map((w) => (
+            {whyUs.map((w) => ({ ...w, title: w.title.replace("{years}", String(heritageYears)) })).map((w) => (
               <StaggerItem as="li" key={w.title} className="flex items-start gap-3 md:gap-4">
                 <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-cream text-gold-text md:size-10 md:rounded-md">
                   <CheckIcon size={18} strokeWidth={2.4} />
@@ -263,7 +269,8 @@ function WhyUs() {
   );
 }
 
-function IeltsBand() {
+async function IeltsBand() {
+  const ielts = await getIeltsOverview();
   return (
     <section id="ielts" aria-labelledby="ielts-h" className="container-page scroll-mt-24 pb-10 md:pb-[88px]">
       <Reveal y={40} className="grid grid-cols-1 items-center gap-3.5 overflow-hidden rounded-2xl bg-deep p-6 text-white md:grid-cols-2 md:gap-10 md:rounded-3xl md:p-12">
@@ -280,9 +287,9 @@ function IeltsBand() {
             <Link href="/contact?service=IELTS%20Preparation" className={cn(buttonVariants({ variant: "gold", size: "lg" }), "w-full md:w-auto md:px-[26px]")}>
               Register for IELTS
             </Link>
-            <span className="hidden items-center gap-2 text-sm text-gold-light md:inline-flex">
+            <span className="inline-flex items-center gap-2 text-sm text-gold-light">
               <span className="size-2 rounded-full bg-gold-light" />
-              Limited seats · [START DATE]
+              {ieltsHeadline(ielts)}
             </span>
           </div>
         </div>
@@ -344,7 +351,8 @@ function Blog() {
   );
 }
 
-function FinalCta() {
+async function FinalCta() {
+  const contact = await getContact();
   return (
     <section id="book" aria-labelledby="cta-h" className="container-page scroll-mt-24 pb-10 md:pb-[88px]">
       <Reveal y={40} className="grid grid-cols-1 items-stretch gap-3.5 rounded-2xl border border-border bg-surface p-[22px] md:grid-cols-2 md:gap-10 md:rounded-3xl md:p-10">

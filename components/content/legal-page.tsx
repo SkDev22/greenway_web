@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { BodyBlock, tocFrom } from "@/components/content/body-block";
 import { Reveal } from "@/components/motion/motion";
-import { contact } from "@/lib/site";
+import { getContact } from "@/lib/settings";
 import type { Block } from "@/lib/content";
 
 /** Long-form page (privacy, terms) with breadcrumb, table of contents and article typography. */
-export function LegalPage({
+export async function LegalPage({
   title,
   lead,
   updated,
@@ -19,6 +19,7 @@ export function LegalPage({
   breadcrumb: string;
   blocks: Block[];
 }) {
+  const contact = await getContact();
   const toc = tocFrom(blocks);
   return (
     <div className="container-page pt-6 pb-14 md:pb-[88px]">

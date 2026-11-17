@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/auth-guard";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/auth-schema";
 import { inquiries } from "@/lib/db/schema";
+import { loadSettingsFresh } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "System" };
 
@@ -40,10 +41,15 @@ export default async function SystemPage() {
         ? { label: "Email (Resend)", status: "warn", detail: "Using Resend's test sender: only the account owner receives emails. Verify the domain before launch." }
         : { label: "Email (Resend)", status: "ok", detail: `Sending as ${from}` },
   );
+  const savedRecipients = await loadSettingsFresh()
+    .then((s) => s.notifications.staffEmails)
+    .catch(() => [] as string[]);
   checks.push(
-    process.env.STAFF_NOTIFY_EMAILS
-      ? { label: "Enquiry alerts", status: "ok", detail: `Sent to ${process.env.STAFF_NOTIFY_EMAILS.split(",").length} address(es)` }
-      : { label: "Enquiry alerts", status: "warn", detail: "STAFF_NOTIFY_EMAILS is not set: staff get no email alerts" },
+    savedRecipients.length
+      ? { label: "Enquiry alerts", status: "ok", detail: `Sent to ${savedRecipients.length} address(es) from Site settings → Notifications` }
+      : process.env.STAFF_NOTIFY_EMAILS
+        ? { label: "Enquiry alerts", status: "ok", detail: `Sent to ${process.env.STAFF_NOTIFY_EMAILS.split(",").length} address(es) from STAFF_NOTIFY_EMAILS` }
+        : { label: "Enquiry alerts", status: "warn", detail: "No recipients: add them in Site settings → Notifications" },
   );
 
   // Bot protection
