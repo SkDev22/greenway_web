@@ -7,7 +7,7 @@ config({ path: ".env.local", quiet: true });
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set in .env.local");
 
 export default defineConfig({
-  schema: "./lib/db/schema.ts",
+  schema: ["./lib/db/schema.ts", "./lib/db/auth-schema.ts"],
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: { url: process.env.DATABASE_URL },

@@ -1,0 +1,138 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Field, inputClass } from "@/components/ui/field";
+import { SpinnerIcon } from "@/components/icons";
+import { Notice } from "@/components/admin/ui";
+import { authClient } from "@/lib/auth-client";
+
+/** Only follow same-site console paths after sign-in (no open redirects). */
+function safeNext(next: string | null) {
+  return next && next.startsWith("/admin") && !next.startsWith("//") && !next.startsWith("/admin/login") ? next : "/admin";
+}
+
+type ErrorLike = { status?: number; message?: string; code?: string } | null | undefined;
+
+function signInMessage(error: ErrorLike) {
+  if (error?.status === 429) return "Too many attempts. Please wait a minute and try again.";
+  if (error?.code === "BANNED_USER" || /banned/i.test(error?.message ?? "")) return "This account has been disabled. Please contact an admin.";
+  return "Email or password is incorrect.";
+}
+
+export function LoginForm() {
+  const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"));
+  const [step, setStep] = useState<"password" | "code">("password");
+  const [useBackup, setUseBackup] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const codeRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (step === "code") codeRef.current?.focus();
+  }, [step, useBackup]);
+
+  const done = () => {
+    router.replace(next);
+    router.refresh();
+  };
+
+  async function onPassword(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    setPending(true);
+    setError(null);
+    const { data, error } = await authClient.signIn.email({
+      email: String(form.get("email") ?? "").trim(),
+      password: String(form.get("password") ?? ""),
+    });
+    setPending(false);
+    if (error) return setError(signInMessage(error));
+    if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) return setStep("code");
+    done();
+  }
+
+  async function onCode(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const code = String(form.get("code") ?? "").replace(/\s/g, "");
+    const trustDevice = form.get("trust") === "on";
+    setPending(true);
+    setError(null);
+    const { error } = useBackup
+      ? await authClient.twoFactor.verifyBackupCode({ code, trustDevice })
+      : await authClient.twoFactor.verifyTotp({ code, trustDevice });
+    setPending(false);
+    if (error) {
+      if (error.status === 429) return setError("Too many attempts. Please wait a minute and try again.");
+      if (/expired|session|cookie/i.test(error.message ?? "")) {
+        setStep("password");
+        return setError("That took too long. Please sign in again.");
+      }
+      return setError(useBackup ? "That backup code isn't valid." : "That code isn't valid. Check your authenticator app and try again.");
+    }
+    done();
+  }
+
+  if (step === "code") {
+    return (
+      <form onSubmit={onCode} className="flex flex-col gap-4" noValidate>
+        <div>
+          <h1 className="font-display text-[26px] text-heading">Two-factor check</h1>
+          <p className="mt-1 text-sm text-muted">
+            {useBackup ? "Enter one of your backup codes. Each code works once." : "Enter the 6-digit code from your authenticator app."}
+          </p>
+        </div>
+        {error && <Notice tone="error">{error}</Notice>}
+        <Field label={useBackup ? "Backup code" : "Code"} htmlFor="code">
+          <input
+            ref={codeRef}
+            key={useBackup ? "backup" : "totp"}
+            id="code"
+            name="code"
+            inputMode={useBackup ? "text" : "numeric"}
+            autoComplete="one-time-code"
+            pattern={useBackup ? undefined : "[0-9 ]*"}
+            maxLength={useBackup ? 32 : 7}
+            placeholder={useBackup ? "xxxxx-xxxxx" : "123 456"}
+            required
+            className={`${inputClass} text-center font-mono text-xl tracking-[.3em]`}
+          />
+        </Field>
+        <label className="flex items-center gap-2.5 text-sm text-muted">
+          <input type="checkbox" name="trust" className="size-5 accent-primary" />
+          Trust this device for 30 days
+        </label>
+        <Button type="submit" size="lg" disabled={pending}>
+          {pending ? <SpinnerIcon size={18} className="motion-safe:animate-spin" /> : null}
+          {pending ? "Checking…" : "Verify"}
+        </Button>
+        <button type="button" onClick={() => { setUseBackup((b) => !b); setError(null); }} className="text-sm font-semibold text-primary underline">
+          {useBackup ? "Use my authenticator app instead" : "Lost your phone? Use a backup code"}
+        </button>
+      </form>
+    );
+  }
+
+  return (
+    <form onSubmit={onPassword} className="flex flex-col gap-4" noValidate>
+      <div>
+        <h1 className="font-display text-[26px] text-heading">Sign in</h1>
+        <p className="mt-1 text-sm text-muted">Use the email address your admin set up for you.</p>
+      </div>
+      {error && <Notice tone="error">{error}</Notice>}
+      <Field label="Email" htmlFor="email">
+        <input id="email" name="email" type="email" autoComplete="username" required className={inputClass} />
+      </Field>
+      <Field label="Password" htmlFor="password">
+        <input id="password" name="password" type="password" autoComplete="current-password" required className={inputClass} />
+      </Field>
+      <Button type="submit" size="lg" disabled={pending}>
+        {pending ? <SpinnerIcon size={18} className="motion-safe:animate-spin" /> : null}
+        {pending ? "Signing in…" : "Sign in"}
+      </Button>
+    </form>
+  );
+}

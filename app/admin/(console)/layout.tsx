@@ -1,0 +1,34 @@
+import { AdminSidebar, type NavItem } from "@/components/admin/admin-sidebar";
+import { pendingSetup, requireStaff } from "@/lib/auth-guard";
+import { can } from "@/lib/roles";
+
+/*
+ * Signed-in console shell. Every page below this layout must still call requireStaff /
+ * requirePermission itself (layouts don't re-run on every navigation), and every action
+ * must call assertPermission.
+ */
+export default async function ConsoleLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const staff = await requireStaff({ allowSetup: true });
+  const setup = pendingSetup(staff);
+  const setupRequired = setup.password || setup.twoFactor;
+
+  // Only built areas are listed; IELTS, Promotions, Content, Site settings and Newsletter arrive in Phases 4–6.
+  const nav: NavItem[] = setupRequired
+    ? []
+    : ([
+        { label: "Dashboard", href: "/admin", icon: "grid", show: can(staff.role, "dashboard.view") },
+        { label: "Inquiries", href: "/admin/inquiries", icon: "inbox", show: can(staff.role, "inquiries.view") },
+        { label: "Staff", href: "/admin/staff", icon: "users", show: can(staff.role, "staff.manage") },
+        { label: "Activity log", href: "/admin/activity", icon: "activity", show: can(staff.role, "activity.view") },
+        { label: "System", href: "/admin/system", icon: "server", show: can(staff.role, "system.manage") },
+      ] satisfies (NavItem & { show: boolean })[]).filter((i) => i.show);
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-[#F6F5F1] text-ink md:flex-row">
+      <AdminSidebar nav={nav} user={{ name: staff.name, email: staff.email, role: staff.role }} setupRequired={setupRequired} />
+      <main id="main" className="flex min-w-0 flex-1 flex-col gap-5 px-4 py-6 md:px-8 md:py-7">
+        {children}
+      </main>
+    </div>
+  );
+}

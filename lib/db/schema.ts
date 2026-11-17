@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgEnum, pgSequence, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgEnum, pgSequence, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { user } from "./auth-schema";
 
 /*
  * Database schema. After changing this file:
@@ -39,8 +40,8 @@ export const inquiries = pgTable(
     locale: text("locale").notNull().default("en"),
     consentAt: timestamp("consent_at", { withTimezone: true }),
 
-    // Filled in by the admin console (Phase 3). Foreign key to staff users is added in Phase 2.
-    assignedTo: text("assigned_to"),
+    // Filled in by the admin console (Phase 3)
+    assignedTo: text("assigned_to").references(() => user.id, { onDelete: "set null" }),
     closedReason: text("closed_reason"),
     firstContactedAt: timestamp("first_contacted_at", { withTimezone: true }),
 
@@ -69,8 +70,7 @@ export const inquiryEvents = pgTable(
     body: text("body"),
     fromStatus: inquiryStatus("from_status"),
     toStatus: inquiryStatus("to_status"),
-    // Foreign key to staff users is added in Phase 2
-    actorId: text("actor_id"),
+    actorId: text("actor_id").references(() => user.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("inquiry_events_inquiry_idx").on(t.inquiryId, t.createdAt)],
@@ -88,6 +88,26 @@ export const rateLimits = pgTable(
     count: integer("count").notNull().default(1),
   },
   (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
+);
+
+/**
+ * Activity log: who changed what, and when (Admin → Activity log).
+ * `security` rows (sign-ins, failed sign-ins, password and 2FA changes) are visible to super admins only.
+ */
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actorId: text("actor_id").references(() => user.id, { onDelete: "set null" }), // null = system or anonymous
+    action: text("action").notNull(), // e.g. "staff.create", "auth.sign_in"
+    entityType: text("entity_type"),
+    entityId: text("entity_id"),
+    summary: text("summary").notNull(),
+    details: jsonb("details").$type<Record<string, unknown>>(),
+    security: boolean("security").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("audit_log_created_idx").on(t.createdAt), index("audit_log_security_created_idx").on(t.security, t.createdAt)],
 );
 
 export type InquiryRow = typeof inquiries.$inferSelect;

@@ -68,6 +68,14 @@ export const PLANE_PATH =
 export const PlaneIcon = make(<path d={PLANE_PATH} />);
 export const MoreIcon = make(<><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></>, { fill: true });
 
+export const GridIcon = make(<><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>, { strokeWidth: 1.8 });
+export const UsersIcon = make(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5" /><path d="M16 4.6a3.5 3.5 0 010 6.8M18 13.8c2.1.8 3.5 3 3.5 6.2" /></>, { strokeWidth: 1.8 });
+export const LogOutIcon = make(<><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3" /><path d="M10 17l-5-5 5-5M5 12h11" /></>, { strokeWidth: 1.8 });
+export const KeyIcon = make(<><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M17 6l3 3M14.5 8.5l2 2" /></>, { strokeWidth: 1.8 });
+export const CopyIcon = make(<><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" /></>, { strokeWidth: 1.8 });
+export const ActivityIcon = make(<path d="M3 12h4l3-8 4 16 3-8h4" />, { strokeWidth: 1.8 });
+export const ServerIcon = make(<><rect x="4" y="4" width="16" height="7" rx="2" /><rect x="4" y="13" width="16" height="7" rx="2" /><path d="M8 7.5h.01M8 16.5h.01" /></>, { strokeWidth: 1.8 });
+
 export const BookIcon = make(<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 21V5M8 7h7" />, { strokeWidth: 1.7 });
 export const CompassIcon = make(<><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>, { strokeWidth: 1.7 });
 
