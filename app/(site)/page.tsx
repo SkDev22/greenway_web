@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import heroImage from "@/public/images/hero-office.png";
+import staffPhoto from "@/public/images/why-greenway-staff.jpg";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/home/section-heading";
@@ -240,12 +241,15 @@ async function WhyUs() {
     <section aria-labelledby="why-h" className="container-page pb-10 md:pb-[88px]">
       <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-2">
         <Reveal x={-32} y={0} className="hidden md:block">
-          <div
-            role="img"
-            aria-label="Photo placeholder: consultant with parents and student at the Kurunegala office"
-            className="ph flex aspect-[5/4] items-end rounded-3xl p-5 text-[13px]"
-          >
-            Photo · consultation with a family at the Kurunegala office
+          <div className="relative aspect-[5/4] overflow-hidden rounded-3xl shadow-card">
+            <Image
+              src={staffPhoto}
+              alt="Greenway Visa Center staff greeting visitors with “Ayubowan” at the Kurunegala office, with consultants at work behind them"
+              fill
+              sizes="(min-width: 1280px) 600px, 50vw"
+              placeholder="blur"
+              className="object-cover"
+            />
           </div>
         </Reveal>
         <div>
