@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { admin, twoFactor } from "better-auth/plugins";
+import { admin, captcha, twoFactor } from "better-auth/plugins";
 import { createAccessControl } from "better-auth/plugins/access";
 import { defaultStatements } from "better-auth/plugins/admin/access";
 import { db, schema } from "@/lib/db";
@@ -100,6 +100,10 @@ export const auth = betterAuth({
       issuer: "Greenway Visa Center",
       backupCodeOptions: { amount: 8 },
     }),
+    // Bot check on the staff login (same Cloudflare Turnstile keys as the public forms); off when keys are not set
+    ...(process.env.TURNSTILE_SECRET_KEY && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+      ? [captcha({ provider: "cloudflare-turnstile", secretKey: process.env.TURNSTILE_SECRET_KEY, endpoints: ["/sign-in/email"] })]
+      : []),
     nextCookies(), // must stay last: lets server actions set the session cookie
   ],
 });

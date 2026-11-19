@@ -7,6 +7,7 @@ import { Field, inputClass } from "@/components/ui/field";
 import { SpinnerIcon } from "@/components/icons";
 import { Notice } from "@/components/admin/ui";
 import { authClient } from "@/lib/auth-client";
+import { TurnstileField, turnstileEnabled, type TurnstileHandle } from "@/components/ui/turnstile-field";
 
 /** Only follow same-site console paths after sign-in (no open redirects). */
 function safeNext(next: string | null) {
@@ -17,6 +18,7 @@ type ErrorLike = { status?: number; message?: string; code?: string } | null | u
 
 function signInMessage(error: ErrorLike) {
   if (error?.status === 429) return "Too many attempts. Please wait a minute and try again.";
+  if (/captcha/i.test(`${error?.code ?? ""} ${error?.message ?? ""}`)) return "The security check didn't complete. Please wait a moment and try again.";
   if (error?.code === "BANNED_USER" || /banned/i.test(error?.message ?? "")) return "This account has been disabled. Please contact an admin.";
   return "Email or password is incorrect.";
 }
@@ -29,6 +31,9 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const codeRef = useRef<HTMLInputElement>(null);
+  // Cloudflare Turnstile bot check (only when the site key is set; see lib/auth.ts)
+  const [botToken, setBotToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(undefined);
 
   useEffect(() => {
     if (step === "code") codeRef.current?.focus();
@@ -44,12 +49,20 @@ export function LoginForm() {
     const form = new FormData(e.currentTarget);
     setPending(true);
     setError(null);
-    const { data, error } = await authClient.signIn.email({
-      email: String(form.get("email") ?? "").trim(),
-      password: String(form.get("password") ?? ""),
-    });
+    const { data, error } = await authClient.signIn.email(
+      {
+        email: String(form.get("email") ?? "").trim(),
+        password: String(form.get("password") ?? ""),
+      },
+      turnstileEnabled ? { headers: { "x-captcha-response": botToken ?? "" } } : undefined,
+    );
     setPending(false);
-    if (error) return setError(signInMessage(error));
+    if (error) {
+      // A bot-check token works once; get a fresh one for the next try
+      setBotToken(null);
+      turnstileRef.current?.reset();
+      return setError(signInMessage(error));
+    }
     if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) return setStep("code");
     done();
   }
@@ -129,6 +142,7 @@ export function LoginForm() {
       <Field label="Password" htmlFor="password">
         <input id="password" name="password" type="password" autoComplete="current-password" required className={inputClass} />
       </Field>
+      <TurnstileField ref={turnstileRef} onToken={setBotToken} />
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? <SpinnerIcon size={18} className="motion-safe:animate-spin" /> : null}
         {pending ? "Signing in…" : "Sign in"}
