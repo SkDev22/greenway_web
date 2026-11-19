@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s — Greenway Visa Center",
   },
   description:
-    "Student, guardian, schooling, visitor and PR visa guidance in Kurunegala. Free consultations, IELTS preparation and 8 study destinations.",
+    "Student, tourist and visitor visa guidance in Kurunegala. Free consultations, IELTS preparation, 7 study destinations and tourist visas for 11 countries.",
 };
 
 export const viewport: Viewport = {

@@ -95,7 +95,8 @@ export const SETTINGS_SCHEMAS = {
 export type SettingsKey = keyof typeof SETTINGS_SCHEMAS;
 export type SiteSettings = { [K in SettingsKey]: z.infer<(typeof SETTINGS_SCHEMAS)[K]> };
 
-const weekday = { open: true, from: "08:00", to: "17:00" };
+// A new object per day: sharing one object would make a change to one day change them all
+const weekday = () => ({ open: true, from: "08:00", to: "17:00" });
 
 export const SETTINGS_DEFAULTS: SiteSettings = {
   contact: {
@@ -111,7 +112,7 @@ export const SETTINGS_DEFAULTS: SiteSettings = {
     tiktokUrl: "https://www.tiktok.com/@greenwayvisacenter",
   },
   hours: {
-    days: { mon: weekday, tue: weekday, wed: weekday, thu: weekday, fri: weekday, sat: weekday, sun: { open: false, from: "08:00", to: "17:00" } },
+    days: { mon: weekday(), tue: weekday(), wed: weekday(), thu: weekday(), fri: weekday(), sat: weekday(), sun: { open: false, from: "08:00", to: "17:00" } },
     note: "Closed Sundays & public holidays",
   },
   figures: { heritageYears: 40 },

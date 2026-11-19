@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import officeImage from "@/public/images/hero-office.png";
+import staffPhoto from "@/public/images/why-greenway-staff.jpg";
 import { SectionHeading } from "@/components/home/section-heading";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import {
   IdCardIcon,
   MapPinIcon,
   PhoneIcon,
+  PlaneIcon,
   SendIcon,
   ShieldCheckIcon,
   StarIcon,
@@ -30,7 +32,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "About us",
   description:
-    "Greenway Visa Center is the newest company in Greenway Group, trusted by families in Kurunegala for decades. Honest visa and study-abroad guidance from first chat to arrival.",
+    "Greenway Visa Center is the newest company in Greenway Group, trusted by families in Kurunegala for decades. Honest guidance on student, tourist and visitor visas, from first chat to arrival.",
 };
 
 const values = [
@@ -40,11 +42,11 @@ const values = [
   { title: "Families first", desc: "Studying abroad is a family decision. We make time for parents’ questions too.", Icon: FamilyIcon },
 ];
 
-const serviceIcons = [GraduationIcon, GlobeIcon, SendIcon, IdCardIcon];
+const serviceIcons = [GraduationIcon, PlaneIcon, IdCardIcon];
 
 const facts = [
   { value: "{years}+", label: "years of Greenway Group heritage", Icon: StarIcon },
-  { value: String(destinations.length), label: "study destinations", Icon: GlobeIcon },
+  { value: String(destinations.length), label: "study & travel destinations", Icon: GlobeIcon },
   { value: "Free", label: "consultations, always. In office or online", Icon: IdCardIcon },
   { value: "Mon–Sat", label: "8:00 AM–5:00 PM in Kurunegala", Icon: ClockIcon },
 ];
@@ -70,13 +72,13 @@ function PageHero() {
     <section aria-labelledby="about-h" className="relative flex min-h-[420px] items-end overflow-hidden bg-deep md:min-h-[480px]">
       <KenBurns>
         <Image
-          src={officeImage}
-          alt="Greenway Visa Center consultants at work in the Kurunegala office"
+          src={staffPhoto}
+          alt="Greenway Visa Center staff welcoming visitors at the Kurunegala office"
           fill
           preload
           sizes="100vw"
           placeholder="blur"
-          className="object-cover object-[60%_center] md:object-center"
+          className="object-cover object-[78%_35%] md:object-[center_35%]"
         />
       </KenBurns>
       <div
@@ -183,7 +185,7 @@ function Services() {
           Not sure where to start? Check eligibility <ArrowRightIcon size={16} />
         </Link>
       </div>
-      <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+      <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
         {serviceGroups.map((group, i) => {
           const Icon = serviceIcons[i];
           return (

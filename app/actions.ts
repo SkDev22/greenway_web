@@ -8,6 +8,7 @@ import type { FormMessageCode } from "@/lib/form-messages";
 import { answerSnapshot, resolveForm, resultFor, type ShownResult } from "@/lib/eligibility-form";
 import { getPublishedFormFresh } from "@/lib/eligibility-store";
 import { subscribe } from "@/lib/newsletter";
+import { formsPaused } from "@/lib/system";
 
 /*
  * Public form actions. Every action runs, in order:
@@ -81,6 +82,7 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
     return { status: "error", errors, values };
   }
   const data = parsed.data;
+  if (await formsPaused()) return { status: "server-error", code: "maintenance", values };
 
   try {
     const ip = await clientIp();
@@ -141,6 +143,7 @@ export async function submitEligibility(input: EligibilityInput): Promise<Eligib
   const parsed = eligibilitySchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: (parsed.error.issues[0]?.message as FormMessageCode) ?? "checkDetails" };
   const data = parsed.data;
+  if (await formsPaused()) return { ok: false, code: "maintenance" };
 
   try {
     // Check the answers against what's live now (never trust the browser's result)
@@ -185,6 +188,7 @@ export type NewsletterState =
 
 export async function subscribeNewsletter(_prev: NewsletterState, formData: FormData): Promise<NewsletterState> {
   if (formData.get(HONEYPOT)) return { status: "success" };
+  if (await formsPaused()) return { status: "error", code: "maintenance", email: String(formData.get("email") ?? "") };
 
   const email = String(formData.get("email") ?? "").trim();
   if (!z.string().email().safeParse(email).success) return { status: "error", code: "emailInvalid", email };

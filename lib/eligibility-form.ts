@@ -201,6 +201,11 @@ const opts = (labels: string[], extra: Record<string, Partial<Option>> = {}): Op
   });
 };
 
+const STUDY_COUNTRIES = ["Japan", "South Korea", "United Kingdom", "Ireland", "Austria", "Canada", "Sweden"];
+const TOURIST_COUNTRIES = ["Dubai (UAE)", "Malaysia", "India", "Vietnam", "China", "Japan", "Thailand", "Turkey", "Egypt", "South Korea", "Philippines"];
+
+const onlyIf = (...optionIds: string[]) => [{ questionId: "goal", optionIds }];
+
 export const DEFAULT_FORM: FormConfig = {
   questions: [
     {
@@ -208,40 +213,82 @@ export const DEFAULT_FORM: FormConfig = {
       label: "Goal",
       text: "What is your goal?",
       hint: "Pick the one that fits best. You can talk through the details with a consultant.",
-      options: opts(["Study abroad", "Migrate (PR)", "Visit family", "Travel / tourism"], {
+      options: opts(["Study abroad", "Travel / tourism", "Visit family"], {
         "Study abroad": { slug: "study" },
-        "Migrate (PR)": { slug: "pr" },
-        "Visit family": { slug: "visit" },
         "Travel / tourism": { slug: "travel" },
+        "Visit family": { slug: "visit" },
       }),
       showIf: [],
     },
+    /* ---------- Study ---------- */
     {
       id: "dest",
       label: "Destination",
-      text: "Which destination interests you?",
+      text: "Where would you like to study?",
       hint: "",
-      options: opts(["Japan", "Australia", "New Zealand", "United Kingdom", "Sweden", "France", "Canada", "Ireland", "Not sure yet"], { "Not sure yet": { vague: true } }),
-      showIf: [],
+      options: opts([...STUDY_COUNTRIES, "Not sure yet"], { "Not sure yet": { vague: true } }),
+      showIf: onlyIf("study-abroad"),
     },
-    { id: "age", label: "Age", text: "How old are you?", hint: "", options: opts(["Under 18", "18–24", "25–34", "35+"]), showIf: [] },
-    { id: "edu", label: "Education", text: "What is your highest education?", hint: "", options: opts(["O/L", "A/L", "Diploma", "Degree", "Master’s", "Other"]), showIf: [] },
-    { id: "eng", label: "English test", text: "Have you taken an English test?", hint: "", options: opts(["IELTS 6.5+", "IELTS under 6.5", "PTE", "Not yet"]), showIf: [] },
-    { id: "work", label: "Work experience", text: "How much work experience do you have?", hint: "", options: opts(["None", "Under 2 years", "2–5 years", "5+ years"]), showIf: [] },
+    { id: "age", label: "Age", text: "How old are you?", hint: "", options: opts(["Under 18", "18–24", "25–34", "35+"]), showIf: onlyIf("study-abroad") },
+    { id: "edu", label: "Education", text: "What is your highest education?", hint: "", options: opts(["O/L", "A/L", "Diploma", "Degree", "Master’s", "Other"]), showIf: onlyIf("study-abroad") },
+    { id: "eng", label: "English test", text: "Have you taken an English test?", hint: "", options: opts(["IELTS 6.5+", "IELTS under 6.5", "PTE", "Not yet"]), showIf: onlyIf("study-abroad") },
     {
       id: "budget",
       label: "Budget",
       text: "What is your yearly budget for study and living?",
       hint: "A rough guide is fine.",
       options: opts(["Need a scholarship", "Up to LKR 5 million", "LKR 5 million or more", "Not sure yet"], { "Not sure yet": { vague: true } }),
-      showIf: [],
+      showIf: onlyIf("study-abroad"),
+    },
+    /* ---------- Travel ---------- */
+    {
+      id: "tdest",
+      label: "Destination",
+      text: "Where would you like to travel?",
+      hint: "",
+      options: opts([...TOURIST_COUNTRIES, "Not sure yet"], { "Not sure yet": { vague: true } }),
+      showIf: onlyIf("travel-tourism"),
+    },
+    {
+      id: "party",
+      label: "Travelling with",
+      text: "Who is travelling?",
+      hint: "",
+      options: opts(["Just me", "Me and my partner", "Family with children", "A group of friends or pilgrims"]),
+      showIf: onlyIf("travel-tourism"),
+    },
+    /* ---------- Visit family ---------- */
+    {
+      id: "vdest",
+      label: "Destination",
+      text: "Which country is your family or friend in?",
+      hint: "",
+      options: opts([...STUDY_COUNTRIES, "Another country"], { "Another country": { vague: true } }),
+      showIf: onlyIf("visit-family"),
+    },
+    /* ---------- Travel and visit ---------- */
+    {
+      id: "when",
+      label: "Travel date",
+      text: "When are you planning to travel?",
+      hint: "",
+      options: opts(["Within a month", "In 1–3 months", "More than 3 months away", "Not sure yet"], { "Not sure yet": { vague: true } }),
+      showIf: onlyIf("travel-tourism", "visit-family"),
+    },
+    {
+      id: "before",
+      label: "Travelled before",
+      text: "Have you travelled abroad before?",
+      hint: "Your travel history helps us plan a strong application.",
+      options: opts(["Yes, several times", "Yes, once", "No, this is my first trip"]),
+      showIf: onlyIf("travel-tourism", "visit-family"),
     },
   ],
   results: [
     {
       id: "student",
       name: "Student visa",
-      when: [{ questionId: "goal", optionIds: ["study-abroad"] }],
+      when: onlyIf("study-abroad"),
       tone: "positive",
       title: "Student Visa – {dest|your chosen country}",
       message: "Based on your education and English test, a student pathway looks possible. We’ll suggest courses, intakes and scholarships.",
@@ -249,32 +296,22 @@ export const DEFAULT_FORM: FormConfig = {
       ctaHref: "",
     },
     {
-      id: "pr",
-      name: "Skilled migration / PR",
-      when: [{ questionId: "goal", optionIds: ["migrate-pr"] }],
+      id: "tourist",
+      name: "Tourist visa",
+      when: onlyIf("travel-tourism"),
       tone: "positive",
-      title: "Skilled migration / PR pathway",
-      message: "Your age and work experience suggest a points assessment is worth doing. We’ll check the pathways open to you.",
+      title: "Tourist Visa – {tdest|your chosen country}",
+      message: "We’ll give you a clear document checklist for your trip, review your application and help with any appointments.",
       ctaLabel: "",
       ctaHref: "",
     },
     {
       id: "visitor",
       name: "Visitor visa",
-      when: [{ questionId: "goal", optionIds: ["visit-family"] }],
+      when: onlyIf("visit-family"),
       tone: "positive",
-      title: "Visitor Visa – {dest|your chosen country}",
+      title: "Visitor Visa – {vdest|the country you’re visiting}",
       message: "We’ll help you prepare invitation, financial and travel documents.",
-      ctaLabel: "",
-      ctaHref: "",
-    },
-    {
-      id: "tourist",
-      name: "Tourist visa",
-      when: [{ questionId: "goal", optionIds: ["travel-tourism"] }],
-      tone: "positive",
-      title: "Tourist Visa – {dest|your chosen country}",
-      message: "We’ll prepare a clear checklist and book your appointment.",
       ctaLabel: "",
       ctaHref: "",
     },

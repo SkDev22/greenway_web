@@ -9,7 +9,7 @@ import { Brand } from "@/components/site/brand";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ChevronDownIcon, CloseIcon, MenuIcon } from "@/components/icons";
-import { destinations, mainNav, serviceGroups } from "@/lib/site";
+import { mainNav, serviceGroups, studyDestinations, touristDestinations } from "@/lib/site";
 import { useContact } from "@/components/site/site-data";
 import { cn } from "@/lib/utils";
 
@@ -158,7 +158,7 @@ export function Header() {
 
 function ServicesMega() {
   return (
-    <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_300px] gap-7 p-7">
+    <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_300px] gap-7 p-7">
       {serviceGroups.map((group) => (
         <div key={group.title}>
           <h2 className="mb-3 text-[13px] font-semibold tracking-[.08em] uppercase">
@@ -182,10 +182,10 @@ function ServicesMega() {
       <Link href="/eligibility" className="flex flex-col gap-2.5 rounded-[18px] bg-deep p-5 text-white no-underline hover:text-white">
         <Badge variant="gold" className="self-start">Free tool</Badge>
         <strong className="font-display text-[22px] leading-tight">Not sure which visa fits you?</strong>
-        <span className="text-sm text-on-deep-muted">Answer 7 questions and get your options.</span>
+        <span className="text-sm text-on-deep-muted">Answer a few quick questions and see your options.</span>
         <span className="mt-auto font-semibold text-gold-light">Check eligibility →</span>
       </Link>
-      <Link href="/services" className="col-span-4 -mt-3 inline-flex items-center gap-2 justify-self-start px-3 text-sm font-semibold">
+      <Link href="/services" className="col-span-3 -mt-3 inline-flex items-center gap-2 justify-self-start px-3 text-sm font-semibold">
         View all services →
       </Link>
     </div>
@@ -193,21 +193,35 @@ function ServicesMega() {
 }
 
 function DestinationsMega() {
+  const groups = [
+    { title: "Study destinations", href: "/destinations#study", items: studyDestinations },
+    { title: "Tourist visa destinations", href: "/destinations#travel", items: touristDestinations },
+  ];
   return (
-    <div className="grid grid-cols-4 gap-3 px-7 py-6">
-      {destinations.map((d) => (
-        <Link
-          key={d.code}
-          href={`/destinations/${d.slug}`}
-          className="flex min-h-16 items-center gap-3.5 rounded-[14px] border border-border bg-surface p-3.5 text-heading no-underline hover:border-primary hover:text-heading"
-        >
-          <FlagChip code={d.code} large />
-          <span>
-            <strong className="block text-[15px]">{d.name}</strong>
-            <span className="text-[13px] text-muted">{d.short}</span>
-          </span>
-        </Link>
+    <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,4fr)] gap-8 px-7 py-6">
+      {groups.map((g) => (
+        <div key={g.title}>
+          <h2 className="mb-3 text-[13px] font-semibold tracking-[.08em] uppercase">
+            <Link href={g.href} className="text-primary no-underline hover:text-heading">{g.title}</Link>
+          </h2>
+          <ul className={cn("grid gap-1", g.items.length > 8 ? "grid-cols-3" : "grid-cols-2")}>
+            {g.items.map((d) => (
+              <li key={d.slug}>
+                <Link
+                  href={`/destinations/${d.slug}`}
+                  className="flex min-h-12 items-center gap-3 rounded-md px-2.5 py-2 text-heading no-underline hover:bg-mint hover:text-heading"
+                >
+                  <FlagChip code={d.code} />
+                  <strong className="text-[15px]">{d.name}</strong>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
+      <Link href="/destinations" className="col-span-2 -mt-2 inline-flex items-center gap-2 justify-self-start px-2.5 text-sm font-semibold">
+        View all destinations →
+      </Link>
     </div>
   );
 }
@@ -265,7 +279,11 @@ function MobileSheet({ onClose }: { onClose: () => void }) {
   const big = "flex min-h-14 w-full items-center justify-between border-b border-white/10 font-display text-2xl font-semibold text-white no-underline hover:text-white";
   const subs: Record<Mega, { label: string; href: string }[]> = {
     services: [...serviceGroups.map((g) => ({ label: g.title, href: g.href })), { label: "All services", href: "/services" }],
-    destinations: [...destinations.map((d) => ({ label: d.name, href: `/destinations/${d.slug}` })), { label: "All destinations", href: "/destinations" }],
+    destinations: [
+      { label: `Study destinations (${studyDestinations.length})`, href: "/destinations#study" },
+      { label: `Tourist visa destinations (${touristDestinations.length})`, href: "/destinations#travel" },
+      { label: "All destinations", href: "/destinations" },
+    ],
   };
 
   return (

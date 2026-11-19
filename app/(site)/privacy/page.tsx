@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/content/legal-page";
 import { getContact } from "@/lib/settings";
+import { getSystemSettings } from "@/lib/system";
+import { LEGAL_UPDATED } from "@/lib/legal";
 import type { ContactInfo } from "@/lib/settings/schema";
 import type { Block } from "@/lib/content";
 
@@ -10,8 +12,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-// DRAFT — review with a legal adviser (including against Sri Lanka's Personal Data Protection Act) before launch.
-const buildBlocks = (contact: ContactInfo): Block[] => [
+// Review with a legal adviser (including against Sri Lanka’s Personal Data Protection Act No. 9 of 2022) before launch.
+// The retention period comes from Admin → System, so the policy always matches what the daily clean-up does.
+const buildBlocks = (contact: ContactInfo, retentionYears: number): Block[] => [
   { type: "h2", text: "Who we are" },
   {
     type: "p",
@@ -47,13 +50,25 @@ const buildBlocks = (contact: ContactInfo): Block[] => [
     text: "We only share your information when it is needed to provide the service you asked for — for example with universities, schools, IELTS test centres or visa authorities when we submit an application on your behalf — or when the law requires it. Our website and email providers process data for us under confidentiality obligations.",
   },
   { type: "h2", text: "How long we keep it" },
-  { type: "p", text: "We keep enquiry details for as long as needed to help you and to meet legal and record-keeping obligations, then delete or anonymise them. [Add your retention period, e.g. “up to 3 years after our last contact”.]" },
+  {
+    type: "ul",
+    items: [
+      `Enquiries: until we have finished helping you, then up to ${retentionYears} ${retentionYears === 1 ? "year" : "years"} after your enquiry is closed, after which they are deleted automatically.`,
+      "Newsletter: until you unsubscribe. Sign-ups that are never confirmed are deleted after 30 days, and unsubscribed addresses after 1 year.",
+      "Where the law requires us to keep records for longer (for example for accounting), we keep only what is required.",
+    ],
+  },
+  { type: "h2", text: "Where your information is stored" },
+  {
+    type: "p",
+    text: "Our website and database are hosted by trusted service providers, and your information is stored in Singapore. The providers that process information for us are: Vercel (website hosting), Neon (database), Resend (sending email) and Cloudflare (protecting our forms from automated spam). They may only use your information to provide their service to us.",
+  },
   { type: "h2", text: "Keeping your information safe" },
-  { type: "p", text: "We use reasonable technical and organisational measures to protect your information, including secure (HTTPS) connections and limited staff access. No method of transmission over the internet is completely secure, so please contact us if you have any concerns." },
+  { type: "p", text: "We use reasonable technical and organisational measures to protect your information, including secure (HTTPS) connections, staff accounts protected by two-factor authentication, and access limited to the staff who need it. No method of transmission over the internet is completely secure, so please contact us if you have any concerns." },
   { type: "h2", text: "Cookies and third-party services" },
   {
     type: "p",
-    text: "This website does not use advertising or tracking cookies. Some pages include a Google Maps map, and links to WhatsApp, Facebook and Instagram; those services may set their own cookies under their own privacy policies when you use them. [Update this section if you add analytics.]",
+    text: "This website does not use advertising or tracking cookies. Our forms use Cloudflare Turnstile, a privacy-friendly security check that helps us block spam. Some pages include a Google Maps map, and links to WhatsApp, Facebook, Instagram and TikTok; those services may set their own cookies under their own privacy policies when you use them.",
   },
   { type: "h2", text: "Your rights" },
   { type: "p", text: "You can ask us to:" },
@@ -66,13 +81,14 @@ const buildBlocks = (contact: ContactInfo): Block[] => [
 ];
 
 export default async function PrivacyPage() {
-  const blocks = buildBlocks(await getContact());
+  const [contact, system] = await Promise.all([getContact(), getSystemSettings()]);
+  const blocks = buildBlocks(contact, system.retentionYears);
   return (
     <LegalPage
       breadcrumb="Privacy Policy"
       title="Privacy Policy"
       lead="How we collect, use and protect the information you share with us."
-      updated="[Publish date]"
+      updated={LEGAL_UPDATED.privacy}
       blocks={blocks}
     />
   );

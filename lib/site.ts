@@ -20,27 +20,17 @@ export const serviceGroups = [
     href: "/services#study",
     items: [
       { title: "Student Visa", desc: "Universities & colleges", href: "/services/student-visa" },
-      { title: "Schooling Visa", desc: "Australia, ages 12–17", href: "/services/schooling-visa" },
-      { title: "Guardian Visa", desc: "Parents in Australia", href: "/services/guardian-visa" },
       { title: "IELTS Preparation", desc: "New batch open", href: "/services/ielts-preparation" },
-    ],
-  },
-  {
-    title: "Migration & PR",
-    href: "/services#migration",
-    items: [
-      { title: "PR Pathways", desc: "Skilled migration", href: "/services/pr-pathways" },
-      { title: "Points assessment", desc: "Know where you stand", href: "/services/pr-pathways#points-assessment" },
-      { title: "Skills assessment", desc: "Document guidance", href: "/services/pr-pathways#skills-assessment" },
+      { title: "Study destinations", desc: "Japan, Korea, UK & more", href: "/destinations#study" },
     ],
   },
   {
     title: "Travel & Visit",
     href: "/services#travel",
     items: [
-      { title: "Tourist Visa", desc: "Holidays abroad", href: "/services/visitor-visa#tourist-visa" },
-      { title: "Visitor Visa", desc: "See family overseas", href: "/services/visitor-visa#visitor-visa" },
-      { title: "Travel guidance", desc: "Before you fly", href: "/services/visitor-visa#travel-guidance" },
+      { title: "Tourist Visa", desc: "Holidays in 11 countries", href: "/services/tourist-visa" },
+      { title: "Visitor Visa", desc: "See family overseas", href: "/services/visitor-visa" },
+      { title: "Tourist destinations", desc: "Dubai, Thailand & more", href: "/destinations#travel" },
     ],
   },
   {
@@ -57,15 +47,13 @@ export const serviceGroups = [
 
 import type { StaticImageData } from "next/image";
 import japanImage from "@/public/images/destinations/japan-mt-fuji.png";
-import australiaImage from "@/public/images/destinations/australia-sydney-harbour.png";
-import newZealandImage from "@/public/images/destinations/new-zealand-auckland.png";
 import ukImage from "@/public/images/destinations/uk-london-campus.png";
 import swedenImage from "@/public/images/destinations/sweden-stockholm.png";
-import franceImage from "@/public/images/destinations/france-paris-riverside.png";
 import canadaImage from "@/public/images/destinations/canada-toronto-university.png";
 import irelandImage from "@/public/images/destinations/ireland-trinity-college.png";
 
-export type Region = "apac" | "europe" | "na";
+/** "student" = we handle student visas there; "tourist" = tourist visas. */
+export type VisaKind = "student" | "tourist";
 
 export type Destination = {
   /** URL segment: /destinations/[slug] */
@@ -76,36 +64,48 @@ export type Destination = {
   long: string;
   /** Photo description — shown on the placeholder until `image` is set. */
   photo: string;
-  region: Region;
+  visas: VisaKind[];
   /** `position` is the CSS object-position that keeps the landmark in the 16:10 crop. */
   image?: { src: StaticImageData; position: string };
 };
 
+// Study destinations first, then tourist-only ones. Japan and South Korea offer both.
 export const destinations: Destination[] = [
-  { slug: "japan", name: "Japan", code: "JP", short: "Language & university", long: "Language schools & universities", photo: "Tokyo skyline with Mt Fuji", region: "apac", image: { src: japanImage, position: "center 38%" } },
-  { slug: "australia", name: "Australia", code: "AU", short: "Student · Guardian", long: "Student · Guardian · Schooling", photo: "Sydney Harbour at dusk", region: "apac", image: { src: australiaImage, position: "center 36%" } },
-  { slug: "new-zealand", name: "New Zealand", code: "NZ", short: "Study + work", long: "Study with work rights", photo: "Auckland waterfront", region: "apac", image: { src: newZealandImage, position: "65% center" } },
-  { slug: "united-kingdom", name: "United Kingdom", code: "UK", short: "1-year master’s", long: "1-year master’s options", photo: "London campus quad", region: "europe", image: { src: ukImage, position: "center 30%" } },
-  { slug: "sweden", name: "Sweden", code: "SE", short: "Innovation", long: "Innovation-led programmes", photo: "Stockholm old town", region: "europe", image: { src: swedenImage, position: "center 20%" } },
-  { slug: "france", name: "France", code: "FR", short: "Business & engineering", long: "Business & engineering", photo: "Paris riverside", region: "europe", image: { src: franceImage, position: "center 72%" } },
-  { slug: "canada", name: "Canada", code: "CA", short: "Study & PR", long: "Study and PR pathways", photo: "Toronto university", region: "na", image: { src: canadaImage, position: "center 25%" } },
-  { slug: "ireland", name: "Ireland", code: "IE", short: "Tech hub", long: "Tech & pharma hub", photo: "Dublin Trinity College", region: "europe", image: { src: irelandImage, position: "center" } },
+  { slug: "japan", name: "Japan", code: "JP", short: "Study · Travel", long: "Universities, language schools & holidays", photo: "Tokyo skyline with Mt Fuji", visas: ["student", "tourist"], image: { src: japanImage, position: "center 38%" } },
+  { slug: "south-korea", name: "South Korea", code: "KR", short: "Study · Travel", long: "Universities, Korean language & holidays", photo: "Seoul palace and city skyline", visas: ["student", "tourist"] },
+  { slug: "united-kingdom", name: "United Kingdom", code: "UK", short: "1-year master’s", long: "1-year master’s options", photo: "London campus quad", visas: ["student"], image: { src: ukImage, position: "center 30%" } },
+  { slug: "ireland", name: "Ireland", code: "IE", short: "Tech hub", long: "Tech & pharma hub", photo: "Dublin Trinity College", visas: ["student"], image: { src: irelandImage, position: "center" } },
+  { slug: "austria", name: "Austria", code: "AT", short: "Study in Europe", long: "Study in the heart of Europe", photo: "Vienna old town", visas: ["student"] },
+  { slug: "canada", name: "Canada", code: "CA", short: "Colleges & universities", long: "Colleges, universities & co-op", photo: "Toronto university", visas: ["student"], image: { src: canadaImage, position: "center 25%" } },
+  { slug: "sweden", name: "Sweden", code: "SE", short: "Innovation", long: "Innovation-led programmes", photo: "Stockholm old town", visas: ["student"], image: { src: swedenImage, position: "center 20%" } },
+  { slug: "dubai", name: "Dubai (UAE)", code: "AE", short: "Tourist visa", long: "Shopping, desert & city breaks", photo: "Dubai skyline at dusk", visas: ["tourist"] },
+  { slug: "malaysia", name: "Malaysia", code: "MY", short: "Tourist visa", long: "Kuala Lumpur, islands & food", photo: "Kuala Lumpur towers", visas: ["tourist"] },
+  { slug: "india", name: "India", code: "IN", short: "Tourist visa", long: "Pilgrimage, heritage & family trips", photo: "Taj Mahal at sunrise", visas: ["tourist"] },
+  { slug: "vietnam", name: "Vietnam", code: "VN", short: "Tourist visa", long: "Ha Long Bay, cities & cuisine", photo: "Ha Long Bay", visas: ["tourist"] },
+  { slug: "china", name: "China", code: "CN", short: "Tourist visa", long: "Great Wall, cities & trade fairs", photo: "Great Wall of China", visas: ["tourist"] },
+  { slug: "thailand", name: "Thailand", code: "TH", short: "Tourist visa", long: "Beaches, temples & Bangkok", photo: "Bangkok temple by the river", visas: ["tourist"] },
+  { slug: "turkey", name: "Turkey", code: "TR", short: "Tourist visa", long: "Istanbul & Cappadocia", photo: "Istanbul mosques at sunset", visas: ["tourist"] },
+  { slug: "egypt", name: "Egypt", code: "EG", short: "Tourist visa", long: "Pyramids & Nile cruises", photo: "Pyramids of Giza", visas: ["tourist"] },
+  { slug: "philippines", name: "Philippines", code: "PH", short: "Tourist visa", long: "Islands & beaches", photo: "Palawan island beach", visas: ["tourist"] },
 ];
+
+export const studyDestinations = destinations.filter((d) => d.visas.includes("student"));
+export const touristDestinations = destinations.filter((d) => d.visas.includes("tourist"));
 
 export const quickPaths = [
   { n: "01", title: "Study abroad", sub: "Student visa", href: "/eligibility?goal=study" },
-  { n: "02", title: "Migrate (PR)", sub: "Skilled pathways", href: "/eligibility?goal=pr" },
+  { n: "02", title: "Go on holiday", sub: "Tourist visa", href: "/eligibility?goal=travel" },
   { n: "03", title: "Visit family", sub: "Visitor visa", href: "/eligibility?goal=visit" },
-  { n: "04", title: "Travel", sub: "Tourist visa", href: "/eligibility?goal=travel" },
+  { n: "04", title: "Explore destinations", sub: "Study & travel", href: "/destinations" },
   { n: "05", title: "Prepare for IELTS", sub: "New batch open", href: "/services/ielts-preparation" },
 ] as const;
 
 export const visaCategories = [
   { title: "Student Visa", desc: "From university choice to visa grant, step by step.", icon: "graduation", href: "/services/student-visa" },
-  { title: "Guardian Visa", desc: "Stay in Australia with your child while they study.", icon: "family", href: "/services/guardian-visa" },
-  { title: "Schooling Visa", desc: "Australian schooling for students aged 12–17.", icon: "school", href: "/services/schooling-visa" },
-  { title: "Visitor / Tourist", desc: "Visit family or travel, with documents done right.", icon: "send", href: "/services/visitor-visa" },
-  { title: "PR Pathways", desc: "Skilled migration options and points assessment.", icon: "flag", href: "/services/pr-pathways" },
+  { title: "Tourist Visa", desc: "Holidays in Dubai, Thailand, Japan and 8 more countries.", icon: "plane", href: "/services/tourist-visa" },
+  { title: "Visitor Visa", desc: "Visit family or friends overseas, with documents done right.", icon: "family", href: "/services/visitor-visa" },
+  { title: "IELTS Preparation", desc: "Small classes, mock exams and expert trainers.", icon: "book", href: "/services/ielts-preparation" },
+  { title: "Support Services", desc: "Admissions, scholarships, interviews and arrival help.", icon: "compass", href: "/services/support-services" },
 ] as const;
 
 export const steps = [
@@ -114,6 +114,15 @@ export const steps = [
   { title: "Documents & application", desc: "We prepare and review every document." },
   { title: "Visa appointment & interview prep", desc: "Booking help and mock interviews." },
   { title: "Pre-departure & arrival", desc: "Briefing before you fly, support when you land." },
+] as const;
+
+/** Journey shown on tourist-visa pages. */
+export const travelSteps = [
+  { title: "Free consultation", desc: "Tell us where and when you want to travel." },
+  { title: "Your document checklist", desc: "A clear list for your country and situation." },
+  { title: "Application review", desc: "We check every form and document before you submit." },
+  { title: "Appointments & submission", desc: "Help with visa centre or online submission." },
+  { title: "Ready to fly", desc: "Travel tips and what to carry on the day." },
 ] as const;
 
 export const whyUs = [
@@ -132,27 +141,20 @@ export const ieltsModules = [
   { title: "Speaking", desc: "One-to-one mock interviews" },
 ] as const;
 
-export const testimonials = [
-  { quote: "[Client's own words about their experience — 2–3 sentences, with permission.]", name: "[Client name]", dest: "[Destination]", visa: "[Visa type]" },
-  { quote: "[Client's own words about their experience — 2–3 sentences, with permission.]", name: "[Client name]", dest: "[Destination]", visa: "[Visa type]" },
-  { quote: "[Client's own words about their experience — 2–3 sentences, with permission.]", name: "[Client name]", dest: "[Destination]", visa: "[Visa type]" },
-] as const;
 
 export const faqs = [
   { q: "Are consultations really free?", a: "Yes. Every consultation in our Kurunegala office or online is free and carries no obligation, not just the first one." },
-  { q: "Which countries can you help me study in?", a: "Japan, Australia, New Zealand, the United Kingdom, Sweden, France, Canada and Ireland." },
+  { q: "Which countries can you help me study in?", a: "Japan, South Korea, the United Kingdom, Ireland, Austria, Canada and Sweden." },
+  { q: "Which countries do you handle tourist visas for?", a: "Dubai (UAE), Malaysia, India, Vietnam, China, Japan, Thailand, Turkey, Egypt, South Korea and the Philippines." },
   { q: "Do I need IELTS to apply for a student visa?", a: "Most destinations ask for an English test. Requirements differ by country and course; we will tell you exactly what applies to you." },
-  { q: "Can parents apply for an Australian Guardian Visa?", a: "Yes. A parent or relative can apply to stay with a student under 18 studying in Australia. We guide the whole application." },
   { q: "How long does a visa application take?", a: "It depends on the visa and the country. We give you a realistic timeline at your consultation." },
+  { q: "Can you help my parents visit me while I study abroad?", a: "Yes. We prepare visitor visa applications for parents and relatives, including invitation and financial documents." },
   { q: "Can you help with scholarships?", a: "Yes. We help you find scholarships that match your profile and prepare strong applications." },
   { q: "Do you offer online consultations?", a: "Yes. Book an online session and talk to a consultant from home." },
 ] as const;
 
 export const enquiryServices = [
   "Student Visa",
-  "Australian Schooling Visa",
-  "Guardian Visa (Australia)",
-  "Migration & PR",
   "Tourist Visa",
   "Visitor Visa",
   "IELTS Preparation",

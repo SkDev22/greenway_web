@@ -8,46 +8,56 @@ import { EASE_OUT, Stagger, itemVariants } from "@/components/motion/motion";
 import { SectionHeading } from "@/components/home/section-heading";
 import { FlagChip } from "@/components/site/header";
 import { ArrowRightIcon } from "@/components/icons";
-import { destinations, type Region } from "@/lib/site";
+import { destinations, type VisaKind } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-const FILTERS: { label: string; value: Region | "all" }[] = [
+const FILTERS: { label: string; value: VisaKind | "all" }[] = [
   { label: "All", value: "all" },
-  { label: "Asia-Pacific", value: "apac" },
-  { label: "Europe", value: "europe" },
-  { label: "North America", value: "na" },
+  { label: "Study", value: "student" },
+  { label: "Tourist visa", value: "tourist" },
 ];
 
-export function DestinationsSection() {
-  const [region, setRegion] = useState<Region | "all">("all");
+const HEADINGS = {
+  all: { id: "dest-h", eyebrow: "Destinations", title: "Where would you like to go?", mobile: "Destinations" },
+  student: { id: "dest-study-h", eyebrow: "Study destinations", title: "Where would you like to study?", mobile: "Study destinations" },
+  tourist: { id: "dest-travel-h", eyebrow: "Tourist visas", title: "Where would you like to travel?", mobile: "Tourist destinations" },
+};
+
+/** Without `kind`: every destination, with Study / Tourist visa filters. With `kind`: only that list. */
+export function DestinationsSection({ kind, id, className }: { kind?: VisaKind; id?: string; className?: string }) {
+  const [filter, setFilter] = useState<VisaKind | "all">("all");
+  const h = HEADINGS[kind ?? "all"];
+  const list = kind ? destinations.filter((d) => d.visas.includes(kind)) : destinations;
 
   return (
-    <section aria-labelledby="dest-h" className="mb-10 bg-background-alt py-9 md:mb-[88px] md:py-[88px]">
+    <section id={id} aria-labelledby={h.id} className={cn("mb-10 scroll-mt-20 bg-background-alt py-9 md:mb-[88px] md:py-[88px]", className)}>
       <div className="container-page pr-0 md:pr-6">
         <div className="mb-1.5 flex flex-wrap items-end justify-between gap-6 pr-4 md:mb-7 md:pr-0">
-          <SectionHeading id="dest-h" eyebrow="Study destinations" title="Where would you like to study?" mobileTitle="Study destinations" />
-          <div role="group" aria-label="Filter destinations" className="hidden flex-wrap gap-2 md:flex">
+          <SectionHeading id={h.id} eyebrow={h.eyebrow} title={h.title} mobileTitle={h.mobile} />
+          {!kind && (
+          <div role="group" aria-label="Filter destinations" className="flex flex-wrap gap-2">
             {FILTERS.map((f) => (
               <button
                 key={f.value}
                 type="button"
-                aria-pressed={region === f.value}
-                onClick={() => setRegion(f.value)}
+                aria-pressed={filter === f.value}
+                onClick={() => setFilter(f.value)}
                 className={cn(
-                  "h-11 rounded-full border border-border-strong px-[18px] text-foreground",
-                  region === f.value && "border-deep bg-deep font-semibold text-white",
+                  "h-10 rounded-full border border-border-strong px-4 text-sm text-foreground md:h-11 md:px-[18px] md:text-base",
+                  filter === f.value && "border-deep bg-deep font-semibold text-white",
                 )}
               >
                 {f.label}
               </button>
             ))}
           </div>
+          )}
         </div>
         <p className="mb-4 text-sm text-muted md:hidden">Swipe to explore →</p>
 
         <Stagger stagger={0.06} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pr-4 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:pr-0 lg:gap-5">
-          {destinations.map((d) => {
-            const shown = region === "all" || d.region === region;
+          {list.map((d) => {
+            const shown = filter === "all" || d.visas.includes(filter);
             return (
               // `layout` glides the remaining cards into place when a filter hides others
               <motion.div
@@ -55,7 +65,7 @@ export function DestinationsSection() {
                 layout
                 variants={itemVariants}
                 transition={{ layout: { duration: 0.45, ease: EASE_OUT } }}
-                className={cn("w-60 flex-none snap-start md:w-auto", !shown && "md:hidden")}
+                className={cn("w-60 flex-none snap-start md:w-auto", !shown && "hidden")}
               >
               <Link
                 href={`/destinations/${d.slug}`}

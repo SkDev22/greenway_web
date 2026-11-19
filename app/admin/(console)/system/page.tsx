@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { count, sql } from "drizzle-orm";
+import { and, count, desc, eq, lt, ne, sql } from "drizzle-orm";
 import { Badge } from "@/components/ui/badge";
-import { PageHeader, Panel } from "@/components/admin/ui";
+import { formatDateTime, PageHeader, Panel } from "@/components/admin/ui";
+import { SystemControls } from "@/components/admin/system-controls";
 import { requirePermission } from "@/lib/auth-guard";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/auth-schema";
-import { inquiries } from "@/lib/db/schema";
+import { auditLog, inquiries, media } from "@/lib/db/schema";
+import { loadSystemFresh } from "@/lib/system";
 import { loadSettingsFresh } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "System" };
@@ -74,12 +76,29 @@ export default async function SystemPage() {
       : { label: "Staff login", status: "error", detail: "BETTER_AUTH_SECRET or BETTER_AUTH_URL is not set" },
   );
 
+
+  // Phase 8: daily job, retention, storage
+  const [system, [lastCleanup], [{ n: oldOpen }], [store]] = await Promise.all([
+    loadSystemFresh(),
+    db.select({ at: auditLog.createdAt, summary: auditLog.summary }).from(auditLog).where(eq(auditLog.action, "system.cleanup")).orderBy(desc(auditLog.createdAt)).limit(1),
+    loadSystemFresh().then((s) =>
+      db.select({ n: count() }).from(inquiries).where(and(ne(inquiries.status, "Closed"), lt(inquiries.updatedAt, sql`now() - make_interval(years => ${sql.raw(String(s.retentionYears))})`))),
+    ),
+    db.select({ images: count(), bytes: sql<string>`coalesce(sum(${media.bytes}), 0)` }).from(media),
+  ]);
+  checks.push(
+    process.env.CRON_SECRET
+      ? { label: "Daily clean-up job", status: lastCleanup && Date.now() - lastCleanup.at.getTime() < 36 * 3600_000 ? "ok" : "warn", detail: lastCleanup ? `Last run ${formatDateTime(lastCleanup.at)}` : "Not run yet (runs daily at 00:05 once deployed on Vercel)" }
+      : { label: "Daily clean-up job", status: "warn", detail: "CRON_SECRET is not set: the daily job can't run (set it in Vercel at deployment)" },
+  );
+  if (system.maintenance) checks.unshift({ label: "Maintenance mode", status: "error", detail: "ON: public forms are paused. Turn it off below when you're done." });
+
   const variant = { ok: "mint", warn: "cream", error: "error" } as const;
   const label = { ok: "OK", warn: "Check", error: "Problem" } as const;
 
   return (
     <>
-      <PageHeader title="System" description="Technical health of the website. Super admins only." />
+      <PageHeader title="System" description="Technical health, data retention and maintenance. Super admins only." />
       <Panel title="Health checks">
         <ul className="flex flex-col divide-y divide-[#EEEAE0]">
           {checks.map((c) => (
@@ -93,13 +112,17 @@ export default async function SystemPage() {
           ))}
         </ul>
       </Panel>
+
+      <SystemControls
+        initial={system}
+        lastCleanup={lastCleanup ? `${formatDateTime(lastCleanup.at)}: ${lastCleanup.summary}` : null}
+        oldOpenEnquiries={oldOpen}
+      />
+
       <Panel title="Numbers">
         <p className="text-sm text-muted">
-          {staffCount} staff accounts · {inquiryCount} enquiries · environment: {process.env.VERCEL_ENV ?? process.env.NODE_ENV}
+          {staffCount} staff accounts · {inquiryCount} enquiries · {store.images} uploaded images ({(Number(store.bytes) / 1024 / 1024).toFixed(1)} MB) · environment: {process.env.VERCEL_ENV ?? process.env.NODE_ENV}
         </p>
-      </Panel>
-      <Panel title="Coming in Phase 7">
-        <p className="text-sm text-muted">Retention period setting, manual clean-up, maintenance mode and cache clearing.</p>
       </Panel>
     </>
   );

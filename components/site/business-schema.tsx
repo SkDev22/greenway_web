@@ -18,7 +18,7 @@ export async function BusinessSchema() {
     url: SITE_URL,
     logo: `${SITE_URL}/icon.svg`,
     image: `${SITE_URL}/opengraph-image`,
-    description: "Visa and study-abroad consultancy in Kurunegala: student, guardian, schooling, visitor and PR visa guidance, IELTS preparation and free consultations.",
+    description: "Visa and study-abroad consultancy in Kurunegala: student, tourist and visitor visa guidance, IELTS preparation and free consultations.",
     telephone: contact.phoneE164,
     email: contact.email,
     address: {

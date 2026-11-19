@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Visa services",
-  description: "Student, schooling, guardian, visitor and PR visa guidance, IELTS preparation and support services from Greenway Visa Center in Kurunegala.",
+  description: "Student, tourist and visitor visa guidance, IELTS preparation and support services from Greenway Visa Center in Kurunegala.",
   alternates: { canonical: "/services" },
 };
 
@@ -26,7 +26,7 @@ export default function ServicesPage() {
         crumbs={[{ label: "Services" }]}
         eyebrow={<><span className="size-2 rounded-full bg-gold-light" />Visa services</>}
         title="Everything you need for your journey abroad"
-        lead="Study, migration and travel visas, IELTS preparation and practical support — from your first free consultation to settling in after you arrive."
+        lead="Student, tourist and visitor visas, IELTS preparation and practical support — from your first free consultation to settling in after you arrive."
       >
         <Link href="/contact" className={cn(buttonVariants({ variant: "gold", size: "lg" }), "md:px-7")}>
           Book Free Consultation

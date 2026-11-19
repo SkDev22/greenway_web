@@ -216,7 +216,7 @@ function FiguresForm({ initial }: { initial: SiteSettings["figures"] }) {
   const { pending, result, save, fieldError } = useSave("figures");
   const dirty = v.heritageYears !== saved.heritageYears;
   return (
-    <Panel id="figures" title="Key figures" description='Shown on the home page, About page and footer, e.g. "40+ years of Greenway Group heritage". The number of study destinations is counted automatically.'>
+    <Panel id="figures" title="Key figures" description='Shown on the home page, About page and footer, e.g. "40+ years of Greenway Group heritage". The number of destinations is counted automatically.'>
       <form onSubmit={(e) => { e.preventDefault(); save({ heritageYears: Number(v.heritageYears) }, () => setSaved(v)); }} noValidate className="max-w-xs">
         <TextField id="s-years" label="Years of Greenway Group heritage" type="number" min={1} max={200} value={v.heritageYears}
           onChange={(heritageYears) => setV({ heritageYears })} error={fieldError("heritageYears")} hint={`Shown as "${v.heritageYears || "?"}+ years"`} />

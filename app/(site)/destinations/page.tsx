@@ -5,11 +5,13 @@ import { PageHero } from "@/components/content/page-hero";
 import { DestinationsSection } from "@/components/home/destinations-section";
 import { ConsultCta } from "@/components/blog/consult-cta";
 import { buttonVariants } from "@/components/ui/button";
+import { studyDestinations, touristDestinations } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Study destinations",
-  description: "Study in Japan, Australia, New Zealand, the UK, Sweden, France, Canada or Ireland with guidance from Greenway Visa Center.",
+  title: "Study and tourist visa destinations",
+  description:
+    "Study in Japan, South Korea, the UK, Ireland, Austria, Canada or Sweden, or travel to Dubai, Thailand, Malaysia and more, with Greenway Visa Center.",
   alternates: { canonical: "/destinations" },
 };
 
@@ -21,20 +23,21 @@ export default function DestinationsPage() {
         image={japanImage}
         imagePosition="center 38%"
         crumbs={[{ label: "Destinations" }]}
-        eyebrow={<><span className="size-2 rounded-full bg-gold-light" />8 study destinations</>}
-        title="Where would you like to study?"
-        lead="Compare our study destinations, then talk to a consultant about the courses, costs and visas that fit your plans."
+        eyebrow={<><span className="size-2 rounded-full bg-gold-light" />{studyDestinations.length} study · {touristDestinations.length} tourist destinations</>}
+        title="Where would you like to go?"
+        lead="Study at a university abroad or plan your next holiday. Compare our destinations, then talk to a consultant about the visa that fits your plans."
       >
-        <Link href="/eligibility?goal=study" className={cn(buttonVariants({ variant: "gold", size: "lg" }), "md:px-7")}>
-          Check Your Eligibility
+        <Link href="#study" className={cn(buttonVariants({ variant: "gold", size: "lg" }), "md:px-7")}>
+          Study destinations
         </Link>
-        <Link href="/contact" className={buttonVariants({ variant: "ghostLight", size: "lg" })}>
-          Talk to a consultant
+        <Link href="#travel" className={buttonVariants({ variant: "ghostLight", size: "lg" })}>
+          Tourist visa destinations
         </Link>
       </PageHero>
 
       <div className="pt-4 md:pt-0">
-        <DestinationsSection />
+        <DestinationsSection kind="student" id="study" className="mb-0 md:mb-0" />
+        <DestinationsSection kind="tourist" id="travel" className="bg-background" />
       </div>
 
       <div className="container-page pb-14 md:pb-[88px]">

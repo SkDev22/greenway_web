@@ -6,6 +6,11 @@ export const ANSWER_LABELS: Record<string, string> = {
   edu: "Highest education",
   eng: "English test",
   work: "Work experience",
+  tdest: "Destination",
+  vdest: "Destination",
+  party: "Travelling with",
+  when: "Travel date",
+  before: "Travelled before",
   budget: "Budget",
 };
 

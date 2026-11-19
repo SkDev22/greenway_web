@@ -7,6 +7,7 @@ import { createAccessControl } from "better-auth/plugins/access";
 import { defaultStatements } from "better-auth/plugins/admin/access";
 import { db, schema } from "@/lib/db";
 import { logActivity } from "@/lib/audit";
+import { checkFailedSignIns } from "@/lib/security-alerts";
 
 /*
  * Staff authentication (docs/BACKEND-PLAN.md, Phase 2).
@@ -80,6 +81,8 @@ export const auth = betterAuth({
           security: true,
           details: { email, reason: ctx.context.returned.message },
         });
+        // Email super admins when one address reaches 5 failed sign-ins in 15 minutes
+        await checkFailedSignIns(email);
       }
     }),
   },

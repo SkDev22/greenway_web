@@ -247,7 +247,7 @@ function TestimonialForm({ item, onClose, onSaved }: FormProps<Testimonial>) {
       </Field>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Field label="Name" error={err("name")} hint="Or first name + initial"><input value={v.name} maxLength={60} onChange={(e) => set("name", e.target.value)} className={input} /></Field>
-        <Field label="Destination"><input value={v.destination} maxLength={40} placeholder="e.g. Australia" onChange={(e) => set("destination", e.target.value)} className={input} /></Field>
+        <Field label="Destination"><input value={v.destination} maxLength={40} placeholder="e.g. Japan" onChange={(e) => set("destination", e.target.value)} className={input} /></Field>
         <Field label="Visa"><input value={v.visa} maxLength={40} placeholder="e.g. Student Visa" onChange={(e) => set("visa", e.target.value)} className={input} /></Field>
       </div>
       <ImageField label="Photo (optional)" value={v.photo} onChange={(p) => set("photo", p)} altRequired={false} hint="Only with their permission. Without a photo, their initial is shown." />

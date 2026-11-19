@@ -44,7 +44,7 @@ export default function OpengraphImage() {
           <span style={{ color: "#F2C76B" }}>·</span>
           <span>IELTS preparation</span>
           <span style={{ color: "#F2C76B" }}>·</span>
-          <span>8 study destinations</span>
+          <span>Student &amp; tourist visas</span>
         </div>
       </div>
     ),

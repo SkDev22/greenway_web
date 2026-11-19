@@ -11,10 +11,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { ArrowRightIcon, CheckIcon, ClipboardCheckIcon, PhoneIcon } from "@/components/icons";
 import { headingId } from "@/lib/content";
 import { getService, serviceGroupLabels, services } from "@/lib/services";
-import { destinations, steps } from "@/lib/site";
+import { destinations, steps, travelSteps } from "@/lib/site";
 import { getContact, getIeltsOverview } from "@/lib/settings";
 import { ieltsNextBatchSentence } from "@/lib/ielts";
 import { cn } from "@/lib/utils";
+
+/** Preselects the eligibility check's first answer (its "link name") */
+const ELIGIBILITY_GOAL: Record<string, string> = { "tourist-visa": "travel", "visitor-visa": "visit" };
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -63,7 +66,7 @@ export default async function ServicePage({ params }: Props) {
         <Link href={enquiryHref} className={cn(buttonVariants({ variant: "gold", size: "lg" }), "md:px-7")}>
           {s.slug === "ielts-preparation" ? "Register for IELTS" : "Book Free Consultation"}
         </Link>
-        <Link href="/eligibility" className={buttonVariants({ variant: "ghostLight", size: "lg" })}>
+        <Link href={`/eligibility?goal=${ELIGIBILITY_GOAL[s.slug] ?? "study"}`} className={buttonVariants({ variant: "ghostLight", size: "lg" })}>
           Check Your Eligibility
         </Link>
       </PageHero>
@@ -124,7 +127,7 @@ export default async function ServicePage({ params }: Props) {
           <Reveal className="rounded-3xl border border-border bg-surface p-6 md:p-8">
             <h2 id="process-h" className="mb-6 font-display text-[26px] font-bold text-heading md:text-[30px]">How it works</h2>
             <ol className="flex flex-col gap-5">
-              {steps.map((st, i) => (
+              {(s.group === "travel" ? travelSteps : steps).map((st, i) => (
                 <li key={st.title} className="flex gap-4">
                   <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-deep font-display font-bold text-gold-light">{i + 1}</span>
                   <span>

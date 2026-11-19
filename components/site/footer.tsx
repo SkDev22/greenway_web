@@ -1,19 +1,22 @@
 import Link from "next/link";
 import { NewsletterForm } from "@/components/site/newsletter-form";
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
-import { destinations } from "@/lib/site";
+import { studyDestinations, touristDestinations } from "@/lib/site";
 import { announceableClosures, getContact, getUpcomingClosures } from "@/lib/settings";
 import { formatDateRange } from "@/lib/ielts";
 
 const services = [
   { label: "Student Visa", href: "/services/student-visa" },
-  { label: "Guardian Visa", href: "/services/guardian-visa" },
-  { label: "Schooling Visa", href: "/services/schooling-visa" },
-  { label: "Migration & PR", href: "/services/pr-pathways" },
-  { label: "Tourist & Visitor Visa", href: "/services/visitor-visa" },
+  { label: "Tourist Visa", href: "/services/tourist-visa" },
+  { label: "Visitor Visa", href: "/services/visitor-visa" },
+  { label: "IELTS Preparation", href: "/services/ielts-preparation" },
+  { label: "Support Services", href: "/services/support-services" },
   { label: "All services", href: "/services" },
 ];
-const dests = destinations.map((d) => ({ label: d.code === "UK" ? "UK" : d.name, href: `/destinations/${d.slug}` }));
+const dests = [
+  ...studyDestinations.map((d) => ({ label: d.code === "UK" ? "UK" : d.name, href: `/destinations/${d.slug}` })),
+  { label: `Tourist visas (${touristDestinations.length})`, href: "/destinations#travel" },
+];
 const quickLinks = [
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },

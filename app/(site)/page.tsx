@@ -24,7 +24,7 @@ import {
   WhatsAppIcon,
   categoryIcons,
 } from "@/components/icons";
-import { destinations, ieltsModules, quickPaths, steps, visaCategories, whyUs } from "@/lib/site";
+import { ieltsModules, quickPaths, steps, visaCategories, whyUs } from "@/lib/site";
 import { getContact, getIeltsOverview } from "@/lib/settings";
 import { getFaqs, getTestimonials } from "@/lib/cms";
 import { ieltsHeadline } from "@/lib/ielts";
@@ -62,7 +62,7 @@ async function Hero() {
   const trust = [
     { label: `${contact.heritageYears}+ years Greenway Group`, Icon: StarIcon },
     { label: "Expert consultants", Icon: ShieldCheckIcon },
-    { label: `${destinations.length} study destinations`, Icon: GlobeIcon },
+    { label: "Study & tourist visas", Icon: GlobeIcon },
   ];
   return (
     <section aria-labelledby="hero-h" className="relative flex min-h-[640px] items-end overflow-hidden bg-deep md:min-h-[680px] md:items-center">
@@ -323,8 +323,8 @@ function EligibilityTeaser() {
             <span className="hidden md:inline">.</span>
           </h2>
           <p className="text-[15px] text-cream-foreground md:text-base">
-            <span className="md:hidden">Seven quick questions, one per screen.</span>
-            <span className="hidden md:inline">Seven quick questions. No documents needed. A consultant follows up with your options.</span>
+            <span className="md:hidden">A few quick questions, one per screen.</span>
+            <span className="hidden md:inline">A few quick questions for study, travel or family visits. No documents needed. A consultant follows up with your options.</span>
           </p>
         </div>
         <Link href="/eligibility" className={cn(buttonVariants({ variant: "deep", size: "lg" }), "h-[52px] md:h-14 md:px-[26px]")}>

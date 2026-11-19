@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/content/legal-page";
 import { getContact } from "@/lib/settings";
+import { LEGAL_UPDATED } from "@/lib/legal";
 import type { ContactInfo } from "@/lib/settings/schema";
 import type { Block } from "@/lib/content";
 
@@ -59,7 +60,7 @@ export default async function TermsPage() {
       breadcrumb="Terms of Use"
       title="Terms of Use"
       lead="The terms that apply when you use our website and services."
-      updated="[Publish date]"
+      updated={LEGAL_UPDATED.terms}
       blocks={blocks}
     />
   );

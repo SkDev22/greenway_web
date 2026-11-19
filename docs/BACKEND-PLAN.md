@@ -3,7 +3,7 @@
 **Project:** Greenway Visa Center website
 **Purpose:** agree **what** we build and **in what order**, before writing any backend code.
 **Companion guide:** [BACKEND-IMPLEMENTATION.md](BACKEND-IMPLEMENTATION.md) has the step-by-step code for the core parts (database, spam protection, email, login, inquiries, newsletter, retention, deployment). Where the two differ, **this plan decides scope and order**.
-**Status:** approved. Decisions are recorded in [§9](#9-decisions-agreed-17-nov-2026). Implementation starts with Phase 1.
+**Status (19 Nov 2026):** Phases 1–8 built and tested locally (Phase 8 without deployment). **Deployment is on hold** until the business email and paid accounts are ready; see [DEPLOYMENT-GUIDE.md](DEPLOYMENT-GUIDE.md). Decisions are in [§9](#9-decisions-agreed-17-nov-2026).
 
 ---
 

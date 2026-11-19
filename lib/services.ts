@@ -1,28 +1,25 @@
 import type { StaticImageData } from "next/image";
-import officeImage from "@/public/images/hero-office.png";
 import graduateImage from "@/public/images/ielts-graduate.png";
 import ukImage from "@/public/images/destinations/uk-london-campus.png";
-import australiaImage from "@/public/images/destinations/australia-sydney-harbour.png";
+import japanImage from "@/public/images/destinations/japan-mt-fuji.png";
 import canadaImage from "@/public/images/destinations/canada-toronto-university.png";
-import franceImage from "@/public/images/destinations/france-paris-riverside.png";
 import irelandImage from "@/public/images/destinations/ireland-trinity-college.png";
-import type { enquiryServices } from "@/lib/site";
+import { studyDestinations, touristDestinations, type enquiryServices } from "@/lib/site";
 
 /*
  * Service pages (/services/[slug]). General guidance only — have a consultant review
  * the wording, and keep fees and country-specific rules out of these evergreen pages.
  */
 
-export type ServiceGroup = "study" | "migration" | "travel" | "support";
+export type ServiceGroup = "study" | "travel" | "support";
 
 export const serviceGroupLabels: Record<ServiceGroup, string> = {
   study: "Study Abroad",
-  migration: "Migration & PR",
   travel: "Travel & Visit",
   support: "Support Services",
 };
 
-export type ServiceIcon = "graduation" | "family" | "school" | "send" | "flag" | "book" | "compass";
+export type ServiceIcon = "graduation" | "family" | "school" | "send" | "flag" | "book" | "compass" | "plane";
 
 export type Service = {
   slug: string;
@@ -34,7 +31,7 @@ export type Service = {
   /** Intro paragraph under the page title */
   lead: string;
   forWho: string[];
-  /** Each item gets an anchor id from its title (e.g. #points-assessment) */
+  /** Each item gets an anchor id from its title (e.g. #admission-assistance) */
   help: { title: string; desc: string }[];
   prepare?: string[];
   faqs: { q: string; a: string }[];
@@ -46,6 +43,9 @@ export type Service = {
   imagePosition?: string;
 };
 
+const studySlugs = studyDestinations.map((d) => d.slug);
+const touristSlugs = touristDestinations.map((d) => d.slug);
+
 export const services: Service[] = [
   {
     slug: "student-visa",
@@ -53,7 +53,7 @@ export const services: Service[] = [
     group: "study",
     icon: "graduation",
     short: "From university choice to visa grant, step by step.",
-    lead: "Study at a university or college abroad with a clear plan — the right course, the right country and a complete, carefully checked visa application.",
+    lead: "Study at a university, college or language school abroad with a clear plan — the right course, the right country and a complete, carefully checked visa application.",
     forWho: [
       "Students who have finished O/L, A/L, a diploma or a degree",
       "Graduates planning a master’s or postgraduate qualification",
@@ -75,108 +75,78 @@ export const services: Service[] = [
       "Any work experience letters",
     ],
     faqs: [
-      { q: "Do I need IELTS before I apply?", a: "Most courses ask for an English test, but requirements differ. We’ll confirm what your course needs, and you can prepare with our IELTS classes." },
+      { q: "Which countries can I study in with your help?", a: "Japan, South Korea, the United Kingdom, Ireland, Austria, Canada and Sweden." },
+      { q: "Do I need IELTS before I apply?", a: "Most English-taught courses ask for an English test, but requirements differ. Japan and South Korea also have language-school routes. We’ll confirm what your course needs." },
       { q: "When should I start?", a: "Ideally 6–12 months before your intended intake. Starting early gives you more course and scholarship choices." },
       { q: "Can you help with scholarships?", a: "Yes — we help you find scholarships that match your profile and prepare strong applications." },
     ],
-    destinations: ["japan", "australia", "new-zealand", "united-kingdom", "sweden", "france", "canada", "ireland"],
+    destinations: studySlugs,
     enquiry: "Student Visa",
     image: ukImage,
     imagePosition: "center 30%",
   },
   {
-    slug: "schooling-visa",
-    title: "Schooling Visa",
-    group: "study",
-    icon: "school",
-    short: "Australian schooling for students aged 12–17.",
-    lead: "Give your child an international secondary education in Australia, with guidance on schools, applications and arrangements for their care and wellbeing.",
-    forWho: ["Students aged 12–17", "Families considering secondary school in Australia", "Parents who plan to accompany their child (see Guardian Visa)"],
+    slug: "tourist-visa",
+    title: "Tourist Visa",
+    group: "travel",
+    icon: "plane",
+    short: "Holidays abroad, with a complete, well-prepared application.",
+    lead: "Planning a holiday, a pilgrimage or a shopping trip? We prepare your tourist visa application with a clear checklist, so you can focus on the trip itself.",
+    forWho: [
+      "Families and couples planning a holiday",
+      "Pilgrims and groups travelling together",
+      "Business owners combining a trade fair with travel",
+      "First-time travellers who want everything checked",
+    ],
     help: [
-      { title: "School selection", desc: "We help you compare schools by location, programme and cost." },
-      { title: "Enrolment and offers", desc: "We manage applications and enrolment documents with the school." },
-      { title: "Welfare arrangements", desc: "We explain the care and accommodation arrangements required for younger students." },
-      { title: "Visa application", desc: "We prepare the application and review every document with you." },
-      { title: "Guardian options", desc: "We advise whether a parent or relative can stay with the student." },
+      { title: "Document checklist", desc: "A clear list for your destination, your job or business and who is travelling." },
+      { title: "Application forms", desc: "We complete or review every form with you, online or on paper." },
+      { title: "Financial and employment documents", desc: "Bank statements, salary letters and business documents presented clearly." },
+      { title: "Itinerary and bookings", desc: "Help preparing a travel plan and the booking details many applications ask for." },
+      { title: "Appointments and submission", desc: "Help booking visa centre or biometrics appointments where they are needed." },
+      { title: "Travel guidance", desc: "What to carry, arrival requirements and practical tips before you fly." },
     ],
-    prepare: ["Student’s passport and birth certificate", "Recent school reports", "Parents’ passports and financial documents", "Details of guardian or accommodation plans"],
+    prepare: [
+      "Passport valid for at least six months beyond your trip",
+      "Recent passport-size photographs",
+      "Bank statements for the last few months",
+      "Employment letter, business registration or proof of studies",
+      "Your planned travel dates and where you will stay",
+    ],
     faqs: [
-      { q: "Can a parent stay in Australia with the student?", a: "In many cases a parent or eligible relative can apply for a Guardian Visa. We’ll check what applies to your family." },
-      { q: "Does my child need an English test?", a: "Requirements depend on the school and programme. Some schools offer English preparation before regular classes." },
+      { q: "Which countries do you handle tourist visas for?", a: "Dubai (UAE), Malaysia, India, Vietnam, China, Japan, Thailand, Turkey, Egypt, South Korea and the Philippines." },
+      { q: "How early should I apply?", a: "It depends on the country and the season. Some visas take a few days, others several weeks — talk to us as soon as you have rough dates." },
+      { q: "Can you handle a visa for my whole family or group?", a: "Yes. We prepare applications for families and groups together, so everyone’s documents match." },
+      { q: "Can I work on a tourist visa?", a: "No — tourist visas are for holidays and short visits. We’ll advise on the right visa if your plans are different." },
     ],
-    destinations: ["australia"],
-    enquiry: "Australian Schooling Visa",
-    image: australiaImage,
-    imagePosition: "center 36%",
-  },
-  {
-    slug: "guardian-visa",
-    title: "Guardian Visa",
-    group: "study",
-    icon: "family",
-    short: "Stay in Australia with your child while they study.",
-    lead: "Stay with your child in Australia while they study, so they have family support close by. We guide parents and relatives through every step.",
-    forWho: ["Parents of students under 18 studying in Australia", "Eligible relatives acting as the student’s guardian"],
-    help: [
-      { title: "Eligibility check", desc: "We confirm whether you can apply as the student’s guardian." },
-      { title: "Document preparation", desc: "Relationship, financial and accommodation documents, prepared and reviewed with you." },
-      { title: "Coordinated applications", desc: "We align your application with your child’s student visa and school enrolment." },
-      { title: "Living in Australia", desc: "Practical guidance on accommodation, schooling logistics and settling in." },
-    ],
-    prepare: ["Your passport and your child’s passport", "Proof of your relationship to the student", "Financial documents showing you can support your stay", "Your child’s school enrolment details"],
-    faqs: [
-      { q: "Can the guardian work in Australia?", a: "Guardian visas usually come with conditions on work. We’ll explain the current conditions before you apply." },
-      { q: "Can we apply at the same time as the student visa?", a: "Often yes — applying together keeps the timeline aligned. We’ll plan the order with you." },
-    ],
-    destinations: ["australia"],
-    enquiry: "Guardian Visa (Australia)",
-    image: officeImage,
+    destinations: touristSlugs,
+    enquiry: "Tourist Visa",
+    image: japanImage,
+    imagePosition: "center 38%",
   },
   {
     slug: "visitor-visa",
-    title: "Visitor & Tourist Visa",
+    title: "Visitor Visa",
     group: "travel",
-    icon: "send",
-    short: "Visit family or travel, with documents done right.",
-    lead: "Whether you’re visiting family, attending a graduation or travelling for a holiday, we help you prepare a clear, well-documented application.",
-    forWho: ["Parents and relatives visiting family abroad", "Travellers planning a holiday", "Families attending graduations and special events"],
+    icon: "family",
+    short: "Visit family or friends overseas, with documents done right.",
+    lead: "Visiting a son or daughter studying abroad, attending a graduation or seeing relatives overseas? We help you prepare a clear, well-documented visitor visa application.",
+    forWho: ["Parents visiting children who study or work abroad", "Relatives and friends invited by someone overseas", "Families attending graduations, weddings and special events"],
     help: [
-      { title: "Tourist Visa", desc: "Holiday travel with a clear itinerary, bookings and supporting documents." },
-      { title: "Visitor Visa", desc: "Visiting family or friends, with invitation and relationship documents prepared." },
-      { title: "Travel guidance", desc: "What to carry, arrival requirements and practical tips before you fly." },
+      { title: "Visitor visa application", desc: "Forms completed or reviewed with you, with nothing left out." },
+      { title: "Invitation and sponsor documents", desc: "We explain what your family member abroad needs to send you." },
+      { title: "Financial documents", desc: "Bank statements and income documents presented clearly." },
       { title: "Appointment booking", desc: "Help booking visa centre or biometrics appointments where required." },
+      { title: "Travel guidance", desc: "What to carry, arrival requirements and practical tips before you fly." },
     ],
-    prepare: ["Valid passport", "Invitation letter (if visiting family)", "Bank statements and employment or business documents", "Travel plans and accommodation details"],
+    prepare: ["Valid passport", "Invitation letter from your family member or friend", "Their visa or residence details abroad", "Bank statements and employment or business documents", "Travel dates and where you will stay"],
     faqs: [
       { q: "How early should I apply?", a: "Processing times vary by country and season. Talk to us a few months before you plan to travel." },
       { q: "Does a visitor visa let me work or study?", a: "Generally no — visitor visas are for short visits. We’ll advise on the right visa for your purpose." },
+      { q: "Which countries do you cover?", a: "We most often help parents visit students in the UK, Ireland, Canada, Japan, South Korea, Austria and Sweden. Ask us about other countries." },
     ],
-    destinations: ["australia", "new-zealand", "united-kingdom", "canada", "france", "japan", "ireland", "sweden"],
+    destinations: studySlugs,
     enquiry: "Visitor Visa",
-    image: franceImage,
-    imagePosition: "center 72%",
-  },
-  {
-    slug: "pr-pathways",
-    title: "Migration & PR Pathways",
-    group: "migration",
-    icon: "flag",
-    short: "Skilled migration options and points assessment.",
-    lead: "Explore skilled migration and permanent residency pathways with an honest assessment of where you stand today and what would strengthen your profile.",
-    forWho: ["Skilled professionals and graduates with work experience", "Students planning their options after graduation", "Families exploring a long-term move"],
-    help: [
-      { title: "Points assessment", desc: "We estimate your points from age, qualifications, English and experience." },
-      { title: "Skills assessment", desc: "Guidance on getting your qualifications and experience assessed by the right authority." },
-      { title: "Pathway planning", desc: "A realistic plan comparing the options open to you." },
-      { title: "Application support", desc: "Document checklists and careful review before every submission." },
-    ],
-    prepare: ["CV with detailed work history", "Qualification certificates and transcripts", "Employment reference letters", "English test results, if available"],
-    faqs: [
-      { q: "How do I know if I qualify?", a: "Start with a free consultation. We’ll do an initial points assessment and explain your options honestly." },
-      { q: "Does a higher English score help?", a: "In many points-based systems, yes. Our IELTS classes can help you reach a higher band." },
-    ],
-    destinations: ["australia", "canada", "new-zealand"],
-    enquiry: "Migration & PR",
     image: canadaImage,
     imagePosition: "center 25%",
   },
@@ -187,7 +157,7 @@ export const services: Service[] = [
     icon: "book",
     short: "Professional trainers, mock exams and small classes.",
     lead: "Prepare for IELTS with professional trainers, full mock exams and individual feedback, in small classes so every student gets attention.",
-    forWho: ["Students applying to study abroad", "Professionals preparing for migration", "Anyone who needs IELTS Academic or General Training"],
+    forWho: ["Students applying to study abroad", "Professionals who need an English test score", "Anyone who needs IELTS Academic or General Training"],
     help: [
       { title: "Listening", desc: "Accent practice and timed tasks." },
       { title: "Reading", desc: "Skimming, scanning and every question type." },
@@ -199,9 +169,9 @@ export const services: Service[] = [
     faqs: [
       // "{{ielts-next-batch}}" is replaced with the live answer from Admin → IELTS batches
       { q: "When does the next batch start?", a: "{{ielts-next-batch}}" },
-      { q: "Academic or General Training?", a: "Academic is usually for university study; General Training is often for work and migration. We’ll confirm which you need." },
+      { q: "Academic or General Training?", a: "Academic is usually for university study; General Training is often for work. We’ll confirm which you need." },
     ],
-    destinations: ["australia", "new-zealand", "united-kingdom", "canada", "ireland"],
+    destinations: ["united-kingdom", "ireland", "canada", "austria", "sweden"],
     enquiry: "IELTS Preparation",
     image: graduateImage,
     imagePosition: "center 20%",
@@ -223,7 +193,7 @@ export const services: Service[] = [
     faqs: [
       { q: "Can I use these services on their own?", a: "Yes. Talk to us about the help you need — consultations are always free." },
     ],
-    destinations: ["japan", "australia", "new-zealand", "united-kingdom", "sweden", "france", "canada", "ireland"],
+    destinations: studySlugs,
     enquiry: "Student Visa",
     image: irelandImage,
   },

@@ -8,6 +8,7 @@ export function PageHero({
   image,
   imagePosition = "center",
   imageAlt = "",
+  mark,
   crumbs,
   eyebrow,
   title,
@@ -15,7 +16,9 @@ export function PageHero({
   children,
 }: {
   id: string;
-  image: StaticImageData;
+  /** Without a photo the header shows a branded background (with `mark`, e.g. a country code) */
+  image?: StaticImageData;
+  mark?: string;
   imagePosition?: string;
   imageAlt?: string;
   /** Breadcrumb trail after "Home"; the last item is the current page */
@@ -28,9 +31,19 @@ export function PageHero({
 }) {
   return (
     <section aria-labelledby={id} className="relative flex min-h-[400px] items-end overflow-hidden bg-deep md:min-h-[460px]">
-      <KenBurns>
-        <Image src={image} alt={imageAlt} fill preload sizes="100vw" placeholder="blur" className="object-cover" style={{ objectPosition: imagePosition }} />
-      </KenBurns>
+      {image ? (
+        <KenBurns>
+          <Image src={image} alt={imageAlt} fill preload sizes="100vw" placeholder="blur" className="object-cover" style={{ objectPosition: imagePosition }} />
+        </KenBurns>
+      ) : (
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_80%_30%,rgb(242_199_107/0.22),transparent_45%),radial-gradient(circle_at_15%_90%,rgb(23_128_74/0.45),transparent_50%)]">
+          {mark && (
+            <span className="absolute top-1/2 right-[6%] hidden -translate-y-1/2 font-display text-[220px] leading-none font-bold tracking-[-.04em] text-white/[.07] select-none md:block lg:text-[280px]">
+              {mark}
+            </span>
+          )}
+        </div>
+      )}
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_40_30/0.5)_0%,rgb(8_40_30/0.82)_55%,rgb(8_40_30/0.96)_100%)] md:bg-[linear-gradient(90deg,rgb(8_40_30/0.95)_0%,rgb(8_40_30/0.8)_45%,rgb(8_40_30/0.35)_100%)]"

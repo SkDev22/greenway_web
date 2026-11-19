@@ -107,7 +107,7 @@ const posts: Post[] = [
   {
     slug: "how-to-choose-a-study-destination",
     title: "How to choose your study destination: 6 questions to ask",
-    excerpt: "Japan, Australia, the UK, Canada? The right country depends on your goals, budget and timeline. Start with these six questions.",
+    excerpt: "Japan, South Korea, the UK, Canada? The right country depends on your goals, budget and timeline. Start with these six questions.",
     category: "study",
     date: "2026-10-20",
     author: TEAM,

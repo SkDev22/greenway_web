@@ -51,3 +51,4 @@ The full plan (database, spam protection, email notifications, staff login, admi
 [docs/BACKEND-IMPLEMENTATION.md](docs/BACKEND-IMPLEMENTATION.md).
 The agreed scope (including what staff can edit in the admin panel) and build order are in [docs/BACKEND-PLAN.md](docs/BACKEND-PLAN.md).
 Staff instructions for editing the eligibility check (questions, conditions, results, publishing) are in [docs/ELIGIBILITY-BUILDER-GUIDE.md](docs/ELIGIBILITY-BUILDER-GUIDE.md).
+How to put the site live (accounts, costs, DNS, database, email, hosting, first-time setup, go-live checks) is in [docs/DEPLOYMENT-GUIDE.md](docs/DEPLOYMENT-GUIDE.md).

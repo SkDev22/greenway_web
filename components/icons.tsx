@@ -89,4 +89,5 @@ export const categoryIcons = {
   flag: FlagIcon,
   book: BookIcon,
   compass: CompassIcon,
+  plane: PlaneIcon,
 } as const;

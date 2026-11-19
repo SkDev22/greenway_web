@@ -15,6 +15,7 @@ export const FORM_MESSAGES = {
   tooManyRequests: "We’ve already received several messages from you. Please wait a while before sending another.",
   sendFailed: "We couldn’t send your details. Please try again.",
   formChanged: "We’ve just updated this form. Please refresh the page and answer again. Sorry about that!",
+  maintenance: "Our online forms are paused for a short update. Please WhatsApp or call us, and we’ll help you straight away.",
 } as const;
 
 export type FormMessageCode = keyof typeof FORM_MESSAGES;

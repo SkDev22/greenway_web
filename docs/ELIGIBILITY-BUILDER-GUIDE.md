@@ -70,11 +70,11 @@ Do this once to see everything working, then use **Discard draft** at the end so
 
 | # | Do this | You should see |
 |---|---|---|
-| 1 | Open **Eligibility check**. | The status says you're looking at the live (or built-in) form. 7 questions, 5 results. |
+| 1 | Open **Eligibility check**. | The status says you're looking at the live (or built-in) form. 11 questions (each visitor sees 4–6 of them), 4 results. |
 | 2 | **Questions** tab → click **Edit** on question 1 *"What is your goal?"* → **Add answer** → type `Work as a nurse abroad`. In the `?goal=` box next to it type `nursing`. | A 5th answer appears. |
 | 3 | Scroll down → **Add question**. A new question appears **at the bottom**, already open. Set **Short name** `Nursing registration`, **Question** `Are you registered with the Sri Lanka Nursing Council?`. Leave the answers **Yes** / **No**. | — |
 | 4 | In the new question, under **Show only if** → **Add condition** → choose **Goal** → tick **Work as a nurse abroad**. | The card header now says *"Only if Goal = Work as a nurse abroad"*. |
-| 5 | **Results** tab → **Add result** (it appears just above *Default*, already open). **Internal name** `Nurse – registered`. Under **Show this result when**, tick **Work as a nurse abroad** in the first condition. **Add condition** → choose **Nursing registration** → tick **Yes**. **Title** `Nursing migration: you may be ready to apply`. **Message**: anything. **Button text** `Book a nursing consultation`, **Button link** `/contact?service=Migration%20%26%20PR`. | — |
+| 5 | **Results** tab → **Add result** (it appears just above *Default*, already open). **Internal name** `Nurse – registered`. Under **Show this result when**, tick **Work as a nurse abroad** in the first condition. **Add condition** → choose **Nursing registration** → tick **Yes**. **Title** `Nursing migration: you may be ready to apply`. **Message**: anything. **Button text** `Book a nursing consultation`, **Button link** `/contact`. | — |
 | 6 | **Test answers** tab → pick **Work as a nurse abroad** in the first box. | *"Steps the visitor sees"* now ends with **Nursing registration**. |
 | 7 | Answer **Yes** to *Are you registered…*. | The result box shows **Rule: Nurse – registered** and your title and button. |
 | 8 | Change the registration answer to **No**. | The result falls through to **Default** (*"Let's talk it through"*). |
@@ -142,7 +142,7 @@ In the editor it reads like this:
 
 ```
 Show only if
-  ┌ Goal              is any of  [✓ Work as a nurse abroad] [ Study abroad ] [ Migrate (PR) ] …
+  ┌ Goal              is any of  [✓ Work as a nurse abroad] [ Study abroad ] [ Travel / tourism ] …
   └ AND English test  is any of  [✓ OET B+] [✓ IELTS 7+] [ Not yet ]
 ```
 
@@ -176,33 +176,39 @@ One condition can't say *"Goal = Nurse **or** Registered = Yes"* (two different 
 **The first question decides the path.** Put each group's questions in its own **block**, and give every question in the block the same "Show only if" on question 1.
 
 ```
- #  Question                         Show only if                Who sees it
- 1  Goal                              —                          everyone
- 2  Destination                       —                          everyone
- 3  Age                               —                          everyone
- ── Students ───────────────────────────────────────────────────────────────
- 4  Highest education                 Goal = Study abroad        students
- 5  English test                      Goal = Study abroad        students
- 6  Yearly budget                     Goal = Study abroad        students
- ── Nurses ─────────────────────────────────────────────────────────────────
- 7  Nursing qualification             Goal = Nurse               nurses
- 8  SLNC registration                 Goal = Nurse               nurses
- 9  Years of nursing experience       Goal = Nurse               nurses
-10  OET / IELTS result                Goal = Nurse               nurses
- ── Migration (PR) ─────────────────────────────────────────────────────────
-11  Work experience                   Goal = Migrate (PR)        PR
+ #  Question                         Show only if                       Who sees it
+ 1  Goal                              —                                  everyone
+ ── Students ─────────────────────────────────────────────────────────────────────
+ 2  Where would you like to study?    Goal = Study abroad                students
+ 3  Age                               Goal = Study abroad                students
+ 4  Highest education                 Goal = Study abroad                students
+ 5  English test                      Goal = Study abroad                students
+ 6  Yearly budget                     Goal = Study abroad                students
+ ── Tourists ─────────────────────────────────────────────────────────────────────
+ 7  Where would you like to travel?   Goal = Travel / tourism            tourists
+ 8  Who is travelling?                Goal = Travel / tourism            tourists
+ ── Visiting family ──────────────────────────────────────────────────────────────
+ 9  Which country is your family in?  Goal = Visit family                visitors
+ ── Tourists and visitors ────────────────────────────────────────────────────────
+10  When are you planning to travel?  Goal = Travel / tourism, Visit family   both
+11  Travelled abroad before?          Goal = Travel / tourism, Visit family   both
+ ── Nurses (example: add when ready) ─────────────────────────────────────────────
+12  Nursing qualification             Goal = Nurse                       nurses
+13  SLNC registration                 Goal = Nurse                       nurses
+ …
 ```
 
-A student sees 1–6 (6 questions); a nurse sees 1–3 and 7–10 (7 questions).
+This is the built-in form. A student sees 1–6 (6 questions), a tourist 1, 7, 8, 10, 11 (5 questions) and a family visitor 1, 9, 10, 11 (4 questions).
+
 
 ### Guidelines
 
-- **Shared questions first** (asked of everyone, no conditions): Goal, Destination, Age.
+- **Shared questions first** (asked of everyone, no conditions): only Goal in the built-in form.
 - **Then one block per type**, each question with the same "Show only if" on Goal.
 - **Keep blocks together** in the list. It's easier to read, and "Show only if" always points back to question 1.
 - **Don't reuse one question for two groups if the answers differ.** Students' *"English test"* (IELTS 6.5+ / under 6.5 / PTE / Not yet) and nurses' *"OET / IELTS result"* (OET B+ / OET C+ / IELTS 7+ / Not yet) should be **separate questions**, each shown only to its group.
 - **Shared answers across groups:** if a question applies to two groups, tick both answers in one condition (`Goal is any of: Study abroad, Nurse`).
-- **The current form has no blocks yet.** Today every visitor sees all 7 questions (budget included, even for visitors and tourists). When you add the nursing block, consider also setting **Show only if Goal = Study abroad** on *Education*, *English test* and *Budget*, so other visitors get a shorter form.
+- **Each destination question is separate.** Students choose from the 7 study countries, tourists from the 11 tourist countries. To add a country, edit the right question (and its result title will pick it up automatically).
 
 ### Moving questions into place
 
@@ -226,7 +232,7 @@ The builder goes down the **Results** list and shows the **first** result whose 
 2. Nurse – English first        when Goal = Nurse AND English = Not yet
 3. Nurse – general              when Goal = Nurse
 4. Student visa                 when Goal = Study abroad
-5. Skilled migration / PR       when Goal = Migrate (PR)
+5. Tourist visa                 when Goal = Travel / tourism
 …
    Default                      (everyone else)
 ```
@@ -324,11 +330,11 @@ Press **Publish**, add a short note, and confirm. The website changes within sec
 
 | Order | Internal name | When | Style | Title | Button |
 |---|---|---|---|---|---|
-| 1 | Nurse – ready to apply | Goal = Nurse **AND** SLNC = Yes **AND** Nursing English = OET B or higher / IELTS 7+ **AND** Experience = 1–3 / 3+ | Good news | Nursing migration: you may be ready to apply | Book a nursing consultation → `/contact?service=Migration%20%26%20PR` |
+| 1 | Nurse – ready to apply | Goal = Nurse **AND** SLNC = Yes **AND** Nursing English = OET B or higher / IELTS 7+ **AND** Experience = 1–3 / 3+ | Good news | Nursing migration: you may be ready to apply | Book a nursing consultation → `/contact` |
 | 2 | Nurse – English first | Goal = Nurse **AND** Nursing English = Not yet / OET C+ | Suggestion | Start with your English test | IELTS & OET preparation → `/services/ielts-preparation` |
 | 3 | Nurse – registration first | Goal = Nurse **AND** SLNC = In progress / No | Suggestion | Complete your SLNC registration first | — |
 | 4 | Nurse – general | Goal = Nurse | Suggestion | Let's plan your nursing pathway | — |
-| … | *(existing student, PR, visitor, tourist results)* | | | | |
+| … | *(existing student, tourist, visitor results)* | | | | |
 | last | Default | — | | | |
 
 **Step 5: test** with **Test answers**, checking each nurse path lands on the right result:
@@ -369,11 +375,11 @@ Each answer on **question 1** can have a **link name** (the `?goal=` box). Then:
 ```
 /eligibility?goal=nursing   → opens the check with "Work as a nurse abroad" already chosen
 /eligibility?goal=study     → "Study abroad"
-/eligibility?goal=pr        → "Migrate (PR)"
+/eligibility?goal=travel    → "Travel / tourism"
 ```
 
 - Use lowercase letters, numbers and dashes only, each name once.
-- The website's own buttons already use `study`, `pr`, `visit` and `travel` (the home page *"I want to…"* panel). **Don't rename these four**, or those buttons will stop preselecting.
+- The website's own buttons already use `study`, `travel` and `visit` (the home page *"I want to…"* panel). **Don't rename these three**, or those buttons will stop preselecting.
 
 ---
 
