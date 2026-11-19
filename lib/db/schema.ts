@@ -277,3 +277,29 @@ export const faqs = pgTable("faqs", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
+
+/* ---------- Phase 7: newsletter ---------- */
+
+export const subscriberStatus = pgEnum("subscriber_status", ["pending", "active", "unsubscribed"]);
+
+/**
+ * Newsletter sign-ups (double opt-in). "pending" until the person confirms from the email;
+ * the token is used in their confirm and unsubscribe links.
+ */
+export const newsletterSubscribers = pgTable(
+  "newsletter_subscribers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull().unique(), // stored lowercase
+    status: subscriberStatus("status").notNull().default("pending"),
+    token: text("token").notNull().unique(),
+    /** Where they signed up, e.g. "footer" */
+    source: text("source").notNull().default("footer"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Last confirmation email sent (to avoid sending repeatedly) */
+    confirmationSentAt: timestamp("confirmation_sent_at", { withTimezone: true }),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
+  },
+  (t) => [index("newsletter_status_idx").on(t.status, t.createdAt)],
+);

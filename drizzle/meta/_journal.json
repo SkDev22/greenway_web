@@ -50,6 +50,13 @@
       "when": 1794911890608,
       "tag": "0006_ielts_interest_statuses",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795073619956,
+      "tag": "0007_newsletter",
+      "breakpoints": true
     }
   ]
 }

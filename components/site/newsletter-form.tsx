@@ -36,7 +36,7 @@ export function NewsletterForm() {
       </div>
       <p id="nl-status" role="status" aria-live="polite" className="min-h-5 text-[13px] text-gold-light">
         {state.status === "error" && formMessage(state.code)}
-        {state.status === "success" && "Thanks — you’re subscribed to visa updates."}
+        {state.status === "success" && "Almost done: check your inbox and press the button in our email to confirm."}
       </p>
     </form>
   );

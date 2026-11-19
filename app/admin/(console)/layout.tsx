@@ -12,7 +12,7 @@ export default async function ConsoleLayout({ children }: Readonly<{ children: R
   const setup = pendingSetup(staff);
   const setupRequired = setup.password || setup.twoFactor;
 
-  // Only built areas are listed; Newsletter arrives in Phase 7.
+  // Every console area; System extras (retention, maintenance) arrive in Phase 8.
   const nav: NavItem[] = setupRequired
     ? []
     : ([
@@ -22,6 +22,7 @@ export default async function ConsoleLayout({ children }: Readonly<{ children: R
         { label: "Eligibility check", href: "/admin/eligibility", icon: "compass", show: can(staff.role, "eligibility.edit") },
         { label: "Promotions", href: "/admin/promotions", icon: "megaphone", show: can(staff.role, "content.manage") },
         { label: "Website content", href: "/admin/content", icon: "pen", show: can(staff.role, "content.manage") },
+        { label: "Newsletter", href: "/admin/newsletter", icon: "mail", show: can(staff.role, "newsletter.view") },
         { label: "Site settings", href: "/admin/settings", icon: "sliders", show: can(staff.role, "settings.manage") },
         { label: "Staff", href: "/admin/staff", icon: "users", show: can(staff.role, "staff.manage") },
         { label: "Activity log", href: "/admin/activity", icon: "activity", show: can(staff.role, "activity.view") },

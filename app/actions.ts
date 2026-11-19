@@ -7,6 +7,7 @@ import { contactMethods, enquiryServices } from "@/lib/site";
 import type { FormMessageCode } from "@/lib/form-messages";
 import { answerSnapshot, resolveForm, resultFor, type ShownResult } from "@/lib/eligibility-form";
 import { getPublishedFormFresh } from "@/lib/eligibility-store";
+import { subscribe } from "@/lib/newsletter";
 
 /*
  * Public form actions. Every action runs, in order:
@@ -190,12 +191,12 @@ export async function subscribeNewsletter(_prev: NewsletterState, formData: Form
 
   try {
     if (!(await allowRequest("newsletter", await clientIp()))) return { status: "error", code: "tooManyRequests", email };
+    // Double opt-in: saved as "pending" and a confirmation email is sent (lib/newsletter.ts)
+    await subscribe(email, "footer");
   } catch (e) {
     console.error("[subscribeNewsletter]", e);
     return { status: "error", code: "sendFailed", email };
   }
-
-  // Storage, double opt-in and unsubscribe links arrive in Phase 6 (docs/BACKEND-PLAN.md).
-  console.info("[newsletter] sign-up received (not stored until Phase 6)");
+  // Same reply whether or not the address was already subscribed
   return { status: "success" };
 }
