@@ -305,6 +305,7 @@ The file `.env.example` lists them all, with comments. `.env.local` (development
 | No staff alert emails | System page → Email and Enquiry alerts. Is the Resend domain verified? Are recipients set in Site settings → Notifications? Check Resend → Emails for errors. |
 | Visitors don't get confirmation emails | The Resend domain must be verified, and `EMAIL_FROM` must use it |
 | "The security check didn't complete" on forms | Is the Turnstile widget's hostname list missing the domain? Are the real keys in Vercel? |
+| Staff sign-in shows a security-check message with a code | The code says what's wrong: `MISSING_RESPONSE` = site key missing from the build (set it, then redeploy); Cloudflare error `110200` = domain not in the widget's hostname list; `110100`/`110110` = wrong site key; `VERIFICATION_FAILED` = wrong `TURNSTILE_SECRET_KEY`. Full table: [DEMO-DEPLOYMENT.md](DEMO-DEPLOYMENT.md#if-sign-in-shows-a-security-check-message) |
 | Staff can't sign in: "Too many attempts" | Login rate limit; wait a minute |
 | Locked out completely | `reset-password` / `reset-2fa` script against production (Useful commands) |
 | A change made directly in the database doesn't show | Console → System → **Clear website cache** |

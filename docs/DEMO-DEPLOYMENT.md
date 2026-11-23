@@ -186,6 +186,19 @@ Tell them:
 
 Collect their feedback, and anything they want changed, before the real launch.
 
+## If sign-in shows a "security check" message
+
+The console sign-in runs Cloudflare Turnstile invisibly. If it fails, the message ends with a code that tells you what to fix:
+
+| Message ends with | Cause | Fix |
+|---|---|---|
+| `(MISSING_RESPONSE)` | The page was built without `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Usually the variable was added after the first deploy, or not ticked for **Production** | Check the variable in Vercel, then **Redeploy**. This key is built into the page, so saving it isn't enough |
+| `Cloudflare error 110200` | The site's address isn't in the Turnstile widget's hostname list | Cloudflare → Turnstile → the widget → add the exact address (e.g. `greenway-demo.vercel.app`, no `https://`) |
+| `Cloudflare error 110100` or `110110` | The site key is wrong, often swapped with the secret key | Copy the **Site key** again into `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, then Redeploy |
+| `(VERIFICATION_FAILED: check TURNSTILE_SECRET_KEY)` | The secret key is wrong, or belongs to a different widget | Copy the **Secret key** again into `TURNSTILE_SECRET_KEY`, then Redeploy |
+| Another `Cloudflare error …` | Cloudflare couldn't check the browser (privacy extensions, an old browser) | Refresh; try another browser or turn off ad blockers for the site |
+| "still running" | You pressed Sign in within a second of opening the page | Wait a moment and press again |
+
 ## Keeping the demo up to date
 
 The demo project deploys automatically whenever `main` is pushed to GitHub. If a change includes a new database migration, run Step 2.5 again **before** pushing.

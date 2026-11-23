@@ -18,7 +18,12 @@ type ErrorLike = { status?: number; message?: string; code?: string } | null | u
 
 function signInMessage(error: ErrorLike) {
   if (error?.status === 429) return "Too many attempts. Please wait a minute and try again.";
-  if (/captcha/i.test(`${error?.code ?? ""} ${error?.message ?? ""}`)) return "The security check didn't complete. Please wait a moment and try again.";
+  // Bot check (Turnstile) refused by the server. The code in brackets tells the admin what to fix (docs/DEPLOYMENT-GUIDE.md, Troubleshooting).
+  if (error?.code === "MISSING_RESPONSE") return "The security check didn't finish. Refresh the page and try again. (MISSING_RESPONSE)";
+  if (error?.code === "VERIFICATION_FAILED")
+    return "The security check failed. Refresh the page and try again. If it keeps happening, tell your admin. (VERIFICATION_FAILED: check TURNSTILE_SECRET_KEY)";
+  if (/captcha/i.test(`${error?.code ?? ""} ${error?.message ?? ""}`))
+    return `The security check couldn't be completed. Please try again in a minute. (${error?.code || "CAPTCHA"})`;
   if (error?.code === "BANNED_USER" || /banned/i.test(error?.message ?? "")) return "This account has been disabled. Please contact an admin.";
   return "Email or password is incorrect.";
 }
@@ -36,6 +41,7 @@ export function LoginForm() {
   const codeRef = useRef<HTMLInputElement>(null);
   // Cloudflare Turnstile bot check (only when the site key is set; see lib/auth.ts)
   const [botToken, setBotToken] = useState<string | null>(null);
+  const [botError, setBotError] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileHandle>(undefined);
 
   useEffect(() => {
@@ -50,6 +56,15 @@ export function LoginForm() {
   async function onPassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
+    // The bot check runs invisibly; don't send the sign-in until it has produced a token
+    if (turnstileEnabled && !botToken) {
+      if (botError) {
+        return setError(
+          `The security check couldn't load (Cloudflare error ${botError}). Refresh the page and try again. If it keeps happening, tell your admin.`,
+        );
+      }
+      return setError("The security check is still running. Wait a second, then press Sign in again.");
+    }
     setPending(true);
     setError(null);
     const { data, error } = await authClient.signIn.email(
@@ -146,7 +161,14 @@ export function LoginForm() {
       <Field label="Password" htmlFor="password">
         <input id="password" name="password" type="password" autoComplete="current-password" required className={inputClass} />
       </Field>
-      <TurnstileField ref={turnstileRef} onToken={setBotToken} />
+      <TurnstileField
+        ref={turnstileRef}
+        onToken={(t) => {
+          setBotToken(t);
+          if (t) setBotError(null);
+        }}
+        onWidgetError={setBotError}
+      />
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? <SpinnerIcon size={18} className="motion-safe:animate-spin" /> : null}
         {pending ? "Signing in…" : "Sign in"}

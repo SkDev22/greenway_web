@@ -18,8 +18,13 @@ export const turnstileEnabled = Boolean(SITE_KEY);
 
 export const TurnstileField = forwardRef<
   TurnstileInstance | undefined,
-  { onToken?: (token: string | null) => void; className?: string }
->(function TurnstileField({ onToken, className }, ref) {
+  {
+    onToken?: (token: string | null) => void;
+    /** Cloudflare's error code when the widget can't run, e.g. 110200 = this address isn't in the widget's hostname list */
+    onWidgetError?: (code: string) => void;
+    className?: string;
+  }
+>(function TurnstileField({ onToken, onWidgetError, className }, ref) {
   if (!SITE_KEY) return null;
   return (
     <Turnstile
@@ -27,7 +32,10 @@ export const TurnstileField = forwardRef<
       siteKey={SITE_KEY}
       onSuccess={(t) => onToken?.(t)}
       onExpire={() => onToken?.(null)}
-      onError={() => onToken?.(null)}
+      onError={(code) => {
+        onToken?.(null);
+        onWidgetError?.(String(code || "unknown"));
+      }}
       options={{ size: "flexible", theme: "light", appearance: "interaction-only" }}
       className={cn("min-h-0", className)}
     />
