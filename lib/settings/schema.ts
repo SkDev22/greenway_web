@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isLkPhone } from "@/lib/phone";
 
 /*
  * Editable site settings (docs/BACKEND-PLAN.md §4.2, "Site settings").
@@ -11,13 +12,7 @@ import { z } from "zod";
 
 const optionalUrl = z.union([z.literal(""), z.url({ protocol: /^https?$/, message: "Enter a full link starting with https://" })]);
 /** Sri Lankan phone numbers as people write them: "037 7 100 170", "071 637 8320", "+94 71 637 8320" */
-const lkPhone = z
-  .string()
-  .trim()
-  .refine((v) => {
-    const d = v.replace(/\D/g, "");
-    return (d.length === 10 && d.startsWith("0")) || (d.length === 11 && d.startsWith("94"));
-  }, "Enter a Sri Lankan number, e.g. 071 637 8320");
+const lkPhone = z.string().trim().refine(isLkPhone, "Enter a Sri Lankan number, e.g. 071 637 8320");
 
 /** "071 637 8320" → "94716378320" (for wa.me and tel: links) */
 export function lkDigits(phone: string) {
@@ -102,7 +97,9 @@ export const SETTINGS_DEFAULTS: SiteSettings = {
   contact: {
     officePhone: "037 7 100 170",
     whatsapp: "071 637 8320",
-    email: "kalharasahan78@gmail.com",
+    // The business inbox. Change it in Admin → Site settings → Contact; never use a personal address here,
+    // because this default is public (footer, contact page, Privacy Policy, Google structured data).
+    email: "info@greenwayvisacenter.lk",
     address: "No. 67 Colombo Road, Kurunegala",
     mapsUrl: "https://maps.google.com/?cid=14128102534659002021",
     mapEmbedUrl:

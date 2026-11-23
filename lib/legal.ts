@@ -3,6 +3,6 @@
  * and after your legal adviser's review before launch.
  */
 export const LEGAL_UPDATED = {
-  privacy: "19 November 2026",
+  privacy: "23 November 2026",
   terms: "19 November 2026",
 } as const;

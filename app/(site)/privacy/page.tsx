@@ -26,7 +26,7 @@ const buildBlocks = (contact: ContactInfo, retentionYears: number): Block[] => [
     type: "ul",
     items: [
       "Send an enquiry through our contact form: your name, phone or WhatsApp number, email address (optional), the service you are interested in, your preferred contact method and your message.",
-      "Use the free eligibility check: your answers (such as goal, destination, age range, education, English test, work experience and budget range) and your contact details.",
+      "Use the free eligibility check: your answers, which depend on your goal (for example the country you’re interested in; for study, your age range, education, English test and budget range; for travel or visiting family, who is travelling, when, and whether you have travelled before), and your contact details.",
       "Subscribe to visa updates: your email address.",
       "Call, message or visit us: the details you share during the conversation.",
     ],
@@ -53,7 +53,8 @@ const buildBlocks = (contact: ContactInfo, retentionYears: number): Block[] => [
   {
     type: "ul",
     items: [
-      `Enquiries: until we have finished helping you, then up to ${retentionYears} ${retentionYears === 1 ? "year" : "years"} after your enquiry is closed, after which they are deleted automatically.`,
+      `Enquiries: until we have finished helping you, then up to ${retentionYears} ${retentionYears === 1 ? "year" : "years"} after your enquiry is closed, after which they are deleted automatically. An enquiry that was never closed is deleted automatically after ${retentionYears * 2} years with no activity.`,
+      "Spam protection: we briefly keep a one-way scrambled (hashed) version of your internet address to limit repeated form submissions. It cannot be turned back into your address and is deleted after one day.",
       "Newsletter: until you unsubscribe. Sign-ups that are never confirmed are deleted after 30 days, and unsubscribed addresses after 1 year.",
       "Where the law requires us to keep records for longer (for example for accounting), we keep only what is required.",
     ],
@@ -61,7 +62,7 @@ const buildBlocks = (contact: ContactInfo, retentionYears: number): Block[] => [
   { type: "h2", text: "Where your information is stored" },
   {
     type: "p",
-    text: "Our website and database are hosted by trusted service providers, and your information is stored in Singapore. The providers that process information for us are: Vercel (website hosting), Neon (database), Resend (sending email) and Cloudflare (protecting our forms from automated spam). They may only use your information to provide their service to us.",
+    text: "Our website and database are hosted by trusted service providers. Our database, which holds your enquiries, is stored in Singapore. The providers that process information for us are: Vercel (website hosting, Singapore), Neon (database, Singapore), Resend (sending email, which processes email addresses and message content in the United States) and Cloudflare (protecting our forms from automated spam, on its global network). This means some information may be processed outside Sri Lanka. Each provider may only use your information to provide their service to us.",
   },
   { type: "h2", text: "Keeping your information safe" },
   { type: "p", text: "We use reasonable technical and organisational measures to protect your information, including secure (HTTPS) connections, staff accounts protected by two-factor authentication, and access limited to the staff who need it. No method of transmission over the internet is completely secure, so please contact us if you have any concerns." },

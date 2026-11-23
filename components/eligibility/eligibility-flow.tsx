@@ -14,6 +14,7 @@ import { formMessage } from "@/lib/form-messages";
 import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, ClockIcon, CloseIcon, CompassIcon, PhoneIcon, ShieldCheckIcon, SpinnerIcon, WhatsAppIcon } from "@/components/icons";
 import { resolveForm, resultFor, type Answers, type FormConfig, type ShownResult } from "@/lib/eligibility-form";
 import { useContact } from "@/components/site/site-data";
+import { isLkPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 
 const slideVariants: Variants = {
@@ -68,7 +69,7 @@ export function EligibilityFlow({ form, version, preview = false, initialAnswers
     if (!ready || pending) return;
     setDir(1);
     if (isContact) {
-      const badPhone = phone.replace(/\D/g, "").length !== 10;
+      const badPhone = !isLkPhone(phone);
       const badEmail = method === "Email" && !EMAIL_RE.test(email.trim());
       setPhoneErr(badPhone);
       setEmailErr(badEmail);
@@ -281,7 +282,7 @@ export function EligibilityFlow({ form, version, preview = false, initialAnswers
                     />
                     {phoneErr && (
                       <span id="el-pe" role="alert" className="text-[13px] text-error">
-                        Enter a 10-digit number, e.g. 077 123 4567
+                        {formMessage("phoneInvalid")}
                       </span>
                     )}
                   </div>

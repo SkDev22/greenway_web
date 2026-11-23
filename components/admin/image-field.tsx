@@ -8,6 +8,38 @@ import { adminControl } from "@/components/admin/ui";
 import { mediaUrl, type ImageRef } from "@/lib/cms/schema";
 import { cn } from "@/lib/utils";
 
+/** Photos at or under this size and edge length are uploaded as they are (the server allows 4 MB). */
+const SEND_AS_IS_BYTES = 3 * 1024 * 1024;
+const MAX_EDGE = 2400; // the server stores at most 1600px, so this keeps enough detail
+
+/**
+ * Phone photos are often 5–12 MB, above Vercel's 4.5 MB request limit. Large images are
+ * redrawn in the browser at up to 2400px as a JPEG before upload. If the browser can't decode the
+ * file, the original is sent and the server's checks decide.
+ */
+async function shrinkForUpload(file: File): Promise<File> {
+  if (file.size <= SEND_AS_IS_BYTES) return file;
+  try {
+    // "from-image" applies the camera's EXIF rotation
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.fillStyle = "#ffffff"; // JPEG has no transparency
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
 /**
  * Pick and upload one image. The file is resized and stored on the server straight away;
  * the form then saves only the reference. A short description (alt text) is required for
@@ -31,11 +63,11 @@ export function ImageField({ label, value, onChange, hint, aspect = "aspect-squa
     const file = fileRef.current?.files?.[0];
     if (!file) return setError("Choose an image first.");
     if (altRequired && !alt.trim()) return setError("Describe the image in a few words (for screen readers).");
-    const fd = new FormData();
-    fd.set("file", file);
-    fd.set("alt", alt);
     start(async () => {
       setError(null);
+      const fd = new FormData();
+      fd.set("file", await shrinkForUpload(file));
+      fd.set("alt", alt);
       const r = await uploadImage(fd);
       if (!r.ok) return setError(r.error);
       onChange(r.image);

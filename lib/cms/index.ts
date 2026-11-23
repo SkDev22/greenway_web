@@ -1,8 +1,9 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { asc, count, eq } from "drizzle-orm";
+import { z } from "zod";
 import { db } from "@/lib/db";
-import { faqs, promotions, teamMembers, testimonials } from "@/lib/db/schema";
+import { faqs, promotions, siteSettings, teamMembers, testimonials } from "@/lib/db/schema";
 import { faqs as DEFAULT_FAQS } from "@/lib/site";
 import { DEFAULT_PROMOTION, type PublicFaq, type PublicPromotion, type PublicTeamMember, type PublicTestimonial } from "./schema";
 
@@ -15,11 +16,40 @@ import { DEFAULT_PROMOTION, type PublicFaq, type PublicPromotion, type PublicTea
 const TAG_PROMOTIONS = "promotions";
 const TAG_CONTENT = "content";
 
+/* ---------- Built-in content hand-over ---------- */
+
+/**
+ * Whether staff have taken over the popup and the FAQs. The built-in IELTS popup and FAQs show only
+ * until staff first create, import or delete one; after that the website shows exactly what's in the
+ * console, so deleting everything really removes it (it doesn't bring the built-in content back).
+ * Stored in site_settings (not an editable settings group, so Site settings never touches it).
+ */
+const CONTENT_STATE_KEY = "content_state";
+const contentStateSchema = z.object({ promotions: z.boolean().default(false), faqs: z.boolean().default(false) });
+export type ContentState = z.infer<typeof contentStateSchema>;
+
+export async function loadContentState(): Promise<ContentState> {
+  const [row] = await db.select({ value: siteSettings.value }).from(siteSettings).where(eq(siteSettings.key, CONTENT_STATE_KEY)).limit(1);
+  const parsed = contentStateSchema.safeParse(row?.value ?? {});
+  return parsed.success ? parsed.data : { promotions: false, faqs: false };
+}
+
+/** Call from admin actions before creating, importing or deleting a promotion or FAQ. */
+export async function markContentManaged(kind: keyof ContentState) {
+  const state = await loadContentState();
+  if (state[kind]) return;
+  const value = { ...state, [kind]: true };
+  await db
+    .insert(siteSettings)
+    .values({ key: CONTENT_STATE_KEY, value })
+    .onConflictDoUpdate({ target: siteSettings.key, set: { value, updatedAt: new Date() } });
+}
+
 const readPromotions = unstable_cache(
   async (): Promise<PublicPromotion[]> => {
     const [{ n }] = await db.select({ n: count() }).from(promotions);
-    // Until staff create their first promotion, keep showing the original IELTS popup
-    if (n === 0) return [DEFAULT_PROMOTION];
+    // Until staff take over promotions, keep showing the original IELTS popup
+    if (n === 0) return (await loadContentState()).promotions ? [] : [DEFAULT_PROMOTION];
     const rows = await db
       .select()
       .from(promotions)
@@ -98,7 +128,7 @@ export const BUILT_IN_FAQS: PublicFaq[] = DEFAULT_FAQS.map((f, i) => ({ id: `bui
 const readFaqs = unstable_cache(
   async (): Promise<PublicFaq[]> => {
     const [{ n }] = await db.select({ n: count() }).from(faqs);
-    if (n === 0) return BUILT_IN_FAQS;
+    if (n === 0) return (await loadContentState()).faqs ? [] : BUILT_IN_FAQS;
     return db
       .select({ id: faqs.id, question: faqs.question, answer: faqs.answer })
       .from(faqs)

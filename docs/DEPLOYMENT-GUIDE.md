@@ -174,7 +174,7 @@ These protect the contact form, the eligibility check and the staff login. Devel
    It prints a temporary password **once**. (The `$env:DATABASE_URL` set first takes priority over `.env.local`.)
 2. Sign in at `https://greenwayvisacenter.lk/admin`, set your own password, and turn on **two-factor authentication**. **Save the backup codes.**
 3. **Staff** → add each staff member with the right role (Admin, Consultant or Content editor). Give them their temporary password in person.
-4. **Site settings:** check the contact details, opening hours and social links. **Notifications** → add `info@…` and the office manager.
+4. **Site settings:** check the contact details, opening hours and social links. Until this is saved, the site shows the defaults in `lib/settings/schema.ts` (public email `info@greenwayvisacenter.lk`). Make sure that inbox exists, or save the real address now. **Notifications** → add `info@…` and the office manager.
 5. **IELTS batches:** add real batches with the correct start dates.
 6. **Eligibility check:** press **Publish** once with the note "Original form" (so you can always roll back to it), then add the nursing questions and results from your consultants. Preview, then publish.
 7. **Promotions:** "Start from the current popup", check it, and set the frequency (once a day is recommended).
@@ -297,6 +297,7 @@ The file `.env.example` lists them all, with comments. `.env.local` (development
 
 | Problem | Check |
 |---|---|
+| Image upload fails or says "too large" | Vercel accepts at most 4.5 MB per request, so the server allows 4 MB. The console shrinks bigger photos before uploading; if that still fails (an old browser, or an unusual file), resize or screenshot the photo first. Raising `bodySizeLimit` in `next.config.ts` doesn't help on Vercel. |
 | No staff alert emails | System page → Email and Enquiry alerts. Is the Resend domain verified? Are recipients set in Site settings → Notifications? Check Resend → Emails for errors. |
 | Visitors don't get confirmation emails | The Resend domain must be verified, and `EMAIL_FROM` must use it |
 | "The security check didn't complete" on forms | Is the Turnstile widget's hostname list missing the domain? Are the real keys in Vercel? |

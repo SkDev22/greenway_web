@@ -2,7 +2,7 @@
 
 **Project:** Greenway Visa Center website (Next.js 16 · React 19 · Tailwind CSS v4 · Zod 4)
 **Goal:** save every enquiry safely, notify staff straight away, and give staff a secure console to manage enquiries and newsletter sign-ups.
-**Status:** planned. The forms work and validate input, but submissions are only logged to the server console and then lost.
+**Status (23 Nov 2026):** **built.** Everything in this guide is implemented and tested locally (BACKEND-PLAN Phases 1–8); deployment is on hold (see [DEPLOYMENT-GUIDE.md](DEPLOYMENT-GUIDE.md)). This guide is now a record of how the core parts were built. Where the code differs from a snippet here, **the code is correct**: file names and details changed during the build (for example `lib/admin-queries.ts` became `lib/admin/inquiries.ts`, and uploads, settings and the eligibility builder were added from the plan). For how things work today, read the code and the comments at the top of each file.
 
 > **Scope and order are set by [BACKEND-PLAN.md](BACKEND-PLAN.md)**, which adds the admin-editable content (site settings, IELTS batches, promotions, testimonials, team, FAQs). This guide is the how-to for the core parts. Its phase numbers differ from the plan's; follow the plan's order.
 
@@ -90,7 +90,9 @@ Create the accounts with a business email the company controls, not a personal o
 
 ## 3. Current state of the code
 
-| File | What it does now | What changes |
+> **Historical.** This table describes the code *before* the backend was built (sample inbox data, `saveInquiry()` only logging). All the changes in the right-hand column have been made; `lib/sample-inquiries.ts` has been deleted.
+
+| File | What it did before the backend | What changed |
 |---|---|---|
 | [app/actions.ts](../app/actions.ts) | `submitEnquiry`, `submitEligibility` and `subscribeNewsletter` server actions. They validate input with Zod and call `saveInquiry`. | Add spam checks and real newsletter storage. The validation stays. |
 | [lib/inquiries.ts](../lib/inquiries.ts) | `saveInquiry()` **only logs** and returns a random `GVC-####` reference. Throwing from it already shows the form's "couldn't send" message. | Write to the database and queue notifications. |

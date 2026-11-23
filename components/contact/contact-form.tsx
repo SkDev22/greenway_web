@@ -157,7 +157,7 @@ function EnquiryForm({ defaultService, ieltsBatches, onReset }: { defaultService
 
       <div className="flex flex-col gap-1.5">
         <label className="flex items-start gap-2.5 text-sm leading-normal text-muted">
-          <input type="checkbox" name="consent" defaultChecked={values.consent !== ""} aria-invalid={invalid("consent")} aria-describedby={err("consent") ? "c-consent-e" : undefined} className="m-0 size-5 shrink-0 accent-primary" />
+          <input type="checkbox" name="consent" defaultChecked={values.consent === "on"} aria-invalid={invalid("consent")} aria-describedby={err("consent") ? "c-consent-e" : undefined} className="m-0 size-5 shrink-0 accent-primary" />
           <span>
             I agree to be contacted about this enquiry. See our <a href="/privacy" target="_blank">Privacy Policy</a>.
           </span>

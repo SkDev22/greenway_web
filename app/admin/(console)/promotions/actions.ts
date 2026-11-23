@@ -9,6 +9,7 @@ import { promotionInputSchema, type PopupContent, type PromotionInput } from "@/
 import { db } from "@/lib/db";
 import { promotions } from "@/lib/db/schema";
 import { deleteMediaIfUnused } from "@/lib/media";
+import { markContentManaged } from "@/lib/cms";
 import { refreshPublicSite } from "@/lib/settings/refresh";
 
 /* Admin → Promotions: popups and top banners. Saving refreshes the website immediately. */
@@ -63,6 +64,7 @@ export async function savePromotion(id: string | null, input: PromotionInput): P
       await logActivity({ actorId: actor.id, action: "promotion.update", summary: `Updated ${p.kind} “${p.name}”${p.enabled ? "" : " (off)"}`, entityType: "promotion", entityId: id });
       return { ok: true, id };
     }
+    await markContentManaged("promotions"); // from now on the built-in popup never comes back
     const [row] = await db.insert(promotions).values(values).returning({ id: promotions.id });
     await logActivity({ actorId: actor.id, action: "promotion.create", summary: `Created ${p.kind} “${p.name}”${p.enabled ? "" : " (off)"}`, entityType: "promotion", entityId: row.id });
     return { ok: true, id: row.id };
@@ -80,6 +82,8 @@ export async function setPromotionEnabled(id: string, enabled: boolean): Promise
 
 export async function deletePromotion(id: string): Promise<PromoResult> {
   return run(async (actor) => {
+    // Deleting the last promotion must leave the site with none, not bring back the built-in popup
+    await markContentManaged("promotions");
     const [row] = await db.delete(promotions).where(eq(promotions.id, z.uuid().parse(id))).returning();
     if (row) {
       await deleteMediaIfUnused(imageId(row.content));

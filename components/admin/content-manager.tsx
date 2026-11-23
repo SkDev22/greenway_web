@@ -28,7 +28,7 @@ type Kind = "testimonial" | "team" | "faq";
 
 const input = cn(adminControl, "w-full");
 
-export function ContentManager({ tab, testimonials, team, faqs, builtInFaqCount }: { tab: "testimonials" | "team" | "faqs"; testimonials: Testimonial[]; team: Member[]; faqs: Faq[]; builtInFaqCount: number }) {
+export function ContentManager({ tab, testimonials, team, faqs, builtInFaqCount, faqsManaged }: { tab: "testimonials" | "team" | "faqs"; testimonials: Testimonial[]; team: Member[]; faqs: Faq[]; builtInFaqCount: number; faqsManaged: boolean }) {
   const [message, setMessage] = useState<ContentResult & { text?: string } | null>(null);
   const [pending, start] = useTransition();
 
@@ -41,7 +41,7 @@ export function ContentManager({ tab, testimonials, team, faqs, builtInFaqCount 
   const tabs = [
     ["testimonials", `Testimonials (${testimonials.length})`],
     ["team", `Team (${team.length})`],
-    ["faqs", `FAQs (${faqs.length || builtInFaqCount})`],
+    ["faqs", `FAQs (${faqs.length || (faqsManaged ? 0 : builtInFaqCount)})`],
   ] as const;
 
   return (
@@ -95,7 +95,11 @@ export function ContentManager({ tab, testimonials, team, faqs, builtInFaqCount 
         <>
           {faqs.length === 0 && (
             <Notice tone="info">
-              The home page is showing the <strong>{builtInFaqCount} built-in FAQs</strong>. Copy them here to edit them. (As soon as you add your first FAQ, only the ones listed here are shown.)
+              {faqsManaged ? (
+                <>There are no FAQs, so the FAQ section is <strong>hidden</strong> on the home page. Add one below, or copy the {builtInFaqCount} built-in FAQs back in to start from them.</>
+              ) : (
+                <>The home page is showing the <strong>{builtInFaqCount} built-in FAQs</strong>. Copy them here to edit them. (As soon as you add your first FAQ, only the ones listed here are shown, even if you later delete them all.)</>
+              )}
               <div className="mt-3"><Button size="sm" disabled={pending} onClick={() => act(() => importBuiltInFaqs(), "The built-in FAQs are now editable below.")}>Copy the built-in FAQs here</Button></div>
             </Notice>
           )}

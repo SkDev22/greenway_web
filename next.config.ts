@@ -18,8 +18,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   experimental: {
     serverActions: {
-      // Image uploads in the staff console (lib/media.ts accepts up to 8 MB, then resizes to ~100–250 KB)
-      bodySizeLimit: "9mb",
+      // Image uploads in the staff console: lib/media.ts accepts up to 4 MB (the browser shrinks bigger
+      // photos first). Keep this under Vercel's 4.5 MB request limit; raising it has no effect there.
+      bodySizeLimit: "4.5mb",
     },
   },
   // Pages removed when the site moved to student + tourist visas (Nov 2026)

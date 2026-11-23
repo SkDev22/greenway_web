@@ -1,54 +1,74 @@
-# Greenway Visa Center — website
+# Greenway Visa Center — website and staff console
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zod.
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zod 4 · Drizzle ORM on Neon Postgres · Better Auth · Resend · Cloudflare Turnstile.
 
 ## Run it
 
 1. Install Node.js 20.9+ (LTS) from https://nodejs.org
-2. In this folder:
+2. Copy `.env.example` to `.env.local` and fill it in (at least `DATABASE_URL`, `BETTER_AUTH_SECRET`, `HASH_SECRET`).
+3. In this folder:
 
    ```bash
    npm install
+   npm run db:migrate   # create the tables in DATABASE_URL
    npm run dev
    ```
 
-3. Open http://localhost:3000
+4. Open http://localhost:3000. For the staff console, create the first account:
+
+   ```bash
+   npx tsx --env-file=.env.local scripts/create-super-admin.ts create you@example.com "Your Name"
+   ```
+
+   then sign in at http://localhost:3000/admin with the temporary password it prints.
+
+## Checks
+
+| Command | What it does |
+| --- | --- |
+| `npm run typecheck` | TypeScript |
+| `npm test` | Unit tests (eligibility rules, phone numbers, hours, IELTS wording) |
+| `npm run build` | Production build (run before every deployment) |
 
 ## Pages
 
 | Route | What it is |
 | --- | --- |
-| `/` | Home (desktop + mobile layouts, mega menus, mobile menu sheet, promo sheet) |
-| `/contact` | Contact page and enquiry form (`?service=` preselects a service) |
-| `/eligibility` | 7-step eligibility check (`?goal=study\|pr\|visit\|travel` preselects step 1) |
-| `/admin/inquiries` | Staff inquiries inbox (sample data) |
+| `/` | Home: hero, quick paths, services, destinations, IELTS, testimonials, FAQs |
+| `/services`, `/services/[slug]` | Student, tourist and visitor visas, IELTS preparation, support services |
+| `/destinations`, `/destinations/[slug]` | 7 study destinations and 11 tourist destinations |
+| `/contact` | Contact page and enquiry form (`?service=` preselects a service; IELTS shows a batch picker) |
+| `/eligibility` | Eligibility check built in the console (`?goal=study\|travel\|visit` or any link name preselects step 1) |
+| `/blog`, `/blog/[slug]` | Articles |
+| `/privacy`, `/terms` | Legal pages |
+| `/newsletter/confirm`, `/newsletter/unsubscribe` | Double opt-in and unsubscribe |
+| `/admin` | Staff console (login, 2FA, roles; see below) |
+| `/api/health` | Health check for uptime monitors |
+| `/api/cron/daily` | Daily clean-up job (Vercel cron, 00:05 Sri Lanka time) |
+
+## Staff console
+
+Dashboard · Inquiries · IELTS batches · Eligibility check · Promotions · Website content · Newsletter · Site settings · Staff · Activity log · System.
+Four roles (super admin, admin, consultant, content editor); permissions are in `lib/roles.ts` and checked by every server action.
 
 ## Where things live
 
-- `app/globals.css`: design tokens ("Calm Passport"), light and dark, exposed to Tailwind through `@theme`
-- `lib/site.ts`: all site copy and data (services, destinations, FAQs, contact details)
-- `components/ui/*`: Button / Badge / Field primitives (shadcn-style, `cva`)
-- `app/actions.ts`: server actions for the enquiry, eligibility and newsletter forms
-- `lib/inquiries.ts`: `saveInquiry()`, which you connect to your database or email
+- `app/globals.css`: design tokens ("Calm Passport"), exposed to Tailwind through `@theme`
+- `lib/site.ts`, `lib/services.ts`, `lib/destinations.ts`, `lib/blog.ts`: content that stays in code
+- `lib/settings/`, `lib/cms/`, `lib/eligibility-*.ts`, `lib/ielts.ts`: content staff edit in the console, with defaults in code
+- `lib/db/schema.ts`: database tables (migrations in `drizzle/`)
+- `app/actions.ts`: public form actions (enquiry, eligibility, newsletter)
+- `app/admin/(console)/*/actions.ts`: console actions
+- `lib/auth.ts`, `lib/auth-guard.ts`: staff login and permission checks
 
-## Before launch
+## Documentation
 
-- Swap the striped photo/map placeholders for real WebP/AVIF images (`next/image`) and a Maps embed.
-- Replace `[PLACEHOLDER]` copy: testimonials, blog titles, IELTS start date, budget amounts, KPI numbers.
-- Connect `saveInquiry()` and the newsletter action to real storage or notifications.
-- Add authentication in front of `/admin`.
+- [docs/BACKEND-PLAN.md](docs/BACKEND-PLAN.md): agreed scope, what staff can edit, roles, build order
+- [docs/BACKEND-IMPLEMENTATION.md](docs/BACKEND-IMPLEMENTATION.md): how the core backend parts were built
+- [docs/DEPLOYMENT-GUIDE.md](docs/DEPLOYMENT-GUIDE.md): accounts, costs, DNS, database, email, hosting, go-live checks
+- [docs/ELIGIBILITY-BUILDER-GUIDE.md](docs/ELIGIBILITY-BUILDER-GUIDE.md): staff guide to the eligibility check builder
+- [docs/LANGUAGE-IMPLEMENTATION.md](docs/LANGUAGE-IMPLEMENTATION.md): plan for Sinhala and Tamil (the site is English-only for now)
 
-## Languages (planned)
+## Status
 
-The site is English-only for now. The EN / සිංහල / தமிழ் switcher has been removed until translations are ready.
-The full plan (setup, translation workflow, typography, SEO and testing) is in
-[docs/LANGUAGE-IMPLEMENTATION.md](docs/LANGUAGE-IMPLEMENTATION.md).
-
-## Backend (planned)
-
-Form submissions are validated but not stored yet (`lib/inquiries.ts` only logs them), and the admin console uses sample data.
-The full plan (database, spam protection, email notifications, staff login, admin console, newsletter, privacy, deployment and testing) is in
-[docs/BACKEND-IMPLEMENTATION.md](docs/BACKEND-IMPLEMENTATION.md).
-The agreed scope (including what staff can edit in the admin panel) and build order are in [docs/BACKEND-PLAN.md](docs/BACKEND-PLAN.md).
-Staff instructions for editing the eligibility check (questions, conditions, results, publishing) are in [docs/ELIGIBILITY-BUILDER-GUIDE.md](docs/ELIGIBILITY-BUILDER-GUIDE.md).
-How to put the site live (accounts, costs, DNS, database, email, hosting, first-time setup, go-live checks) is in [docs/DEPLOYMENT-GUIDE.md](docs/DEPLOYMENT-GUIDE.md).
+All development phases (1–8) are built and tested locally. Deployment is on hold until the business email and paid accounts are ready (see the deployment guide).

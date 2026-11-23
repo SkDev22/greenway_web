@@ -6,12 +6,13 @@ import { requirePermission } from "@/lib/auth-guard";
 import { db } from "@/lib/db";
 import { promotions } from "@/lib/db/schema";
 import { getIeltsOverview } from "@/lib/settings";
+import { loadContentState } from "@/lib/cms";
 
 export const metadata: Metadata = { title: "Promotions" };
 
 export default async function PromotionsPage() {
   await requirePermission("content.manage");
-  const [rows, ielts] = await Promise.all([db.select().from(promotions).orderBy(desc(promotions.updatedAt)), getIeltsOverview()]);
+  const [rows, ielts, state] = await Promise.all([db.select().from(promotions).orderBy(desc(promotions.updatedAt)), getIeltsOverview(), loadContentState()]);
 
   const items: AdminPromotion[] = rows.map((r) => ({
     id: r.id,
@@ -29,7 +30,7 @@ export default async function PromotionsPage() {
   return (
     <>
       <PageHeader title="Promotions" description="The popup and the thin announcement bar at the top of the website. Schedule them to switch on and off by themselves." />
-      <PromotionsManager items={items} ielts={ielts} />
+      <PromotionsManager items={items} ielts={ielts} managed={state.promotions} />
     </>
   );
 }

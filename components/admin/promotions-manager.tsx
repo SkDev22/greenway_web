@@ -41,7 +41,8 @@ const newDraft = (kind: "popup" | "banner", fromDefault = false): Draft =>
     ? { id: null, kind, name: fromDefault ? "IELTS popup" : "New popup", enabled: fromDefault, startsAt: null, endsAt: null, pages: "home", frequency: "once_per_day", content: structuredClone(DEFAULT_POPUP_CONTENT) }
     : { id: null, kind, name: "New announcement", enabled: false, startsAt: null, endsAt: null, pages: "all", frequency: "once_per_day", content: { ...DEFAULT_BANNER_CONTENT, text: "Our office is closed on …" } };
 
-export function PromotionsManager({ items, ielts }: { items: AdminPromotion[]; ielts: IeltsOverview }) {
+/** `managed`: staff have taken over promotions, so an empty list means no popup (not the built-in one). */
+export function PromotionsManager({ items, ielts, managed }: { items: AdminPromotion[]; ielts: IeltsOverview; managed: boolean }) {
   const [editing, setEditing] = useState<Draft | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -76,8 +77,12 @@ export function PromotionsManager({ items, ielts }: { items: AdminPromotion[]; i
       {error && <Notice tone="error">{error}</Notice>}
       {items.length === 0 && (
         <Notice tone="info">
-          The website is showing the <strong>built-in IELTS popup</strong> (home page, once a day). Start from it to take control. Once you save your first promotion, the website only shows what you manage here.
-          <div className="mt-3"><Button size="sm" onClick={() => setEditing(newDraft("popup", true))}>Start from the current popup</Button></div>
+          {managed ? (
+            <>There are no promotions, so the website shows <strong>no popup or banner</strong>. Create one below, or start again from the built-in IELTS popup.</>
+          ) : (
+            <>The website is showing the <strong>built-in IELTS popup</strong> (home page, once a day). Start from it to take control. Once you save your first promotion, the website only shows what you manage here, even if you later delete them all.</>
+          )}
+          <div className="mt-3"><Button size="sm" onClick={() => setEditing(newDraft("popup", true))}>{managed ? "Start from the built-in IELTS popup" : "Start from the current popup"}</Button></div>
         </Notice>
       )}
       {livePopups.length > 1 && <Notice tone="warning">{livePopups.length} popups are live. Visitors see only the oldest one on each page; turn the others off or schedule them.</Notice>}

@@ -5,7 +5,7 @@ import { asc, count, eq } from "drizzle-orm";
 import { z } from "zod";
 import { logActivity } from "@/lib/audit";
 import { assertPermission, ForbiddenError, type StaffUser } from "@/lib/auth-guard";
-import { BUILT_IN_FAQS } from "@/lib/cms";
+import { BUILT_IN_FAQS, markContentManaged } from "@/lib/cms";
 import { faqSchema, teamMemberSchema, testimonialSchema, type FaqInput, type TeamMemberInput, type TestimonialInput } from "@/lib/cms/schema";
 import { db } from "@/lib/db";
 import { faqs, teamMembers, testimonials } from "@/lib/db/schema";
@@ -92,7 +92,10 @@ export async function saveFaq(id: string | null, input: FaqInput): Promise<Conte
     if (!parsed.success) return invalid(parsed.error);
     const d = parsed.data;
     if (id) await db.update(faqs).set(d).where(eq(faqs.id, z.uuid().parse(id)));
-    else await db.insert(faqs).values({ ...d, sortOrder: await nextSortOrder("faq") });
+    else {
+      await markContentManaged("faqs"); // from now on the built-in FAQs never come back
+      await db.insert(faqs).values({ ...d, sortOrder: await nextSortOrder("faq") });
+    }
     await logActivity({ actorId: actor.id, action: "content.faq", summary: `${id ? "Updated" : "Added"} FAQ “${d.question.slice(0, 60)}”`, entityType: "faq", entityId: id ?? undefined });
     return { ok: true };
   });
@@ -103,6 +106,7 @@ export async function importBuiltInFaqs(): Promise<ContentResult> {
   return run(async (actor) => {
     const [{ n }] = await db.select({ n: count() }).from(faqs);
     if (n > 0) return { ok: false, error: "FAQs have already been added." };
+    await markContentManaged("faqs");
     await db.insert(faqs).values(BUILT_IN_FAQS.map((f, i) => ({ question: f.question, answer: f.answer, visible: true, sortOrder: i })));
     await logActivity({ actorId: actor.id, action: "content.faq_import", summary: `Copied ${BUILT_IN_FAQS.length} built-in FAQs into the editor`, entityType: "faq" });
     return { ok: true };
@@ -154,6 +158,8 @@ export async function deleteItem(kind: Kind, id: string): Promise<ContentResult>
       const [row] = await db.delete(teamMembers).where(eq(teamMembers.id, id)).returning({ photo: teamMembers.photo });
       photoId = row?.photo?.id;
     } else {
+      // Deleting the last FAQ must hide the section, not bring back the built-in FAQs
+      await markContentManaged("faqs");
       await db.delete(faqs).where(eq(faqs.id, id));
     }
     await deleteMediaIfUnused(photoId);

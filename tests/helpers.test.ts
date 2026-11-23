@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatDay, ieltsHeadline, seatsText, type PublicBatch } from "@/lib/ielts";
-import { toE164 } from "@/lib/phone";
+import { formatDay, ieltsHeadline, ieltsMenuLabel, seatsText, type PublicBatch } from "@/lib/ielts";
+import { isLkPhone, toE164 } from "@/lib/phone";
 import { deriveContact, formatHours, lkDigits, openingHoursSpecification, SETTINGS_DEFAULTS } from "@/lib/settings/schema";
 
 describe("phone numbers", () => {
@@ -9,6 +9,11 @@ describe("phone numbers", () => {
     expect(toE164("0771234567")).toBe("+94771234567");
     expect(toE164("+94 77 123 4567")).toBe("+94771234567");
     expect(lkDigits("071 637 8320")).toBe("94716378320");
+  });
+
+  it("accepts Sri Lankan numbers in every common format, and nothing else", () => {
+    for (const ok of ["077 123 4567", "0771234567", "+94 77 123 4567", "94771234567", "037 7 100 170"]) expect(isLkPhone(ok)).toBe(true);
+    for (const bad of ["7712345678", "077 123 456", "+1 555 123 4567", ""]) expect(isLkPhone(bad)).toBe(false);
   });
 });
 
@@ -47,5 +52,11 @@ describe("IELTS wording", () => {
     expect(ieltsHeadline({ upcoming: [batch], next: batch })).toBe("Next batch starts Tue, 12 Jan 2027 · Only 3 seats left");
     expect(ieltsHeadline({ upcoming: [{ ...batch, seatsLeft: 0 }], next: null })).toMatch(/full/);
     expect(ieltsHeadline({ upcoming: [], next: null })).toMatch(/announced soon/);
+  });
+
+  it("menu label never says a batch is open when none is", () => {
+    expect(ieltsMenuLabel({ upcoming: [batch], next: batch })).toBe("New batch open");
+    expect(ieltsMenuLabel({ upcoming: [{ ...batch, seatsLeft: 0 }], next: null })).toBe("Join the waiting list");
+    expect(ieltsMenuLabel({ upcoming: [], next: null })).toBe("Register your interest");
   });
 });

@@ -154,7 +154,7 @@ I went through every page and data file. Everything that currently needs a code 
 
 **IELTS → Registrations**
 - **Website = interest only.** Choosing "IELTS Preparation" on the contact form shows an optional **"Which batch are you interested in?"** list. The enquiry is marked **Interested** in that batch and **uses no seat** (most people are just asking).
-- **Staff register students**, which uses a seat: from **Admin → IELTS batches** (Register an interested person, or **Add student** for walk-in, phone and WhatsApp students; an existing enquiry with the same phone number is reused), or from the **enquiry panel** (register, move to another batch, cancel). Statuses: *interested* → *registered* → *cancelled*.
+- **Staff register students**, which uses a seat: from **Admin → IELTS batches** (Register an interested person, or **Add student** for walk-in, phone and WhatsApp students; an existing enquiry is reused only when **both the phone number and the name** match, because families often share a phone; someone already registered in another batch is never moved silently, staff move them from their enquiry), or from the **enquiry panel** (register, move to another batch, cancel). Statuses: *interested* → *registered* → *cancelled*.
 - Seats left = seats − registered students. At zero the site shows "Current batches are full · Join the waiting list" automatically.
 
 **Promotions** (the IELTS popup, made reusable)
@@ -276,13 +276,14 @@ Some things change **by themselves** at a set time: a popup's end date, a closur
 
 - The values in `lib/site.ts` today stay in the code as **defaults**.
 - If the database is unreachable or a setting has never been saved, the site uses the default.
-- If there is no published content for a section (no testimonials, no team members), the section **hides itself** rather than showing placeholders.
+- If there is no published content for a section (no testimonials, no team members, no FAQs), the section **hides itself** rather than showing placeholders.
+- The built-in IELTS popup and FAQs show only until staff take over (first create, import or delete one). After that, the site shows exactly what's in the console: deleting everything removes it rather than bringing the built-in version back.
 - The structure of each settings group is defined once (with Zod) and shared by the admin form and the website, so the site can never receive a malformed setting.
 
 ### 5.4 Images
 
 Uploaded images (popup, team, testimonials) are stored **in the same PostgreSQL database** (decided in Phase 6 instead of Vercel Blob: one fewer service, and it works locally without a Vercel account). Each upload is auto-rotated, resized to fit 1600×1600 and converted to WebP with `sharp` (typically 20–250 KB), then served from `/media/<id>` with year-long caching and through `next/image` for per-screen sizes. Unused images are deleted when replaced or removed. If image volume ever grows large, the storage can move to Vercel Blob without changing the admin screens.
-- **Limits:** JPG, PNG or WebP, up to 8 MB each before resizing.
+- **Limits:** JPG, PNG or WebP. Vercel rejects requests over 4.5 MB, so the server accepts up to **4 MB**; larger photos (most phone photos are 5–12 MB) are shrunk in the browser to at most 2400 px before upload, so staff can still pick them straight from their phone.
 - **Alt text:** asked for on every upload (optional for decorative photos), for accessibility.
 
 ---
@@ -329,7 +330,7 @@ Uploaded images (popup, team, testimonials) are stored **in the same PostgreSQL 
 
 **Not used:** Upstash and Redis (replaced by Postgres), Prisma (Drizzle instead), and any external CMS.
 
-**Services:** Vercel (hosting, cron, Blob), Neon (database), Resend (email) and Cloudflare (Turnstile). All four have free tiers that cover launch.
+**Services:** Vercel (hosting, cron), Neon (database and uploaded images), Resend (email) and Cloudflare (Turnstile). All four have free tiers that cover launch.
 
 ---
 
@@ -372,7 +373,7 @@ The domain email can come slightly later; for local testing we can use Resend's 
 | 4 | IELTS fee on the website | A **show or hide setting on each batch** |
 | 5 | Top banner | **Build it** with the popup manager (Phase 6) |
 | 6 | Blog editing in admin | **Later** (optional Phase 9) |
-| 7 | Retention period for closed enquiries | **3 years**, adjustable on the System page; confirm with your advisor before launch |
+| 7 | Retention period for closed enquiries | **3 years** with no activity, adjustable on the System page; confirm with your advisor before launch. Enquiries never closed are deleted after **twice** that period with no activity (added 23 Nov 2026), so nothing is kept forever because nobody closed it. |
 | 8 | Who receives enquiry emails | **A shared inbox + the office manager**, editable under Site settings → Notifications. Until the business email exists, alerts go to the developer's address. |
 | 9 | Language readiness | **Now:** a `locale` column on enquiries and error codes in form responses from Phase 1 |
 

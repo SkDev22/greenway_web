@@ -27,7 +27,7 @@ import {
 import { ieltsModules, quickPaths, steps, visaCategories, whyUs } from "@/lib/site";
 import { getContact, getIeltsOverview } from "@/lib/settings";
 import { getFaqs, getTestimonials } from "@/lib/cms";
-import { ieltsHeadline } from "@/lib/ielts";
+import { ieltsHeadline, ieltsMenuLabel } from "@/lib/ielts";
 import { getAllPosts } from "@/lib/blog";
 import { PostCard } from "@/components/blog/post-card";
 import { KenBurns, Reveal, Stagger, StaggerItem } from "@/components/motion/motion";
@@ -51,7 +51,8 @@ export default async function HomePage() {
       {testimonials.length > 0 && <Testimonials items={testimonials} />}
       <EligibilityTeaser />
       <Blog />
-      <Faq items={faqItems} />
+      {/* Hidden when staff have no visible FAQs (Admin → Website content) */}
+      {faqItems.length > 0 && <Faq items={faqItems} />}
       <FinalCta />
     </>
   );
@@ -157,7 +158,7 @@ async function QuickPaths() {
               <span className="hidden size-10 shrink-0 items-center justify-center rounded-md bg-gold-light/16 font-display text-[15px] text-gold-light md:inline-flex">{p.n}</span>
               <span className="flex flex-col">
                 <span>{p.title}</span>
-                <span className="hidden text-[13px] font-normal text-on-deep-soft md:inline">{p.n === "05" ? (ielts.next ? "New batch open" : "Register interest") : p.sub}</span>
+                <span className="hidden text-[13px] font-normal text-on-deep-soft md:inline">{p.n === "05" ? ieltsMenuLabel(ielts) : p.sub}</span>
               </span>
               <ArrowRightIcon size={18} className="ml-auto text-gold-light md:hidden" />
             </Link>

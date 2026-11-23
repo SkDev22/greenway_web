@@ -17,7 +17,8 @@ type Mega = "services" | "destinations";
 
 // Language switching (EN / සිංහල / தமிழ்) is planned — see docs/LANGUAGE-IMPLEMENTATION.md.
 
-export function Header() {
+/** `ieltsLabel`: live batch status for the IELTS menu item (from the site layout); omitted, the neutral default shows. */
+export function Header({ ieltsLabel }: { ieltsLabel?: string } = {}) {
   const pathname = usePathname();
   const [mega, setMega] = useState<Mega | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -140,7 +141,7 @@ export function Header() {
               <div className="mx-auto mt-2 max-w-[1280px] rounded-xl border border-border bg-background shadow-[0_30px_60px_-30px_rgb(11_59_44/0.35)]">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div key={mega} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-                    {mega === "services" ? <ServicesMega /> : <DestinationsMega />}
+                    {mega === "services" ? <ServicesMega ieltsLabel={ieltsLabel} /> : <DestinationsMega />}
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -156,7 +157,7 @@ export function Header() {
   );
 }
 
-function ServicesMega() {
+function ServicesMega({ ieltsLabel }: { ieltsLabel?: string }) {
   return (
     <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_300px] gap-7 p-7">
       {serviceGroups.map((group) => (
@@ -172,7 +173,7 @@ function ServicesMega() {
                   className="flex flex-col rounded-md px-3 py-2.5 text-heading no-underline hover:bg-mint hover:text-heading"
                 >
                   <strong className="text-[15px]">{it.title}</strong>
-                  <span className="text-[13px] text-muted">{it.desc}</span>
+                  <span className="text-[13px] text-muted">{it.href === "/services/ielts-preparation" && ieltsLabel ? ieltsLabel : it.desc}</span>
                 </Link>
               </li>
             ))}

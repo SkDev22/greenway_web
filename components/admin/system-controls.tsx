@@ -23,7 +23,7 @@ export function SystemControls({ initial, lastCleanup, oldOpenEnquiries }: { ini
 
   return (
     <>
-      {result && (result.ok ? <Notice tone="success">{result.message}{result.report && <> Deleted: {result.report.closedEnquiries} closed enquiries, {result.report.pendingSubscribers} unconfirmed and {result.report.unsubscribedSubscribers} unsubscribed newsletter sign-ups, {result.report.activityEntries} old activity entries, {result.report.unusedImages} unused images.</>}</Notice> : <Notice tone="error">{result.error}</Notice>)}
+      {result && (result.ok ? <Notice tone="success">{result.message}{result.report && <> Deleted: {result.report.closedEnquiries} closed and {result.report.staleOpenEnquiries} abandoned open enquiries,{result.report.pendingSubscribers} unconfirmed and {result.report.unsubscribedSubscribers} unsubscribed newsletter sign-ups, {result.report.activityEntries} old activity entries, {result.report.unusedImages} unused images.</>}</Notice> : <Notice tone="error">{result.error}</Notice>)}
 
       <Panel title="Data retention" description="How long personal data is kept. The Privacy Policy shows this period automatically. Confirm it with your legal adviser.">
         <div className="flex flex-col gap-4">
@@ -37,7 +37,11 @@ export function SystemControls({ initial, lastCleanup, oldOpenEnquiries }: { ini
           <ul className="list-disc pl-5 text-[13px] text-muted">
             <li>Newsletter sign-ups never confirmed: deleted after 30 days. Unsubscribed addresses: after 1 year.</li>
             <li>Activity log: 1 year. Expired logins and security counters: daily. Unused uploaded images: after 1 day.</li>
-            <li>Only <strong>Closed</strong> enquiries are deleted automatically. {oldOpenEnquiries > 0 ? <strong className="text-gold-text">{oldOpenEnquiries} enquiries older than {saved.retentionYears} years are still open: close or delete them in Inquiries.</strong> : "No old enquiries are left open."}</li>
+            <li>
+              <strong>Closed</strong> enquiries: deleted after {saved.retentionYears} {saved.retentionYears === 1 ? "year" : "years"} with no activity (no change and no new note).
+              Enquiries <strong>never closed</strong>: deleted after {saved.retentionYears * 2} years with no activity, so they aren&apos;t kept forever.{" "}
+              {oldOpenEnquiries > 0 ? <strong className="text-gold-text">{oldOpenEnquiries} open enquiries have had no change for {saved.retentionYears}+ years: close them (or delete them) in Inquiries.</strong> : "No old enquiries are left open."}
+            </li>
           </ul>
           <p className="text-[13px] text-muted">Runs every day at 00:05 (Sri Lanka time) once the site is deployed. Last run: {lastCleanup ?? "never"}.</p>
           <div className="flex flex-wrap gap-2">

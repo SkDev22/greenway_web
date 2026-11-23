@@ -55,6 +55,13 @@ export function ieltsHeadline(o: IeltsOverview) {
   return "New batches announced soon · Register your interest";
 }
 
+/** Short status for menus and the home quick path: never claims a batch is open when none is. */
+export function ieltsMenuLabel(o: IeltsOverview) {
+  if (o.next) return "New batch open";
+  if (o.upcoming.length > 0) return "Join the waiting list";
+  return "Register your interest";
+}
+
 /** Sentence for FAQs: "When does the next batch start?" */
 export function ieltsNextBatchSentence(o: IeltsOverview) {
   if (o.next) {

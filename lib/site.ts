@@ -20,7 +20,8 @@ export const serviceGroups = [
     href: "/services#study",
     items: [
       { title: "Student Visa", desc: "Universities & colleges", href: "/services/student-visa" },
-      { title: "IELTS Preparation", desc: "New batch open", href: "/services/ielts-preparation" },
+      // desc is replaced with the live batch status (ieltsMenuLabel) where IELTS data is available
+      { title: "IELTS Preparation", desc: "Classes & mock tests", href: "/services/ielts-preparation" },
       { title: "Study destinations", desc: "Japan, Korea, UK & more", href: "/destinations#study" },
     ],
   },
@@ -97,7 +98,8 @@ export const quickPaths = [
   { n: "02", title: "Go on holiday", sub: "Tourist visa", href: "/eligibility?goal=travel" },
   { n: "03", title: "Visit family", sub: "Visitor visa", href: "/eligibility?goal=visit" },
   { n: "04", title: "Explore destinations", sub: "Study & travel", href: "/destinations" },
-  { n: "05", title: "Prepare for IELTS", sub: "New batch open", href: "/services/ielts-preparation" },
+  // sub is replaced with the live batch status on the home page (ieltsMenuLabel)
+  { n: "05", title: "Prepare for IELTS", sub: "Classes & mock tests", href: "/services/ielts-preparation" },
 ] as const;
 
 export const visaCategories = [

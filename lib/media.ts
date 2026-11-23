@@ -10,14 +10,18 @@ import type { ImageRef } from "@/lib/cms/schema";
  * auto-rotated, resized to fit 1600×1600 and converted to WebP, so each is small.
  */
 
-export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024; // before processing
+/**
+ * Before processing. Vercel rejects any request body over 4.5 MB, so the server accepts at most 4 MB;
+ * the upload field (components/admin/image-field.tsx) shrinks bigger photos in the browser first.
+ */
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
 
 export class UploadError extends Error {}
 
 export async function storeImage(file: File, alt: string, uploadedBy: string): Promise<ImageRef> {
   if (!ACCEPTED.includes(file.type)) throw new UploadError("Use a JPG, PNG or WebP image.");
-  if (file.size > MAX_UPLOAD_BYTES) throw new UploadError("That image is too large (max 8 MB).");
+  if (file.size > MAX_UPLOAD_BYTES) throw new UploadError("That image is too large (max 4 MB). Try a smaller photo or a screenshot of it.");
 
   let output: { data: Buffer; info: OutputInfo };
   try {

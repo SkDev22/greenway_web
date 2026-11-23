@@ -5,7 +5,7 @@
  */
 export const FORM_MESSAGES = {
   nameRequired: "Enter your name",
-  phoneInvalid: "Enter a 10-digit number, e.g. 077 123 4567",
+  phoneInvalid: "Enter a Sri Lankan number, e.g. 077 123 4567",
   emailInvalid: "Enter a valid email, e.g. you@example.com",
   serviceRequired: "Choose a service",
   consentRequired: "Please agree so we can contact you",

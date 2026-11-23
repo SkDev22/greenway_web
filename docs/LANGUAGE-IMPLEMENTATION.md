@@ -92,7 +92,8 @@ Agree on these before development starts. Write the answers into this section.
 
 Already in place:
 
-- **Fonts:** Noto Sans Sinhala and Noto Sans Tamil are loaded in `app/layout.tsx` through `next/font`, exposed as the CSS variables `--font-noto-si` and `--font-noto-ta`, with the Tailwind utilities `font-si` and `font-ta`. Browsers only download these fonts when Sinhala or Tamil characters appear on the page, so they cost nothing on English pages.
+- **Fonts:** Noto Sans Sinhala and Noto Sans Tamil are loaded in `app/layout.tsx` through `next/font`, exposed as the CSS variables `--font-noto-si` and `--font-noto-ta`, with the Tailwind utilities `font-si` and `font-ta`. They're loaded with `preload: false`, so browsers download them only when Sinhala or Tamil characters appear on the page (`unicode-range`), and they cost nothing on English pages. Keep `preload: false`: without it, every page downloads both fonts up front. When the Sinhala and Tamil pages launch, you can preload each font on its own language's pages only.
+- **Form messages are already codes:** server actions return codes such as `phoneInvalid`, and `lib/form-messages.ts` turns them into English text. Only that one file needs translating for form errors (see [step 5.10](#510-forms-and-server-actions)). Enquiries already have a `locale` column.
 - **Centralised content:** most of the site's text lives in a few data files, which makes extraction easier:
   - `lib/site.ts`: navigation, services, destinations, steps, FAQs, contact details
   - `lib/blog.ts`: blog articles and categories
@@ -108,10 +109,20 @@ Removed for now:
 Still hard-coded in English (needs extraction):
 
 - Text written directly inside the page and component files (`app/(site)/**/page.tsx`, `components/**`)
-- Form error messages in `app/actions.ts`
+- The English strings in `lib/form-messages.ts`
 - Page titles and descriptions (`metadata` in each page)
-- The eligibility questions in `components/eligibility/eligibility-flow.tsx`
-- The IELTS popup in `components/home/ielts-popup.tsx`
+- Interface text around the eligibility check (`components/eligibility/eligibility-flow.tsx`) and the popup and banner (`components/promotions/*`)
+
+**Content edited in the staff console is not covered by translation files.** These live in the database, and staff edit them in English: the eligibility questions and results (Admin → Eligibility check), popups and banners (Promotions), FAQs, testimonials and team (Website content), the opening-hours note and closure messages (Site settings), and IELTS batch names and schedules. `messages/*.json` can't hold them. Before launching Sinhala or Tamil, decide for each one:
+
+| Option | How | Good for |
+|---|---|---|
+| Per-language fields | Store `{ en, si, ta }` for each text field (JSON columns already make this possible), add language tabs to the console forms, and fall back to English when a translation is empty | FAQs, popups, banners, closure messages, eligibility questions and results |
+| Keep English | Show the English text on every language | Testimonials (people's own words), batch names |
+
+The eligibility check needs extra care: answers and results are matched by ID, not by text, so translating the labels doesn't change the rules. Only the visible text needs a version for each language.
+
+**`proxy.ts` already exists** (it redirects signed-out visitors away from `/admin`). The next-intl proxy in [step 5.6](#56-language-detection-and-redirects-proxyts) has to be merged into it: run the admin check for `/admin/*` paths and next-intl for everything else, in one `proxy` function.
 
 ---
 
@@ -405,7 +416,7 @@ Split the text into **namespaces**, one per page or component, so translators ca
   },
   "errors": {
     "nameRequired": "Enter your name",
-    "phoneInvalid": "Enter a 10-digit number, e.g. 077 123 4567",
+    "phoneInvalid": "Enter a Sri Lankan number, e.g. 077 123 4567",
     "emailInvalid": "Enter a valid email, e.g. you@example.com",
     "serviceRequired": "Choose a service",
     "consentRequired": "Please agree so we can contact you"
@@ -479,7 +490,7 @@ format.dateTime(new Date(post.date), { day: "numeric", month: "short", year: "nu
 
 ### 5.10 Forms and server actions
 
-The server actions in `app/actions.ts` currently return English error messages. Change them to return **error codes**, and translate the codes in the form:
+**Already done:** the server actions in `app/actions.ts` return **error codes**, and `lib/form-messages.ts` maps them to English. What's left is to move those strings into `messages/*.json` and translate the codes in the form, as below:
 
 ```ts
 // app/actions.ts: return codes, not sentences
@@ -789,10 +800,10 @@ Approximate number of text items to translate, by area. Counts are estimates bas
 | `meta` | `app/layout.tsx`, page `metadata` | 20 |
 | `nav`, `header`, `footer` | `components/site/*` | 45 |
 | `home` (hero, paths, categories, destinations, steps, why, IELTS, testimonials, teaser, FAQ, CTA) | `app/(site)/page.tsx`, `components/home/*`, `lib/site.ts` | 130 |
-| `ieltsPopup` | `components/home/ielts-popup.tsx` | 15 |
+| `promotions` (popup and banner interface text; their content is edited in the console) | `components/promotions/*` | 10 |
 | `about` | `app/(site)/about/page.tsx` | 55 |
-| `contact` + `errors` | `app/(site)/contact/page.tsx`, `components/contact/*`, `app/actions.ts` | 50 |
-| `eligibility` (questions, options, results) | `components/eligibility/eligibility-flow.tsx` | 80 |
+| `contact` + `errors` | `app/(site)/contact/page.tsx`, `components/contact/*`, `lib/form-messages.ts` | 50 |
+| `eligibility` (interface text only; questions and results are console content, see [section 3](#3-current-state-of-the-code)) | `components/eligibility/eligibility-flow.tsx` | 30 |
 | `blog` (interface only) | `app/(site)/blog/*`, `components/blog/*` | 25 |
 | **Total interface text** | | **~420** |
 | Blog articles (optional) | `lib/blog.ts` | 7 articles, ~3,000 words |

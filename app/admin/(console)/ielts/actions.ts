@@ -9,7 +9,7 @@ import { assertPermission, ForbiddenError, type StaffUser } from "@/lib/auth-gua
 import { db } from "@/lib/db";
 import { ieltsBatches, inquiries, inquiryEvents } from "@/lib/db/schema";
 import { IELTS_MODES } from "@/lib/ielts";
-import { toE164 } from "@/lib/phone";
+import { isLkPhone, toE164 } from "@/lib/phone";
 import type { Permission } from "@/lib/roles";
 import { refreshPublicSite } from "@/lib/settings/refresh";
 
@@ -174,19 +174,20 @@ const CHANNELS = ["Walk-in", "Phone", "WhatsApp"] as const;
 const addStudentSchema = z.object({
   batchId: z.uuid(),
   name: z.string().trim().min(2, "Enter their name").max(120),
-  phone: z
-    .string()
-    .trim()
-    .refine((v) => v.replace(/\D/g, "").length === 10, "Enter a 10-digit number, e.g. 077 123 4567"),
+  phone: z.string().trim().refine(isLkPhone, "Enter a Sri Lankan number, e.g. 077 123 4567"),
   email: z.union([z.literal(""), z.string().trim().email("Enter a valid email")]),
   channel: z.enum(CHANNELS),
 });
 
 export type AddStudentResult = IeltsResult & { reused?: string };
 
+/** "  Nimali  Perera " and "nimali perera" are the same name. */
+const sameName = (a: string, b: string) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
+
 /**
- * Registers a student directly (uses a seat). If an enquiry from the same phone number exists,
- * that enquiry is registered instead of creating a duplicate. No emails are sent.
+ * Registers a student directly (uses a seat). If an enquiry with the same phone number AND name
+ * exists, that enquiry is registered instead of creating a duplicate. Someone already registered in
+ * another batch is not moved (staff do that from the enquiry). No emails are sent.
  */
 export async function addStudent(input: z.input<typeof addStudentSchema>): Promise<AddStudentResult> {
   let reused: string | undefined;
@@ -202,12 +203,28 @@ export async function addStudent(input: z.input<typeof addStudentSchema>): Promi
     if (!batch) return { ok: false, error: "That batch no longer exists." };
 
     const phoneE164 = toE164(d.phone);
-    const [existing] = await db
-      .select({ id: inquiries.id, ref: inquiries.ref })
+    // Families often share one phone, so the phone number alone doesn't identify the student:
+    // reuse an earlier enquiry only when the name matches too. Otherwise create a new enquiry
+    // (the enquiry panel still lists the other enquiries from the same number).
+    const samePhone = await db
+      .select({ id: inquiries.id, ref: inquiries.ref, name: inquiries.name, batchId: inquiries.ieltsBatchId, registration: inquiries.ieltsRegistration })
       .from(inquiries)
       .where(eq(inquiries.phoneE164, phoneE164))
       .orderBy(desc(inquiries.createdAt))
-      .limit(1);
+      .limit(20);
+    const existing = samePhone.find((e) => sameName(e.name, d.name));
+
+    if (existing?.registration === "registered" && existing.batchId === batch.id) {
+      return { ok: false, error: `${existing.name} (${existing.ref}) is already registered in “${batch.name}”.` };
+    }
+    // Never move someone out of another batch silently; that's done from their enquiry on purpose
+    if (existing?.registration === "registered" && existing.batchId && existing.batchId !== batch.id) {
+      const other = await getBatch(existing.batchId);
+      return {
+        ok: false,
+        error: `${existing.name} (${existing.ref}) is already registered in “${other?.name ?? "another batch"}”. To move them, open that enquiry and change the batch there.`,
+      };
+    }
 
     if ((await registeredCount(batch.id, existing?.id)) >= batch.seats) {
       return { ok: false, error: `“${batch.name}” is full (${batch.seats} seats). Add seats to the batch first.` };

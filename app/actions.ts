@@ -9,6 +9,7 @@ import { answerSnapshot, resolveForm, resultFor, type ShownResult } from "@/lib/
 import { getPublishedFormFresh } from "@/lib/eligibility-store";
 import { subscribe } from "@/lib/newsletter";
 import { formsPaused } from "@/lib/system";
+import { isLkPhone } from "@/lib/phone";
 
 /*
  * Public form actions. Every action runs, in order:
@@ -23,10 +24,7 @@ const HONEYPOT = "company";
 /** A fake reference for bots caught by the honeypot: they see "success", nothing is saved. */
 const fakeRef = () => `GVC-${Math.floor(1000 + Math.random() * 9000)}`;
 
-const phoneSchema = z
-  .string()
-  .trim()
-  .refine((v) => v.replace(/\D/g, "").length === 10, "phoneInvalid");
+const phoneSchema = z.string().trim().refine(isLkPhone, "phoneInvalid");
 
 /** The contact form shows "Phone call"; the database stores "Call". */
 const METHOD_FROM_LABEL: Record<(typeof contactMethods)[number], InquiryMethod> = {

@@ -12,8 +12,10 @@ const bricolage = Bricolage_Grotesque({
   display: "swap",
 });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const notoSi = Noto_Sans_Sinhala({ subsets: ["sinhala"], weight: ["400", "500", "600"], variable: "--font-noto-si", display: "swap" });
-const notoTa = Noto_Sans_Tamil({ subsets: ["tamil"], weight: ["400", "500", "600"], variable: "--font-noto-ta", display: "swap" });
+// preload: false — otherwise every (English) page downloads both fonts up front. Without the preload,
+// the browser fetches them only when Sinhala or Tamil characters actually appear (unicode-range).
+const notoSi = Noto_Sans_Sinhala({ subsets: ["sinhala"], weight: ["400", "500", "600"], variable: "--font-noto-si", display: "swap", preload: false });
+const notoTa = Noto_Sans_Tamil({ subsets: ["tamil"], weight: ["400", "500", "600"], variable: "--font-noto-ta", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://greenwayvisacenter.lk"),
