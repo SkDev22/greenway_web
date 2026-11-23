@@ -27,7 +27,7 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zod 4 ·
 | Command | What it does |
 | --- | --- |
 | `npm run typecheck` | TypeScript |
-| `npm test` | Unit tests (eligibility rules, phone numbers, hours, IELTS wording, staff session times) |
+| `npm test` | Unit tests (eligibility rules, phone numbers, hours, IELTS wording, staff session times, demo password) |
 | `npm run build` | Production build (run before every deployment) |
 
 ## Pages
@@ -66,6 +66,7 @@ Four roles (super admin, admin, consultant, content editor); permissions are in 
 - [docs/SYSTEM-GUIDE.md](docs/SYSTEM-GUIDE.md): **start here**: how everything works (deployment, database, images, staff sessions, security, email) and everything left to do before launch
 - [docs/BACKEND-PLAN.md](docs/BACKEND-PLAN.md): agreed scope, what staff can edit, roles, build order
 - [docs/BACKEND-IMPLEMENTATION.md](docs/BACKEND-IMPLEMENTATION.md): how the core backend parts were built
+- [docs/DEMO-DEPLOYMENT.md](docs/DEMO-DEPLOYMENT.md): a private, password-protected demo on free plans for the owner to try before launch (`DEMO_MODE`)
 - [docs/DEPLOYMENT-GUIDE.md](docs/DEPLOYMENT-GUIDE.md): accounts, costs, DNS, database, email, hosting, go-live checks
 - [docs/ELIGIBILITY-BUILDER-GUIDE.md](docs/ELIGIBILITY-BUILDER-GUIDE.md): staff guide to the eligibility check builder
 - [docs/LANGUAGE-IMPLEMENTATION.md](docs/LANGUAGE-IMPLEMENTATION.md): plan for Sinhala and Tamil (the site is English-only for now)

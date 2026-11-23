@@ -1,15 +1,41 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
+import { demoPasswordOk, isDemo, isDemoPublicPath } from "@/lib/demo";
 
 /*
- * Quick redirect to the login page for visitors with no session cookie.
- * This is a convenience, NOT security: it only checks that a cookie exists.
- * The real checks are requireStaff/requirePermission (pages) and assertPermission (actions).
+ * Runs before every page and API request (not static files).
+ *
+ * 1. Demo mode only (DEMO_MODE=1, docs/DEMO-DEPLOYMENT.md): ask for the demo password and tell search
+ *    engines not to index anything. On the real site this step does nothing.
+ * 2. /admin: quick redirect to the login page for visitors with no session cookie.
+ *    This is a convenience, NOT security: it only checks that a cookie exists.
+ *    The real checks are requireStaff/requirePermission (pages) and assertPermission (actions).
+ *
  * When languages are added (docs/LANGUAGE-IMPLEMENTATION.md), merge the next-intl proxy into this file.
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  if (pathname === "/admin/login" || pathname.startsWith("/admin/login/")) return NextResponse.next();
+
+  if (isDemo() && !isDemoPublicPath(pathname)) {
+    const password = process.env.DEMO_PASSWORD;
+    // Fail closed: a demo with no password set must not be open to the public
+    if (!password) return new NextResponse("Demo mode is on but DEMO_PASSWORD is not set.", { status: 503 });
+    if (!demoPasswordOk(request.headers.get("authorization"), password)) {
+      return new NextResponse("This demo site is private. Ask Greenway for the password.", {
+        status: 401,
+        headers: { "WWW-Authenticate": 'Basic realm="Greenway demo", charset="UTF-8"', "X-Robots-Tag": "noindex, nofollow" },
+      });
+    }
+  }
+
+  const res = adminGate(request, pathname, search);
+  if (isDemo()) res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return res;
+}
+
+function adminGate(request: NextRequest, pathname: string, search: string) {
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
+  if (!isAdmin || pathname === "/admin/login" || pathname.startsWith("/admin/login/")) return NextResponse.next();
   if (!getSessionCookie(request)) {
     const url = new URL("/admin/login", request.url);
     url.searchParams.set("next", pathname + search);
@@ -18,4 +44,5 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+// Everything except Next's static files (scripts, styles, optimised images) and the favicon
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };

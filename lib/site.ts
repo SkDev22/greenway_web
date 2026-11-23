@@ -1,7 +1,12 @@
 // Site-wide content. Values in [BRACKETS] are placeholders to replace with real copy.
 
-/** Public site address — used for canonical URLs, sitemap and structured data. */
-export const SITE_URL = "https://greenwayvisacenter.lk";
+import { isDemo } from "@/lib/demo";
+
+/**
+ * Public site address — used for canonical URLs, sitemap and structured data.
+ * The demo (DEMO_MODE=1) uses its own address from APP_URL instead; the real site always uses the domain.
+ */
+export const SITE_URL = ((isDemo() && process.env.APP_URL) || "https://greenwayvisacenter.lk").replace(/\/$/, "");
 
 
 export const mainNav = [

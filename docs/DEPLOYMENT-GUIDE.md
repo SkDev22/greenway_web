@@ -4,6 +4,7 @@
 **Status (19 Nov 2026):** all development phases (1–8) are built and tested locally. **Deployment is on hold** until the business email address and the paid accounts are ready.
 **Who this is for:** whoever puts the site live (the developer), and the owner who sets up the accounts. Owner-only steps are marked **[Owner]**.
 **How everything works** (deployment, database, images, staff sessions, security, email) and the full to-do list: [SYSTEM-GUIDE.md](SYSTEM-GUIDE.md).
+**Demo first?** A private copy for the owner to try on free plans is set up separately: [DEMO-DEPLOYMENT.md](DEMO-DEPLOYMENT.md). The real deployment below is a new setup: **never set `DEMO_MODE` or `DEMO_PASSWORD` here**, and don't reuse the demo's database or secrets.
 
 Prices below are approximate and change often. Check each provider's pricing page before signing up.
 
