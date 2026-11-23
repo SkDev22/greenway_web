@@ -198,6 +198,7 @@ The console sign-in runs Cloudflare Turnstile invisibly. If it fails, the messag
 | `(VERIFICATION_FAILED: check TURNSTILE_SECRET_KEY)` | The secret key is wrong, or belongs to a different widget | Copy the **Secret key** again into `TURNSTILE_SECRET_KEY`, then Redeploy |
 | Another `Cloudflare error …` | Cloudflare couldn't check the browser (privacy extensions, an old browser) | Refresh; try another browser or turn off ad blockers for the site |
 | "still running" | You pressed Sign in within a second of opening the page | Wait a moment and press again |
+| `(INVALID_ORIGIN …)` | The address in the browser isn't `BETTER_AUTH_URL`: a per-deployment link, or the variable was changed without redeploying | Use the main address. Check `BETTER_AUTH_URL` and `APP_URL` match it exactly (`https://…`, no trailing `/`), then **Redeploy** |
 
 ## Keeping the demo up to date
 

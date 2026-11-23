@@ -18,6 +18,10 @@ type ErrorLike = { status?: number; message?: string; code?: string } | null | u
 
 function signInMessage(error: ErrorLike) {
   if (error?.status === 429) return "Too many attempts. Please wait a minute and try again.";
+  // The address in the browser isn't the one in BETTER_AUTH_URL (e.g. a per-deployment vercel.app link, or the
+  // variable was changed without redeploying). Not the person's fault, so don't blame their password.
+  if (/ORIGIN/.test(error?.code ?? "") || /origin/i.test(error?.message ?? ""))
+    return "Sign-in isn't allowed from this web address. Open the site's main address and try again. If you're already on it, tell your admin. (INVALID_ORIGIN: check BETTER_AUTH_URL, then redeploy)";
   // Bot check (Turnstile) refused by the server. The code in brackets tells the admin what to fix (docs/DEPLOYMENT-GUIDE.md, Troubleshooting).
   if (error?.code === "MISSING_RESPONSE") return "The security check didn't finish. Refresh the page and try again. (MISSING_RESPONSE)";
   if (error?.code === "VERIFICATION_FAILED")
