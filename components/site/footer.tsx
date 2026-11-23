@@ -52,7 +52,9 @@ export async function Footer() {
   return (
     <footer className="bg-deep text-on-deep-muted">
       <div className="container-page pt-9 pb-[120px] md:pt-16 md:pb-8">
-        <div className="grid grid-cols-1 gap-0 md:grid-cols-2 md:gap-10 min-[1100px]:grid-cols-4">
+        {/* Desktop: contact and newsletter columns get more room than the link lists, so the
+            "Part of Greenway Group" badge and the email field don't get squeezed */}
+        <div className="grid grid-cols-1 gap-0 md:grid-cols-2 md:gap-10 desk:grid-cols-[1.25fr_0.8fr_1fr_1.25fr]">
           <div className="mb-[22px] flex flex-col gap-3.5 md:mb-0">
             <strong className="font-display text-[22px] text-white">{contact.name}</strong>
             <p className="text-sm leading-relaxed">
@@ -72,7 +74,7 @@ export async function Footer() {
               <br />
               <a href={`mailto:${contact.email}`} className="text-gold-light hover:text-white">{contact.email}</a>
             </p>
-            <span className="self-start rounded-full border border-gold-light/50 px-3 py-1.5 text-[11px] tracking-[.1em] text-gold-light uppercase md:text-xs">
+            <span className="self-start rounded-full border border-gold-light/50 px-3 py-1.5 text-[11px] tracking-[.08em] text-gold-light uppercase md:text-xs desk:whitespace-nowrap">
               Part of Greenway Group · {contact.heritageYears}+ years
             </span>
           </div>

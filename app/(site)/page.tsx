@@ -130,7 +130,7 @@ async function Hero() {
         </span>
         <span>
           <strong className="block text-deep">Free consultations, always</strong>
-          <span className="text-[#4A5A52]">In office or online · Mon–Sat</span>
+          <span className="text-[#4A5A52]">In office or online{contact.openDays && ` · ${contact.openDays}`}</span>
         </span>
       </div>
       </Reveal>
@@ -144,10 +144,10 @@ async function QuickPaths() {
     <section aria-labelledby="path-h" className="container-page relative -mt-12 pb-10 md:-mt-14 md:pb-[72px]">
       <Reveal immediate delay={0.5} y={32} className="rounded-xl border border-white/8 bg-deep p-5 text-white shadow-float md:rounded-2xl md:p-7">
         <h2 id="path-h" className="mb-3.5 font-display text-[22px] font-semibold md:mb-[18px] md:text-2xl">I want to…</h2>
-        {/* Tablet/small desktop: 6-col grid → 3 cards on top, 2 wider below (rows fill edge to edge). ≥1100px: one row of 5. */}
-        <Stagger immediate delay={0.7} stagger={0.07} className="grid grid-cols-1 gap-2 md:grid-cols-6 md:gap-4 min-[1100px]:grid-cols-5">
+        {/* Tablet/small desktop: 6-col grid → 3 cards on top, 2 wider below (rows fill edge to edge). desk (≥1100px): one row of 5. */}
+        <Stagger immediate delay={0.7} stagger={0.07} className="grid grid-cols-1 gap-2 md:grid-cols-6 md:gap-4 desk:grid-cols-5">
           {quickPaths.map((p, i) => (
-            <StaggerItem key={p.n} className={cn("min-[1100px]:col-span-1", i < 3 ? "md:col-span-2" : "md:col-span-3")}>
+            <StaggerItem key={p.n} className={cn("desk:col-span-1", i < 3 ? "md:col-span-2" : "md:col-span-3")}>
             <Link
               href={p.href}
               className={cn(
@@ -155,7 +155,8 @@ async function QuickPaths() {
                 cardLift,
               )}
             >
-              <span className="hidden size-10 shrink-0 items-center justify-center rounded-md bg-gold-light/16 font-display text-[15px] text-gold-light md:inline-flex">{p.n}</span>
+              {/* Number badge hidden from 1100px to 1280px, where five cards in a row are too narrow for it */}
+              <span className="hidden size-10 shrink-0 items-center justify-center rounded-md bg-gold-light/16 font-display text-[15px] text-gold-light md:inline-flex desk:hidden xl:inline-flex">{p.n}</span>
               <span className="flex flex-col">
                 <span>{p.title}</span>
                 <span className="hidden text-[13px] font-normal text-on-deep-soft md:inline">{p.n === "05" ? ieltsMenuLabel(ielts) : p.sub}</span>
@@ -177,7 +178,7 @@ function VisaCategories() {
         <SectionHeading id="cat-h" eyebrow="Visa services" title="Visa categories we handle" mobileTitle="Visa categories" />
         <Link href="/services" className="hidden min-h-11 items-center font-semibold md:inline-flex">All services →</Link>
       </div>
-      <Stagger className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4 min-[1100px]:grid-cols-5">
+      <Stagger className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4 desk:grid-cols-5">
         {visaCategories.map((c) => {
           const Icon = categoryIcons[c.icon];
           return (
@@ -212,7 +213,7 @@ function HowItWorks() {
   return (
     <section aria-labelledby="how-h" className="container-page pb-10 md:pb-[88px]">
       <SectionHeading id="how-h" eyebrow="How it works" title="Five clear steps, one team beside you" mobileTitle="How it works" className="mb-5 md:mb-10" />
-      <Stagger as="ol" stagger={0.12} className="grid grid-cols-1 md:grid-cols-3 md:gap-4 min-[1100px]:grid-cols-5">
+      <Stagger as="ol" stagger={0.12} className="grid grid-cols-1 md:grid-cols-3 md:gap-4 desk:grid-cols-5">
         {steps.map((s, i) => (
           <StaggerItem as="li" key={s.title} className="flex gap-3.5 md:flex-col md:gap-3 md:pt-1">
             <div className="flex flex-col items-center md:flex-row md:gap-2.5">

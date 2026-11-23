@@ -164,7 +164,7 @@ export default async function ArticlePage({ params }: Props) {
                 <ClipboardCheckIcon size={22} />
               </span>
               <h2 className="font-display text-xl font-semibold">Free eligibility check</h2>
-              <p className="text-sm text-on-deep-muted">Seven quick questions. A consultant follows up with your options.</p>
+              <p className="text-sm text-on-deep-muted">A few quick questions. A consultant follows up with your options.</p>
               <Link href="/eligibility" className={cn(buttonVariants({ variant: "gold", size: "md", block: true }), "mt-1")}>
                 Start free check <ArrowRightIcon size={18} />
               </Link>

@@ -7,8 +7,14 @@ export async function QuickContact() {
   const contact = await getContact();
   return (
     <>
-      <div className="fixed right-6 bottom-6 z-30 hidden items-center gap-2.5 md:flex">
-        <span id="wa-tip" role="tooltip" className="rounded-[10px] bg-ink px-3 py-2 text-[13px] text-white">
+      {/* The label is a real tooltip: it shows on hover or keyboard focus only. Always visible, this fixed
+          pill sat on top of page content on screens narrower than ~1800px (e.g. the About facts card). */}
+      <div className="group fixed right-6 bottom-6 z-30 hidden items-center gap-2.5 md:flex">
+        <span
+          id="wa-tip"
+          role="tooltip"
+          className="pointer-events-none translate-x-1 rounded-[10px] bg-ink px-3 py-2 text-[13px] text-white opacity-0 transition-[opacity,transform] duration-200 group-focus-within:translate-x-0 group-focus-within:opacity-100 group-hover:translate-x-0 group-hover:opacity-100"
+        >
           Chat with a consultant
         </span>
         <a

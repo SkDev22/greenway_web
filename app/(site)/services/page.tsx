@@ -37,20 +37,24 @@ export default function ServicesPage() {
       </PageHero>
 
       <div className="container-page flex flex-col gap-14 py-14 md:gap-[72px] md:py-[88px]">
-        {servicesByGroup()
-          .filter((g) => g.items.length)
-          .map((g) => (
-            <section key={g.group} id={g.group} aria-labelledby={`${g.group}-h`} className="scroll-mt-28">
-              <SectionHeading id={`${g.group}-h`} title={g.label} className="mb-6 md:mb-8" />
-              <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-                {g.items.map((s) => (
-                  <StaggerItem key={s.slug}>
-                    <ServiceCard service={s} />
-                  </StaggerItem>
-                ))}
-              </Stagger>
-            </section>
-          ))}
+        {/* Desktop: the three groups side by side, each with its cards stacked (groups have only 1–2
+            services, so a full-width row per group left most of the screen empty) */}
+        <div className="grid grid-cols-1 gap-14 md:gap-[72px] lg:grid-cols-3 lg:gap-6">
+          {servicesByGroup()
+            .filter((g) => g.items.length)
+            .map((g) => (
+              <section key={g.group} id={g.group} aria-labelledby={`${g.group}-h`} className="scroll-mt-28">
+                <SectionHeading id={`${g.group}-h`} title={g.label} className="mb-6 md:mb-8 lg:mb-6" />
+                <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-5">
+                  {g.items.map((s) => (
+                    <StaggerItem key={s.slug}>
+                      <ServiceCard service={s} />
+                    </StaggerItem>
+                  ))}
+                </Stagger>
+              </section>
+            ))}
+        </div>
         <ConsultCta />
       </div>
     </>

@@ -48,9 +48,10 @@ export default async function NotFound() {
           </Link>
         </div>
         <nav aria-label="Popular pages" className="mt-12 w-full max-w-180">
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Flex rather than grid so an incomplete last row is centred under the centred page content */}
+          <ul className="flex flex-wrap justify-center gap-3">
             {suggestions.map((s) => (
-              <li key={s.href}>
+              <li key={s.href} className="w-full sm:w-[calc(50%-6px)] lg:w-[calc(33.333%-8px)]">
                 <Link
                   href={s.href}
                   className="flex min-h-14 items-center justify-between gap-3 rounded-[14px] border border-border bg-surface px-4 font-semibold text-heading no-underline hover:border-primary hover:text-heading"

@@ -143,7 +143,7 @@ export function EligibilityFlow({ form, version, preview = false, initialAnswers
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-[1180px] flex-1 flex-col sm:px-4 md:grid md:px-6 md:grid-cols-[300px_minmax(0,1fr)] md:items-start md:gap-8 md:py-10 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-10">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col sm:px-4 md:grid md:px-6 md:grid-cols-[300px_minmax(0,1fr)] md:items-start md:gap-8 md:py-10 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-10">
         {/* Left: overview + step list (tablet/desktop) */}
         <aside aria-label="Your progress" className="relative hidden overflow-hidden rounded-3xl bg-deep p-8 text-white md:sticky md:top-10 md:block">
           <div aria-hidden="true" className="absolute -top-20 -right-20 size-56 rounded-full border border-white/10" />
@@ -153,7 +153,8 @@ export function EligibilityFlow({ form, version, preview = false, initialAnswers
           </span>
           <h1 className="mt-4 font-display text-[30px] leading-[1.1] font-bold">Check your visa eligibility</h1>
           <p className="mt-3 text-sm leading-relaxed text-on-deep-muted">
-            {questions.length} quick questions. No documents needed. A consultant follows up with your options.
+            {/* Not a count: the number of questions depends on the answers (it was "1 quick questions" before choosing a goal) */}
+            A few quick questions. No documents needed. A consultant follows up with your options.
           </p>
 
           <ol className="mt-7 flex flex-col">

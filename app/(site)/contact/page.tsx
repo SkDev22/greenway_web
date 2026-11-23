@@ -31,7 +31,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const { service } = await searchParams;
 
   const cards = [
-    { href: "#map", Icon: MapPinIcon, k: "Address", v: contact.address.replace("No. ", "No ") },
+    { href: "#map", Icon: MapPinIcon, k: "Address", v: contact.address },
     { href: contact.phoneHref, Icon: PhoneIcon, k: "Phone", v: contact.phoneDisplay },
     { href: `mailto:${contact.email}`, Icon: MailIcon, k: "Email", v: contact.email },
   ];
@@ -52,13 +52,14 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <p className="mb-9 max-w-[720px] text-lg text-pretty text-muted">Visit, call or message us. Most enquiries get a reply within one working day.</p>
       </Reveal>
 
-      <Stagger immediate delay={0.15} className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1000px]:grid-cols-4">
+      <Stagger immediate delay={0.15} className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 wide:grid-cols-4">
         {cards.map(({ href, Icon, k, v }) => (
           <StaggerItem key={k}>
           <a href={href} className="flex h-full flex-col gap-2 rounded-[18px] border border-border bg-surface p-5 text-foreground no-underline transition-[transform,box-shadow,border-color] duration-200 hover:border-primary hover:text-foreground hover:shadow-card motion-safe:hover:-translate-y-1">
             <span className="inline-flex size-11 items-center justify-center rounded-md bg-mint text-primary"><Icon size={22} /></span>
             <strong className="text-[13px] tracking-[.06em] text-muted uppercase">{k}</strong>
-            <span className="text-base font-semibold break-all text-heading">{v}</span>
+            {/* Break inside a word only when it can't fit at all (long email addresses on phones), never "Kurunegal|a" */}
+            <span className="text-base font-semibold [overflow-wrap:anywhere] text-heading">{v}</span>
           </a>
           </StaggerItem>
         ))}
@@ -75,7 +76,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         </StaggerItem>
       </Stagger>
 
-      <div className="grid grid-cols-1 items-start gap-8 min-[1000px]:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
+      <div className="grid grid-cols-1 items-start gap-8 wide:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
         <Reveal as="section" delay={0.1} y={32} className="rounded-2xl border border-border bg-surface p-5 md:p-8">
           <ContactForm defaultService={service} ieltsBatches={ieltsBatches} />
         </Reveal>
@@ -84,7 +85,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           <div className="flex flex-col gap-3 rounded-2xl bg-cream p-6">
             <h2 className="font-display text-[22px] text-heading">Prefer to chat?</h2>
             <p className="text-[15px] text-cream-foreground">
-              Most families reach us on WhatsApp. Send a message to {contact.whatsappDisplay} and a consultant replies during office hours.
+              Most families reach us on WhatsApp. Send a message to <span className="whitespace-nowrap">{contact.whatsappDisplay}</span> and a consultant replies during office hours.
             </p>
             <a href={contact.whatsappHref} className={buttonVariants({ variant: "whatsapp", size: "cta", block: true })}>
               <WhatsAppIcon size={20} />

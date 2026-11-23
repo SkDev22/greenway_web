@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatDay, ieltsHeadline, ieltsMenuLabel, seatsText, type PublicBatch } from "@/lib/ielts";
 import { isLkPhone, toE164 } from "@/lib/phone";
-import { deriveContact, formatHours, lkDigits, openingHoursSpecification, SETTINGS_DEFAULTS } from "@/lib/settings/schema";
+import { deriveContact, formatCommonTimes, formatHours, formatOpenDays, lkDigits, openingHoursSpecification, SETTINGS_DEFAULTS } from "@/lib/settings/schema";
 
 describe("phone numbers", () => {
   it("normalises Sri Lankan numbers to +94", () => {
@@ -23,6 +23,16 @@ describe("opening hours", () => {
     const halfSat = structuredClone(SETTINGS_DEFAULTS.hours);
     halfSat.days.sat.to = "13:00";
     expect(formatHours(halfSat)).toBe("Mon–Fri, 8:00 AM – 5:00 PM · Sat, 8:00 AM – 1:00 PM");
+  });
+
+  it("summarises open days and common times", () => {
+    expect(formatOpenDays(SETTINGS_DEFAULTS.hours)).toBe("Mon–Sat");
+    expect(formatCommonTimes(SETTINGS_DEFAULTS.hours)).toBe("8:00 AM – 5:00 PM");
+    const varied = structuredClone(SETTINGS_DEFAULTS.hours);
+    varied.days.sat.to = "13:00";
+    varied.days.wed.open = false;
+    expect(formatOpenDays(varied)).toBe("Mon–Tue · Thu–Sat");
+    expect(formatCommonTimes(varied)).toBeNull();
   });
 
   it("produces Google opening-hours data", () => {

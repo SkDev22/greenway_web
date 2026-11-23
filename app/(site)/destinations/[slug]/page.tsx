@@ -12,7 +12,7 @@ import { ArrowRightIcon, CheckIcon } from "@/components/icons";
 import { destinationTitle, getDestination, studyChecks, travelChecks } from "@/lib/destinations";
 import { services } from "@/lib/services";
 import { destinations, steps, travelSteps } from "@/lib/site";
-import { cn } from "@/lib/utils";
+import { cardGridCols, cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -86,7 +86,7 @@ export default async function DestinationPage({ params }: Props) {
                 {g.title}
               </h2>
             </Reveal>
-            <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+            <Stagger className={cn("grid grid-cols-1 gap-4 lg:gap-5", cardGridCols(g.items.length))}>
               {g.items.map((h) => (
                 <StaggerItem key={h.title} className="flex h-full flex-col gap-2.5 rounded-xl border border-border bg-surface p-6">
                   <span className="inline-flex size-10 items-center justify-center rounded-md bg-cream text-gold-text">
@@ -106,7 +106,7 @@ export default async function DestinationPage({ params }: Props) {
               How we can help with {d.name}
             </h2>
           </Reveal>
-          <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          <Stagger className={cn("grid grid-cols-1 gap-4 lg:gap-5", cardGridCols(relatedServices.length))}>
             {relatedServices.map((s) => (
               <StaggerItem key={s.slug}>
                 <ServiceCard service={s} />

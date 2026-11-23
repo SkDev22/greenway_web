@@ -142,6 +142,24 @@ export function formatHours(hours: HoursSettings) {
     .join(" · ");
 }
 
+/** Open days only, grouping consecutive days whatever their hours: "Mon–Sat", "Mon–Fri · Sun", "" if none. */
+export function formatOpenDays(hours: HoursSettings) {
+  const groups: { from: Day; to: Day }[] = [];
+  for (const d of DAYS) {
+    if (!hours.days[d].open) continue;
+    const last = groups.at(-1);
+    if (last && DAYS.indexOf(last.to) === DAYS.indexOf(d) - 1) last.to = d;
+    else groups.push({ from: d, to: d });
+  }
+  return groups.map((g) => `${DAY_LABELS[g.from].short}${g.from === g.to ? "" : `–${DAY_LABELS[g.to].short}`}`).join(" · ");
+}
+
+/** "8:00 AM – 5:00 PM" when every open day has the same hours, otherwise null. */
+export function formatCommonTimes(hours: HoursSettings) {
+  const times = new Set(DAYS.filter((d) => hours.days[d].open).map((d) => `${formatTime(hours.days[d].from)} – ${formatTime(hours.days[d].to)}`));
+  return times.size === 1 ? [...times][0]! : null;
+}
+
 /** schema.org openingHoursSpecification for Google */
 export function openingHoursSpecification(hours: HoursSettings) {
   const byTime = new Map<string, string[]>();
@@ -162,6 +180,10 @@ export type ContactInfo = {
   name: string;
   address: string;
   hours: string;
+  /** Open days only, e.g. "Mon–Sat" ("" if the office has no open days) */
+  openDays: string;
+  /** e.g. "8:00 AM – 5:00 PM" if every open day has the same hours, else null */
+  openTimes: string | null;
   hoursNote: string;
   phoneDisplay: string;
   phoneHref: string;
@@ -185,6 +207,8 @@ export function deriveContact(s: Pick<SiteSettings, "contact" | "hours" | "figur
     name: "Greenway Visa Center",
     address: c.address,
     hours: formatHours(s.hours),
+    openDays: formatOpenDays(s.hours),
+    openTimes: formatCommonTimes(s.hours),
     hoursNote: s.hours.note,
     phoneDisplay: c.officePhone,
     phoneHref: `tel:+${lkDigits(c.officePhone)}`,

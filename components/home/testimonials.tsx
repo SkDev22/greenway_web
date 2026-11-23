@@ -20,10 +20,12 @@ export function Testimonials({ items: testimonials }: { items: PublicTestimonial
     return items.length > 1 ? (items[1] as HTMLElement).offsetLeft - (items[0] as HTMLElement).offsetLeft : el.clientWidth;
   };
   const go = (i: number) => track.current?.scrollTo({ left: i * step(), behavior: "smooth" });
+  // Fewer stories than fill a desktop row: centre the heading and cards instead of leaving them on the left
+  const few = testimonials.length < 3;
 
   return (
     <section aria-labelledby="t-h" className="container-page pb-10 md:pb-[88px]">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-4 md:mb-7">
+      <div className={cn("mb-4 flex flex-wrap items-end justify-between gap-4 md:mb-7", few && "md:justify-center md:text-center")}>
         <SectionHeading id="t-h" eyebrow="Success stories" title="Journeys we've helped begin" mobileTitle="Success stories" />
         {/* Desktop shows 3 at once — arrows only appear when there are more reviews to scroll to */}
         <div className={cn("hidden gap-2", testimonials.length > 3 && "md:flex")}>
@@ -50,7 +52,10 @@ export function Testimonials({ items: testimonials }: { items: PublicTestimonial
       <div
         ref={track}
         onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / Math.max(step(), 1)))}
-        className="grid snap-x snap-mandatory auto-cols-[100%] grid-flow-col gap-4 overflow-x-auto [scrollbar-width:none] md:auto-cols-[calc((100%-48px)/3)] md:gap-6 [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          "grid snap-x snap-mandatory auto-cols-[100%] grid-flow-col gap-4 overflow-x-auto [scrollbar-width:none] md:auto-cols-[calc((100%-48px)/3)] md:gap-6 [&::-webkit-scrollbar]:hidden",
+          few && "md:justify-center",
+        )}
       >
         {testimonials.map((t) => (
           <figure

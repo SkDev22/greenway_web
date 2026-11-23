@@ -74,7 +74,7 @@ export function Header({ ieltsLabel }: { ieltsLabel?: string } = {}) {
       >
         <div className="container-page flex items-center gap-2.5 py-2.5 md:gap-6 md:py-3.5">
           <Brand />
-          <nav aria-label="Main" className="ml-4 hidden gap-1 text-[15px] font-medium min-[1100px]:flex">
+          <nav aria-label="Main" className="ml-4 hidden gap-1 text-[15px] font-medium desk:flex">
             {mainNav.map((item) =>
               "mega" in item ? (
                 <div key={item.label} onMouseEnter={() => hoverOpen(item.mega)} onMouseLeave={hoverClose}>
@@ -118,7 +118,7 @@ export function Header({ ieltsLabel }: { ieltsLabel?: string } = {}) {
               aria-expanded={sheetOpen}
               aria-controls="mobile-menu"
               onClick={() => setSheetOpen(true)}
-              className="inline-flex size-11 items-center justify-center rounded-md bg-deep text-white md:size-12 md:border md:border-border-chip md:bg-surface md:text-heading min-[1100px]:hidden"
+              className="inline-flex size-11 items-center justify-center rounded-md bg-deep text-white md:size-12 md:border md:border-border-chip md:bg-surface md:text-heading desk:hidden"
             >
               <MenuIcon size={22} />
             </button>
@@ -134,7 +134,7 @@ export function Header({ ieltsLabel }: { ieltsLabel?: string } = {}) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.22, ease: EASE_OUT }}
-              className="absolute inset-x-0 top-full hidden px-6 min-[1100px]:block"
+              className="absolute inset-x-0 top-full hidden px-6 desk:block"
               onMouseEnter={() => hoverOpen(mega)}
               onMouseLeave={hoverClose}
             >

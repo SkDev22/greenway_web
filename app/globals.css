@@ -138,6 +138,13 @@
   --radius-2xl: 24px;
   --radius-3xl: 28px;
 
+  /* Extra breakpoints, in rem like the built-in ones so Tailwind orders them correctly:
+     desk = 1100px (full desktop navigation and 4–5-column grids), wide = 1000px.
+     Don't use arbitrary pixel breakpoints such as min-[1100px]: Tailwind emits them before the
+     rem-based sm/md/lg rules, so an md: class on the same element silently wins at every width. */
+  --breakpoint-wide: 62.5rem;
+  --breakpoint-desk: 68.75rem;
+
   --shadow-modal: 0 30px 60px -20px rgb(11 59 44 / 0.4);
   --shadow-float: 0 30px 60px -30px rgb(0 0 0 / 0.5);
 
@@ -177,6 +184,12 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+  }
+  /* Even out heading lines so a single word is never left alone on the last line ("…Starts / Here") */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
   body {
     background: var(--background);

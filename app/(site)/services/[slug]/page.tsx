@@ -14,7 +14,7 @@ import { getService, serviceGroupLabels, services } from "@/lib/services";
 import { destinations, steps, travelSteps } from "@/lib/site";
 import { getContact, getIeltsOverview } from "@/lib/settings";
 import { ieltsNextBatchSentence } from "@/lib/ielts";
-import { cn } from "@/lib/utils";
+import { cardGridCols, cn } from "@/lib/utils";
 
 /** Preselects the eligibility check's first answer (its "link name") */
 const ELIGIBILITY_GOAL: Record<string, string> = { "tourist-visa": "travel", "visitor-visa": "visit" };
@@ -51,6 +51,16 @@ export default async function ServicePage({ params }: Props) {
   const enquiryHref = `/contact?service=${encodeURIComponent(s.enquiry)}`;
   const dests = destinations.filter((d) => s.destinations.includes(d.slug));
   const related = services.filter((o) => o.slug !== s.slug && (o.group === s.group || o.slug === "support-services")).slice(0, 3);
+
+  // Placed next to "How it works" when there's no "What to prepare" list, otherwise below it
+  const faqBlock = (
+    <>
+      <FaqList id="service-faq-h" items={faqs} />
+      <p className="mt-6 text-sm text-muted">
+        General guidance only. Requirements change and differ by country and course. A consultant will confirm what applies to you.
+      </p>
+    </>
+  );
 
   return (
     <>
@@ -109,7 +119,7 @@ export default async function ServicePage({ params }: Props) {
             <p className="mb-2 text-[13px] font-semibold tracking-[.08em] text-primary uppercase">How we help</p>
             <h2 id="help-h" className="mb-6 font-display text-[28px] font-bold text-heading md:mb-8 md:text-[36px]">What’s included</h2>
           </Reveal>
-          <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          <Stagger className={cn("grid grid-cols-1 gap-4 lg:gap-5", cardGridCols(s.help.length))}>
             {s.help.map((h, i) => (
               <StaggerItem key={h.title} className="h-full">
                 <article id={headingId(h.title)} className="flex h-full scroll-mt-28 flex-col gap-2.5 rounded-xl border border-border bg-surface p-6 target:border-primary target:shadow-card">
@@ -138,6 +148,8 @@ export default async function ServicePage({ params }: Props) {
               ))}
             </ol>
           </Reveal>
+          {/* Without a "What to prepare" list, the FAQs fill the second column instead of leaving it empty */}
+          {!s.prepare && <Reveal delay={0.1}>{faqBlock}</Reveal>}
           {s.prepare && (
             <Reveal delay={0.1} className="flex flex-col rounded-3xl bg-background-alt p-6 md:p-8">
               <h2 className="mb-2 font-display text-[26px] font-bold text-heading md:text-[30px]">What to prepare</h2>
@@ -176,19 +188,15 @@ export default async function ServicePage({ params }: Props) {
           </section>
         )}
 
-        <div className="mx-auto w-full max-w-230">
-          <FaqList id="service-faq-h" items={faqs} />
-          <p className="mt-6 text-sm text-muted">
-            General guidance only. Requirements change and differ by country and course. A consultant will confirm what applies to you.
-          </p>
-        </div>
+        {/* Left-aligned with the other sections (was centred and indented) */}
+        {s.prepare && <div className="w-full max-w-230">{faqBlock}</div>}
 
         {related.length > 0 && (
           <section aria-labelledby="related-h">
             <Reveal y={16}>
               <h2 id="related-h" className="mb-6 font-display text-[26px] font-bold text-heading md:text-[32px]">Related services</h2>
             </Reveal>
-            <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            <Stagger className={cn("grid grid-cols-1 gap-4 lg:gap-5", cardGridCols(related.length))}>
               {related.map((r) => (
                 <StaggerItem key={r.slug}>
                   <ServiceCard service={r} />

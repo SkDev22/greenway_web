@@ -48,7 +48,8 @@ const facts = [
   { value: "{years}+", label: "years of Greenway Group heritage", Icon: StarIcon },
   { value: String(destinations.length), label: "study & travel destinations", Icon: GlobeIcon },
   { value: "Free", label: "consultations, always. In office or online", Icon: IdCardIcon },
-  { value: "Mon–Sat", label: "8:00 AM–5:00 PM in Kurunegala", Icon: ClockIcon },
+  // {days} and {times} come from Admin → Site settings → Opening hours
+  { value: "{days}", label: "{times} in Kurunegala", Icon: ClockIcon },
 ];
 
 
@@ -140,8 +141,8 @@ async function Story() {
             {facts.map(({ value, label, Icon }) => (
               <StaggerItem as="li" key={label} className="flex flex-col gap-2 rounded-[18px] border border-white/12 bg-white/6 p-5">
                 <Icon size={22} className="text-gold-light" />
-                <strong className="font-display text-[32px] leading-none">{value.replace("{years}", String(contact.heritageYears))}</strong>
-                <span className="text-sm text-on-deep-soft">{label}</span>
+                <strong className="font-display text-[32px] leading-none">{value.replace("{years}", String(contact.heritageYears)).replace("{days}", contact.openDays || "By appointment")}</strong>
+                <span className="text-sm text-on-deep-soft">{label.replace("{times}", contact.openTimes ?? "See opening hours")}</span>
               </StaggerItem>
             ))}
           </Stagger>
@@ -235,14 +236,20 @@ function Process() {
 async function Team() {
   const team = await getTeam();
   if (team.length === 0) return null;
+  // Fewer people than fill a desktop row: centre the heading and cards instead of leaving them on the left
+  const few = team.length < 4;
   return (
     <section aria-labelledby="team-h" className="container-page pb-14 md:pb-[88px]">
-      <div className="mb-8 md:mb-10">
+      <div className={cn("mb-8 md:mb-10", few && "lg:text-center")}>
         <SectionHeading id="team-h" eyebrow="Our people" title="Meet the team" />
       </div>
-      <Stagger as="ul" className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+      <Stagger as="ul" className={few ? "flex flex-wrap justify-center gap-4 lg:gap-5" : "grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5"}>
         {team.map((m) => (
-          <StaggerItem as="li" key={m.id} className="overflow-hidden rounded-xl border border-border bg-surface">
+          <StaggerItem
+            as="li"
+            key={m.id}
+            className={cn("overflow-hidden rounded-xl border border-border bg-surface", few && "w-[calc(50%-8px)] lg:w-[calc(25%-15px)]")}
+          >
             <div className="relative aspect-[4/5] bg-mint">
               {m.photo ? (
                 <Image src={mediaUrl(m.photo.id)} alt={m.photo.alt || m.name} fill sizes="(min-width: 1024px) 280px, 50vw" className="object-cover object-top" />
