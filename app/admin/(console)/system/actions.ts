@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { Resend } from "resend";
 import { logActivity } from "@/lib/audit";
 import { assertPermission, ForbiddenError } from "@/lib/auth-guard";
 import { runCleanup, type CleanupReport } from "@/lib/cleanup";
@@ -52,6 +53,36 @@ export async function cleanupNow(): Promise<SystemResult> {
     const report = await runCleanup({ actorId, via: "manual" });
     return { ok: true, message: "Clean-up finished.", report };
   });
+}
+
+/** Send a test email to the signed-in super admin, with the live Resend settings. */
+export async function sendTestEmail(): Promise<SystemResult> {
+  try {
+    const actor = await assertPermission("system.manage");
+    if (!process.env.RESEND_API_KEY) return { ok: false, error: "RESEND_API_KEY is not set, so no emails can be sent." };
+    const from = process.env.EMAIL_FROM || "Greenway Visa Center <onboarding@resend.dev>";
+    const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+      from,
+      to: actor.email,
+      subject: "Test email from the Greenway staff console",
+      text: [
+        `Hello ${actor.name},`,
+        "",
+        "This is a test from Admin → System. If you're reading it, email sending works.",
+        `Sent as: ${from}`,
+        "",
+        "Check it arrived in your inbox, not Spam. If it went to Spam, check the domain's SPF, DKIM and DMARC records in Resend.",
+      ].join("\n"),
+    });
+    // Resend's own message (e.g. "domain is not verified") is the most useful thing to show
+    if (error) return { ok: false, error: `Resend refused it: ${error.message}` };
+    await logActivity({ actorId: actor.id, action: "system.test_email", summary: `Sent a test email to ${actor.email}` });
+    return { ok: true, message: `Test email sent to ${actor.email} from ${from}. Check your inbox (and Spam).` };
+  } catch (e) {
+    if (e instanceof ForbiddenError) return { ok: false, error: e.message };
+    console.error("[system] test email failed", e);
+    return { ok: false, error: "Couldn't send it. Check Vercel's logs." };
+  }
 }
 
 /** Rebuild every public page from the latest saved data (e.g. after someone edited the database directly). */

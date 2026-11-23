@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { cleanupNow, clearSiteCache, saveSystemSettings, type SystemResult } from "@/app/admin/(console)/system/actions";
+import { cleanupNow, clearSiteCache, saveSystemSettings, sendTestEmail, type SystemResult } from "@/app/admin/(console)/system/actions";
 import { adminControl, Notice, Panel } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import type { SystemSettings } from "@/lib/system";
@@ -23,7 +23,7 @@ export function SystemControls({ initial, lastCleanup, oldOpenEnquiries }: { ini
 
   return (
     <>
-      {result && (result.ok ? <Notice tone="success">{result.message}{result.report && <> Deleted: {result.report.closedEnquiries} closed and {result.report.staleOpenEnquiries} abandoned open enquiries,{result.report.pendingSubscribers} unconfirmed and {result.report.unsubscribedSubscribers} unsubscribed newsletter sign-ups, {result.report.activityEntries} old activity entries, {result.report.unusedImages} unused images.</>}</Notice> : <Notice tone="error">{result.error}</Notice>)}
+      {result && (result.ok ? <Notice tone="success">{result.message}{result.report && <> Deleted: {result.report.closedEnquiries} closed and {result.report.staleOpenEnquiries} abandoned open enquiries, {result.report.pendingSubscribers} unconfirmed and {result.report.unsubscribedSubscribers} unsubscribed newsletter sign-ups, {result.report.activityEntries} old activity entries, {result.report.unusedImages} unused images.</>}</Notice> : <Notice tone="error">{result.error}</Notice>)}
 
       <Panel title="Data retention" description="How long personal data is kept. The Privacy Policy shows this period automatically. Confirm it with your legal adviser.">
         <div className="flex flex-col gap-4">
@@ -62,6 +62,10 @@ export function SystemControls({ initial, lastCleanup, oldOpenEnquiries }: { ini
       <div className="flex flex-wrap gap-2">
         <Button disabled={pending || !dirty} onClick={() => act(() => saveSystemSettings(v), () => setSaved(v))}>{pending ? "Saving…" : "Save retention and maintenance settings"}</Button>
       </div>
+
+      <Panel title="Email" description="Sends a test email to your own address using the live settings, so you can check delivery (and that it doesn't land in Spam) after setting up Resend.">
+        <Button variant="outline" size="sm" disabled={pending} onClick={() => act(sendTestEmail)}>Send me a test email</Button>
+      </Panel>
 
       <Panel title="Website cache" description="Pages are pre-built for speed and refresh automatically when staff save in the console. If someone changed the database directly, clear the cache so every page is rebuilt from the latest data.">
         <Button variant="outline" size="sm" disabled={pending} onClick={() => act(clearSiteCache)}>Clear website cache</Button>

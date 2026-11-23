@@ -27,7 +27,7 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zod 4 ·
 | Command | What it does |
 | --- | --- |
 | `npm run typecheck` | TypeScript |
-| `npm test` | Unit tests (eligibility rules, phone numbers, hours, IELTS wording) |
+| `npm test` | Unit tests (eligibility rules, phone numbers, hours, IELTS wording, staff session times) |
 | `npm run build` | Production build (run before every deployment) |
 
 ## Pages
@@ -63,6 +63,7 @@ Four roles (super admin, admin, consultant, content editor); permissions are in 
 
 ## Documentation
 
+- [docs/SYSTEM-GUIDE.md](docs/SYSTEM-GUIDE.md): **start here**: how everything works (deployment, database, images, staff sessions, security, email) and everything left to do before launch
 - [docs/BACKEND-PLAN.md](docs/BACKEND-PLAN.md): agreed scope, what staff can edit, roles, build order
 - [docs/BACKEND-IMPLEMENTATION.md](docs/BACKEND-IMPLEMENTATION.md): how the core backend parts were built
 - [docs/DEPLOYMENT-GUIDE.md](docs/DEPLOYMENT-GUIDE.md): accounts, costs, DNS, database, email, hosting, go-live checks

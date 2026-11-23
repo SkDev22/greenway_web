@@ -25,7 +25,10 @@ function signInMessage(error: ErrorLike) {
 
 export function LoginForm() {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"));
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  // Sent here by the console at the end of the day (components/admin/session-expiry.tsx)
+  const ended = params.get("ended") === "1";
   const [step, setStep] = useState<"password" | "code">("password");
   const [useBackup, setUseBackup] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -135,6 +138,7 @@ export function LoginForm() {
         <h1 className="font-display text-[26px] text-heading">Sign in</h1>
         <p className="mt-1 text-sm text-muted">Use the email address your admin set up for you.</p>
       </div>
+      {ended && !error && <Notice tone="info">You were signed out at the end of the day. Please sign in again.</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
       <Field label="Email" htmlFor="email">
         <input id="email" name="email" type="email" autoComplete="username" required className={inputClass} />

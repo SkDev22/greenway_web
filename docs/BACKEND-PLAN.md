@@ -250,6 +250,7 @@ Four roles:
 - Admins can't see or change super admin accounts.
 - The system always keeps at least one super admin.
 - Two-factor authentication is **required** for super admins and admins, and optional for the other roles.
+- **Staff sign in every morning:** sessions end at midnight Sri Lanka time (at most 16 hours) and aren't extended by use; open console tabs return to the login page (added 23 Nov 2026, `lib/staff-session.ts`).
 
 ---
 

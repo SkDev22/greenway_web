@@ -12,6 +12,8 @@ export type StaffUser = {
   role: Role;
   twoFactorEnabled: boolean;
   mustChangePassword: boolean;
+  /** When this sign-in ends (midnight Sri Lanka time, lib/staff-session.ts) */
+  sessionExpiresAt: Date;
 };
 
 /** The signed-in staff member, or null. Cached for the duration of one request. */
@@ -26,6 +28,7 @@ export const getStaff = cache(async (): Promise<StaffUser | null> => {
     role: u.role,
     twoFactorEnabled: Boolean(u.twoFactorEnabled),
     mustChangePassword: Boolean(u.mustChangePassword),
+    sessionExpiresAt: new Date(session.session.expiresAt),
   };
 });
 

@@ -3,6 +3,7 @@
 **Project:** Greenway Visa Center website and staff console
 **Status (19 Nov 2026):** all development phases (1–8) are built and tested locally. **Deployment is on hold** until the business email address and the paid accounts are ready.
 **Who this is for:** whoever puts the site live (the developer), and the owner who sets up the accounts. Owner-only steps are marked **[Owner]**.
+**How everything works** (deployment, database, images, staff sessions, security, email) and the full to-do list: [SYSTEM-GUIDE.md](SYSTEM-GUIDE.md).
 
 Prices below are approximate and change often. Check each provider's pricing page before signing up.
 
@@ -122,6 +123,8 @@ Development currently uses the Neon database in `.env.local`, which contains **t
 5. The production sender will be `EMAIL_FROM="Greenway Visa Center <enquiries@mail.greenwayvisacenter.lk>"`.
 
 > Until the domain is verified, Resend's test sender only delivers to the Resend account owner, so visitors would get no confirmation emails. **Don't launch before this step is done.**
+
+> **Daily limit:** Resend's free plan sends 100 emails a day. Each enquiry uses 1–2 (staff alert + confirmation), so about 50 enquiries in one day reaches it. Upgrade before a big ad campaign. After deploying, check delivery with **System → Send me a test email**.
 
 ---
 
@@ -260,7 +263,7 @@ These are content and business decisions, not code. Most are done in the console
 | Variable | Used for | Required in production |
 |---|---|---|
 | `DATABASE_URL` | Neon database (pooled) | ✅ |
-| `BETTER_AUTH_SECRET` | Signs staff sessions (changing it signs everyone out) | ✅ |
+| `BETTER_AUTH_SECRET` | Signs staff sessions and encrypts two-factor secrets. **Never change it after launch**: it signs everyone out and breaks every staff member's two-factor (each would need a 2FA reset). | ✅ |
 | `BETTER_AUTH_URL` | Site address for staff login | ✅ |
 | `APP_URL` | Links in emails | ✅ |
 | `HASH_SECRET` | Hashes IP addresses for rate limiting | ✅ |
@@ -283,7 +286,7 @@ The file `.env.example` lists them all, with comments. `.env.local` (development
 | `npm run dev` | Run the site locally at http://localhost:3000 |
 | `npm run build` | Production build (run before every deployment) |
 | `npm run typecheck` | TypeScript check |
-| `npm test` | Unit tests (eligibility rules, phone numbers, hours, IELTS wording) |
+| `npm test` | Unit tests (eligibility rules, phone numbers, hours, IELTS wording, staff session times) |
 | `npm run db:generate` | Create a migration after changing `lib/db/schema.ts` |
 | `npm run db:migrate` | Apply migrations to the database in `DATABASE_URL` |
 | `npm run db:studio` | Browse the database in your browser |

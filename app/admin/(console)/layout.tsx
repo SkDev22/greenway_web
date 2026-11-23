@@ -1,4 +1,5 @@
 import { AdminSidebar, type NavItem } from "@/components/admin/admin-sidebar";
+import { SessionExpiry } from "@/components/admin/session-expiry";
 import { pendingSetup, requireStaff } from "@/lib/auth-guard";
 import { can } from "@/lib/roles";
 
@@ -33,6 +34,7 @@ export default async function ConsoleLayout({ children }: Readonly<{ children: R
     <div className="flex min-h-dvh flex-col bg-[#F6F5F1] text-ink md:flex-row">
       <AdminSidebar nav={nav} user={{ name: staff.name, email: staff.email, role: staff.role }} setupRequired={setupRequired} />
       <main id="main" className="flex min-w-0 flex-1 flex-col gap-5 px-4 py-6 md:px-8 md:py-7">
+        <SessionExpiry expiresAt={staff.sessionExpiresAt.toISOString()} />
         {children}
       </main>
     </div>

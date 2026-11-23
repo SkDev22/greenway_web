@@ -8,6 +8,7 @@ import { defaultStatements } from "better-auth/plugins/admin/access";
 import { db, schema } from "@/lib/db";
 import { logActivity } from "@/lib/audit";
 import { checkFailedSignIns } from "@/lib/security-alerts";
+import { MAX_SESSION_HOURS, staffSessionExpiry } from "@/lib/staff-session";
 
 /*
  * Staff authentication (docs/BACKEND-PLAN.md, Phase 2).
@@ -20,6 +21,7 @@ import { checkFailedSignIns } from "@/lib/security-alerts";
  *   app/admin/(console)/staff/actions.ts, which enforce "admins can't manage admins".
  * - Two-factor (authenticator app) is required for super admins and admins (enforced in
  *   lib/auth-guard.ts).
+ * - Sessions end at midnight Sri Lanka time (lib/staff-session.ts): staff sign in every morning.
  * - Not "server-only" so the scripts/ folder can import it; only import it from server code.
  */
 
@@ -46,9 +48,11 @@ export const auth = betterAuth({
     },
   },
 
+  // Staff sign in every morning and are signed out at the end of the day (lib/staff-session.ts):
+  // each session's end is set when it's created (databaseHooks below) and is never extended.
   session: {
-    expiresIn: 60 * 60 * 24 * 7, // 7 days
-    updateAge: 60 * 60 * 24, // extend daily while in use
+    expiresIn: MAX_SESSION_HOURS * 60 * 60, // upper limit; also the cookie lifetime
+    disableSessionRefresh: true,
   },
 
   // Slows down password guessing. "database" works on serverless, where memory isn't shared.
@@ -57,6 +61,8 @@ export const auth = betterAuth({
   databaseHooks: {
     session: {
       create: {
+        // End of the working day: next midnight in Sri Lanka (or 16 hours, whichever is sooner)
+        before: async (session) => ({ data: { ...session, expiresAt: staffSessionExpiry() } }),
         after: async (session) => {
           await logActivity({
             actorId: session.userId,
