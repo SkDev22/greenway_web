@@ -342,7 +342,7 @@ export const visaCategories = [
   },
   {
     title: "Tourist Visa",
-    desc: "Holidays in Dubai, Thailand, Japan and 8 more countries.",
+    desc: "Holidays in Dubai, Thailand, Japan and many more countries.",
     icon: "plane",
     href: "/services/tourist-visa",
   },
