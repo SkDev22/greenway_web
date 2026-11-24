@@ -1,9 +1,11 @@
 import type { StaticImageData } from "next/image";
-import graduateImage from "@/public/images/ielts-graduate.png";
+// import graduateImage from "@/public/images/ielts-graduate.png";
+import graduation from "@/public/images/graduation.jpg";
+import studyImage from "@/public/images/studyImage.jpg";
 import ukImage from "@/public/images/destinations/uk-london-campus.jpg";
-import japanImage from "@/public/images/destinations/japan-mt-fuji.jpg";
-import canadaImage from "@/public/images/destinations/canada-toronto-university.jpg";
-import irelandImage from "@/public/images/destinations/ireland-trinity-college.jpg";
+import travel from "@/public/images/destinations/travel.jpg";
+import visit from "@/public/images/destinations/visit.jpg";
+import help from "@/public/images/help.jpg";
 import {
   studyDestinations,
   touristDestinations,
@@ -65,7 +67,7 @@ export const services: Service[] = [
     group: "study",
     icon: "graduation",
     short: "From university choice to visa grant, step by step.",
-    lead: "Study at a university, college or language school abroad with a clear plan — the right course, the right country and a complete, carefully checked visa application.",
+    lead: "Study at a university, college or language school abroad with a clear plan, the right course, the right country and a complete, carefully checked visa application.",
     forWho: [
       "Students who have finished O/L, A/L, a diploma or a degree",
       "Graduates planning a master’s or postgraduate qualification",
@@ -124,7 +126,7 @@ export const services: Service[] = [
     ],
     destinations: studySlugs,
     enquiry: "Student Visa",
-    image: ukImage,
+    image: graduation,
     imagePosition: "center 30%",
   },
   {
@@ -193,7 +195,7 @@ export const services: Service[] = [
     ],
     destinations: touristSlugs,
     enquiry: "Tourist Visa",
-    image: japanImage,
+    image: travel,
     imagePosition: "center 38%",
   },
   {
@@ -253,8 +255,8 @@ export const services: Service[] = [
     ],
     destinations: studySlugs,
     enquiry: "Visitor Visa",
-    image: canadaImage,
-    imagePosition: "center 25%",
+    image: visit,
+    imagePosition: "center 50%",
   },
   {
     slug: "ielts-preparation",
@@ -292,7 +294,8 @@ export const services: Service[] = [
     ],
     destinations: ["united-kingdom", "ireland", "canada", "austria", "sweden"],
     enquiry: "IELTS Preparation",
-    image: graduateImage,
+    // image: graduateImage,
+    image: studyImage,
     imagePosition: "center 20%",
   },
   {
@@ -301,7 +304,7 @@ export const services: Service[] = [
     group: "support",
     icon: "compass",
     short: "Admissions, scholarships, interviews and arrival support.",
-    lead: "Extra help at every stage of your journey — from university admissions and scholarships to interview practice and settling in after you arrive.",
+    lead: "Extra help at every stage of your journey. From university admissions and scholarships to interview practice and settling in after you arrive.",
     forWho: [
       "Students applying to universities and colleges",
       "Anyone preparing for a visa interview",
@@ -328,12 +331,13 @@ export const services: Service[] = [
     faqs: [
       {
         q: "Can I use these services on their own?",
-        a: "Yes. Talk to us about the help you need — consultations are always free.",
+        a: "Yes. Talk to us about the help you need. Consultations are always free.",
       },
     ],
     destinations: studySlugs,
     enquiry: "Student Visa",
-    image: irelandImage,
+    image: help,
+    imagePosition: "center 30%",
   },
 ];
 

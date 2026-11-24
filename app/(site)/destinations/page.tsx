@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import japanImage from "@/public/images/destinations/japan-mt-fuji.jpg";
+// import japanImage from "@/public/images/destinations/japan-mt-fuji.jpg";
+import world02 from "@/public/images/destinations/world02.jpg";
 import { PageHero } from "@/components/content/page-hero";
 import { DestinationsSection } from "@/components/home/destinations-section";
 import { ConsultCta } from "@/components/blog/consult-cta";
@@ -20,7 +21,8 @@ export default function DestinationsPage() {
     <>
       <PageHero
         id="destinations-h"
-        image={japanImage}
+        // image={japanImage}
+        image={world02}
         imagePosition="center 38%"
         crumbs={[{ label: "Destinations" }]}
         eyebrow={
