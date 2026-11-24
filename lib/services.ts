@@ -1,10 +1,14 @@
 import type { StaticImageData } from "next/image";
 import graduateImage from "@/public/images/ielts-graduate.png";
-import ukImage from "@/public/images/destinations/uk-london-campus.png";
-import japanImage from "@/public/images/destinations/japan-mt-fuji.png";
-import canadaImage from "@/public/images/destinations/canada-toronto-university.png";
-import irelandImage from "@/public/images/destinations/ireland-trinity-college.png";
-import { studyDestinations, touristDestinations, type enquiryServices } from "@/lib/site";
+import ukImage from "@/public/images/destinations/uk-london-campus.jpg";
+import japanImage from "@/public/images/destinations/japan-mt-fuji.jpg";
+import canadaImage from "@/public/images/destinations/canada-toronto-university.jpg";
+import irelandImage from "@/public/images/destinations/ireland-trinity-college.jpg";
+import {
+  studyDestinations,
+  touristDestinations,
+  type enquiryServices,
+} from "@/lib/site";
 
 /*
  * Service pages (/services/[slug]). General guidance only — have a consultant review
@@ -19,7 +23,15 @@ export const serviceGroupLabels: Record<ServiceGroup, string> = {
   support: "Support Services",
 };
 
-export type ServiceIcon = "graduation" | "family" | "school" | "send" | "flag" | "book" | "compass" | "plane";
+export type ServiceIcon =
+  | "graduation"
+  | "family"
+  | "school"
+  | "send"
+  | "flag"
+  | "book"
+  | "compass"
+  | "plane";
 
 export type Service = {
   slug: string;
@@ -60,12 +72,30 @@ export const services: Service[] = [
       "Parents who want honest advice about options and costs",
     ],
     help: [
-      { title: "Course and university selection", desc: "We match your results, budget and goals to suitable courses and institutions." },
-      { title: "Applications and offer letters", desc: "We prepare and submit your applications and follow up with institutions." },
-      { title: "Visa documentation", desc: "We tell you exactly what’s needed and review every document before submission." },
-      { title: "Financial documents", desc: "We help you present funds and sponsor documents clearly and correctly." },
-      { title: "Interview preparation", desc: "Mock interviews so you can explain your plans with confidence." },
-      { title: "Pre-departure briefing", desc: "Accommodation, travel and what to expect in your first weeks." },
+      {
+        title: "Course and university selection",
+        desc: "We match your results, budget and goals to suitable courses and institutions.",
+      },
+      {
+        title: "Applications and offer letters",
+        desc: "We prepare and submit your applications and follow up with institutions.",
+      },
+      {
+        title: "Visa documentation",
+        desc: "We tell you exactly what’s needed and review every document before submission.",
+      },
+      {
+        title: "Financial documents",
+        desc: "We help you present funds and sponsor documents clearly and correctly.",
+      },
+      {
+        title: "Interview preparation",
+        desc: "Mock interviews so you can explain your plans with confidence.",
+      },
+      {
+        title: "Pre-departure briefing",
+        desc: "Accommodation, travel and what to expect in your first weeks.",
+      },
     ],
     prepare: [
       "Passport valid for your whole course",
@@ -75,10 +105,22 @@ export const services: Service[] = [
       "Any work experience letters",
     ],
     faqs: [
-      { q: "Which countries can I study in with your help?", a: "Japan, South Korea, the United Kingdom, Ireland, Austria, Canada and Sweden." },
-      { q: "Do I need IELTS before I apply?", a: "Most English-taught courses ask for an English test, but requirements differ. Japan and South Korea also have language-school routes. We’ll confirm what your course needs." },
-      { q: "When should I start?", a: "Ideally 6–12 months before your intended intake. Starting early gives you more course and scholarship choices." },
-      { q: "Can you help with scholarships?", a: "Yes — we help you find scholarships that match your profile and prepare strong applications." },
+      {
+        q: "Which countries can I study in with your help?",
+        a: "Japan, South Korea, the United Kingdom, Ireland, Austria, Canada and Sweden.",
+      },
+      {
+        q: "Do I need IELTS before I apply?",
+        a: "Most English-taught courses ask for an English test, but requirements differ. Japan and South Korea also have language-school routes. We’ll confirm what your course needs.",
+      },
+      {
+        q: "When should I start?",
+        a: "Ideally 6–12 months before your intended intake. Starting early gives you more course and scholarship choices.",
+      },
+      {
+        q: "Can you help with scholarships?",
+        a: "Yes — we help you find scholarships that match your profile and prepare strong applications.",
+      },
     ],
     destinations: studySlugs,
     enquiry: "Student Visa",
@@ -99,12 +141,30 @@ export const services: Service[] = [
       "First-time travellers who want everything checked",
     ],
     help: [
-      { title: "Document checklist", desc: "A clear list for your destination, your job or business and who is travelling." },
-      { title: "Application forms", desc: "We complete or review every form with you, online or on paper." },
-      { title: "Financial and employment documents", desc: "Bank statements, salary letters and business documents presented clearly." },
-      { title: "Itinerary and bookings", desc: "Help preparing a travel plan and the booking details many applications ask for." },
-      { title: "Appointments and submission", desc: "Help booking visa centre or biometrics appointments where they are needed." },
-      { title: "Travel guidance", desc: "What to carry, arrival requirements and practical tips before you fly." },
+      {
+        title: "Document checklist",
+        desc: "A clear list for your destination, your job or business and who is travelling.",
+      },
+      {
+        title: "Application forms",
+        desc: "We complete or review every form with you, online or on paper.",
+      },
+      {
+        title: "Financial and employment documents",
+        desc: "Bank statements, salary letters and business documents presented clearly.",
+      },
+      {
+        title: "Itinerary and bookings",
+        desc: "Help preparing a travel plan and the booking details many applications ask for.",
+      },
+      {
+        title: "Appointments and submission",
+        desc: "Help booking visa centre or biometrics appointments where they are needed.",
+      },
+      {
+        title: "Travel guidance",
+        desc: "What to carry, arrival requirements and practical tips before you fly.",
+      },
     ],
     prepare: [
       "Passport valid for at least six months beyond your trip",
@@ -114,10 +174,22 @@ export const services: Service[] = [
       "Your planned travel dates and where you will stay",
     ],
     faqs: [
-      { q: "Which countries do you handle tourist visas for?", a: "Dubai (UAE), Malaysia, India, Vietnam, China, Japan, Thailand, Turkey, Egypt, South Korea and the Philippines." },
-      { q: "How early should I apply?", a: "It depends on the country and the season. Some visas take a few days, others several weeks — talk to us as soon as you have rough dates." },
-      { q: "Can you handle a visa for my whole family or group?", a: "Yes. We prepare applications for families and groups together, so everyone’s documents match." },
-      { q: "Can I work on a tourist visa?", a: "No — tourist visas are for holidays and short visits. We’ll advise on the right visa if your plans are different." },
+      {
+        q: "Which countries do you handle tourist visas for?",
+        a: "Dubai (UAE), Malaysia, India, Vietnam, China, Japan, Thailand, Turkey, Egypt, South Korea and the Philippines.",
+      },
+      {
+        q: "How early should I apply?",
+        a: "It depends on the country and the season. Some visas take a few days, others several weeks — talk to us as soon as you have rough dates.",
+      },
+      {
+        q: "Can you handle a visa for my whole family or group?",
+        a: "Yes. We prepare applications for families and groups together, so everyone’s documents match.",
+      },
+      {
+        q: "Can I work on a tourist visa?",
+        a: "No — tourist visas are for holidays and short visits. We’ll advise on the right visa if your plans are different.",
+      },
     ],
     destinations: touristSlugs,
     enquiry: "Tourist Visa",
@@ -131,19 +203,53 @@ export const services: Service[] = [
     icon: "family",
     short: "Visit family or friends overseas, with documents done right.",
     lead: "Visiting a son or daughter studying abroad, attending a graduation or seeing relatives overseas? We help you prepare a clear, well-documented visitor visa application.",
-    forWho: ["Parents visiting children who study or work abroad", "Relatives and friends invited by someone overseas", "Families attending graduations, weddings and special events"],
-    help: [
-      { title: "Visitor visa application", desc: "Forms completed or reviewed with you, with nothing left out." },
-      { title: "Invitation and sponsor documents", desc: "We explain what your family member abroad needs to send you." },
-      { title: "Financial documents", desc: "Bank statements and income documents presented clearly." },
-      { title: "Appointment booking", desc: "Help booking visa centre or biometrics appointments where required." },
-      { title: "Travel guidance", desc: "What to carry, arrival requirements and practical tips before you fly." },
+    forWho: [
+      "Parents visiting children who study or work abroad",
+      "Relatives and friends invited by someone overseas",
+      "Families attending graduations, weddings and special events",
     ],
-    prepare: ["Valid passport", "Invitation letter from your family member or friend", "Their visa or residence details abroad", "Bank statements and employment or business documents", "Travel dates and where you will stay"],
+    help: [
+      {
+        title: "Visitor visa application",
+        desc: "Forms completed or reviewed with you, with nothing left out.",
+      },
+      {
+        title: "Invitation and sponsor documents",
+        desc: "We explain what your family member abroad needs to send you.",
+      },
+      {
+        title: "Financial documents",
+        desc: "Bank statements and income documents presented clearly.",
+      },
+      {
+        title: "Appointment booking",
+        desc: "Help booking visa centre or biometrics appointments where required.",
+      },
+      {
+        title: "Travel guidance",
+        desc: "What to carry, arrival requirements and practical tips before you fly.",
+      },
+    ],
+    prepare: [
+      "Valid passport",
+      "Invitation letter from your family member or friend",
+      "Their visa or residence details abroad",
+      "Bank statements and employment or business documents",
+      "Travel dates and where you will stay",
+    ],
     faqs: [
-      { q: "How early should I apply?", a: "Processing times vary by country and season. Talk to us a few months before you plan to travel." },
-      { q: "Does a visitor visa let me work or study?", a: "Generally no — visitor visas are for short visits. We’ll advise on the right visa for your purpose." },
-      { q: "Which countries do you cover?", a: "We most often help parents visit students in the UK, Ireland, Canada, Japan, South Korea, Austria and Sweden. Ask us about other countries." },
+      {
+        q: "How early should I apply?",
+        a: "Processing times vary by country and season. Talk to us a few months before you plan to travel.",
+      },
+      {
+        q: "Does a visitor visa let me work or study?",
+        a: "Generally no — visitor visas are for short visits. We’ll advise on the right visa for your purpose.",
+      },
+      {
+        q: "Which countries do you cover?",
+        a: "We most often help parents visit students in the UK, Ireland, Canada, Japan, South Korea, Austria and Sweden. Ask us about other countries.",
+      },
     ],
     destinations: studySlugs,
     enquiry: "Visitor Visa",
@@ -157,19 +263,32 @@ export const services: Service[] = [
     icon: "book",
     short: "Professional trainers, mock exams and small classes.",
     lead: "Prepare for IELTS with professional trainers, full mock exams and individual feedback, in small classes so every student gets attention.",
-    forWho: ["Students applying to study abroad", "Professionals who need an English test score", "Anyone who needs IELTS Academic or General Training"],
+    forWho: [
+      "Students applying to study abroad",
+      "Professionals who need an English test score",
+      "Anyone who needs IELTS Academic or General Training",
+    ],
     help: [
       { title: "Listening", desc: "Accent practice and timed tasks." },
       { title: "Reading", desc: "Skimming, scanning and every question type." },
       { title: "Writing", desc: "Task 1 and Task 2 with marked feedback." },
       { title: "Speaking", desc: "One-to-one mock interviews with a trainer." },
-      { title: "Mock exams", desc: "Full practice tests under exam conditions, with individual feedback." },
-      { title: "Weekday and weekend classes", desc: "Choose a schedule that fits around school, university or work." },
+      {
+        title: "Mock exams",
+        desc: "Full practice tests under exam conditions, with individual feedback.",
+      },
+      {
+        title: "Weekday and weekend classes",
+        desc: "Choose a schedule that fits around school, university or work.",
+      },
     ],
     faqs: [
       // "{{ielts-next-batch}}" is replaced with the live answer from Admin → IELTS batches
       { q: "When does the next batch start?", a: "{{ielts-next-batch}}" },
-      { q: "Academic or General Training?", a: "Academic is usually for university study; General Training is often for work. We’ll confirm which you need." },
+      {
+        q: "Academic or General Training?",
+        a: "Academic is usually for university study; General Training is often for work. We’ll confirm which you need.",
+      },
     ],
     destinations: ["united-kingdom", "ireland", "canada", "austria", "sweden"],
     enquiry: "IELTS Preparation",
@@ -183,15 +302,34 @@ export const services: Service[] = [
     icon: "compass",
     short: "Admissions, scholarships, interviews and arrival support.",
     lead: "Extra help at every stage of your journey — from university admissions and scholarships to interview practice and settling in after you arrive.",
-    forWho: ["Students applying to universities and colleges", "Anyone preparing for a visa interview", "Students and families getting ready to travel"],
+    forWho: [
+      "Students applying to universities and colleges",
+      "Anyone preparing for a visa interview",
+      "Students and families getting ready to travel",
+    ],
     help: [
-      { title: "Admission assistance", desc: "Course shortlists, applications and offer letters, managed with you." },
-      { title: "Scholarship guidance", desc: "Finding awards that match your profile and writing strong applications." },
-      { title: "Interview preparation", desc: "Mock interviews and feedback so you walk in confident." },
-      { title: "Pre-departure and arrival", desc: "Briefings on travel, accommodation and your first weeks abroad." },
+      {
+        title: "Admission assistance",
+        desc: "Course shortlists, applications and offer letters, managed with you.",
+      },
+      {
+        title: "Scholarship guidance",
+        desc: "Finding awards that match your profile and writing strong applications.",
+      },
+      {
+        title: "Interview preparation",
+        desc: "Mock interviews and feedback so you walk in confident.",
+      },
+      {
+        title: "Pre-departure and arrival",
+        desc: "Briefings on travel, accommodation and your first weeks abroad.",
+      },
     ],
     faqs: [
-      { q: "Can I use these services on their own?", a: "Yes. Talk to us about the help you need — consultations are always free." },
+      {
+        q: "Can I use these services on their own?",
+        a: "Yes. Talk to us about the help you need — consultations are always free.",
+      },
     ],
     destinations: studySlugs,
     enquiry: "Student Visa",
@@ -203,7 +341,11 @@ export function getService(slug: string): Service | undefined {
   return services.find((s) => s.slug === slug);
 }
 
-export function servicesByGroup(): { group: ServiceGroup; label: string; items: Service[] }[] {
+export function servicesByGroup(): {
+  group: ServiceGroup;
+  label: string;
+  items: Service[];
+}[] {
   return (Object.keys(serviceGroupLabels) as ServiceGroup[]).map((group) => ({
     group,
     label: serviceGroupLabels[group],
