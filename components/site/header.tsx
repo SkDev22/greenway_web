@@ -227,18 +227,29 @@ function DestinationsMega() {
   );
 }
 
-/** Stand-in for SVG flag icons (e.g. the flag-icons set). */
+/** Flag file in public/images/flags (ISO 3166 codes, lowercase). Our "UK" is "gb" there. */
+const flagFile = (code: string) => (code === "UK" ? "gb" : code.toLowerCase());
+
+/**
+ * A destination's flag. Decorative (the country name is always next to it), so screen readers skip it.
+ * The flags are 40×30 PNGs: a plain <img> is enough, so they don't go through the image optimiser.
+ */
 export function FlagChip({ code, large = false }: { code: string; large?: boolean }) {
   return (
-    <span
-      aria-hidden="true"
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/images/flags/${flagFile(code)}.png`}
+      alt=""
+      width={40}
+      height={30}
+      loading="lazy"
+      decoding="async"
       className={cn(
-        "inline-flex shrink-0 items-center justify-center bg-deep font-bold tracking-[.04em] text-gold-light",
-        large ? "h-[30px] w-[42px] rounded-[6px] text-xs" : "h-[26px] w-9 rounded-[5px] text-[11px]",
+        // the ring keeps mostly-white flags (Japan, Austria…) visible on white cards
+        "shrink-0 object-cover shadow-[0_0_0_1px_rgb(0_0_0/0.12)]",
+        large ? "h-[30px] w-10 rounded-[6px]" : "h-[24px] w-8 rounded-[5px]",
       )}
-    >
-      {code}
-    </span>
+    />
   );
 }
 
