@@ -50,11 +50,40 @@ function Logo({ company, className, sizes }: { company: GroupCompany; className?
   );
 }
 
+/**
+ * Faint, tilted pattern of the company logos behind the hero. Decorative only: grey, mostly transparent,
+ * and darker on the text side so the headline stays easy to read.
+ */
+function LogoBackdrop() {
+  const logos = groupCompanies.filter((c) => c.logo);
+  const cols = 9;
+  const rows = 6;
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div
+        className="absolute top-1/2 left-1/2 grid w-[1500px] -translate-x-1/2 -translate-y-1/2 -rotate-12 gap-5 opacity-[.13] grayscale md:w-[1900px] md:gap-7"
+        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+      >
+        {Array.from({ length: cols * rows }, (_, i) => {
+          // Shift each row so the same logo never sits next to or directly under itself
+          const row = Math.floor(i / cols);
+          const c = logos[(i + row * 2) % logos.length];
+          return (
+            <span key={i} className="relative aspect-square overflow-hidden rounded-[22px]">
+              <Image src={c.logo!} alt="" fill sizes="200px" className="object-cover" />
+            </span>
+          );
+        })}
+      </div>
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_40_30/0.65)_0%,rgb(8_40_30/0.8)_100%)] lg:bg-[linear-gradient(90deg,rgb(8_40_30/0.9)_0%,rgb(8_40_30/0.7)_50%,rgb(8_40_30/0.35)_100%)]" />
+    </div>
+  );
+}
+
 function Hero() {
   return (
     <section aria-labelledby="group-h" className="relative overflow-hidden bg-deep text-white">
-      <div aria-hidden="true" className="absolute -top-40 -right-40 size-[520px] rounded-full border border-white/8" />
-      <div aria-hidden="true" className="absolute -bottom-56 left-1/4 size-[420px] rounded-full border border-white/5" />
+      <LogoBackdrop />
       <div className="container-page relative grid grid-cols-1 items-center gap-10 pt-16 pb-12 md:pt-24 md:pb-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] lg:gap-16">
         <div>
           <nav aria-label="Breadcrumb" className="mb-6 text-sm">
