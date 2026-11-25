@@ -6,3 +6,6 @@ build
 next-env.d.ts
 .env*.local
 .DS_Store
+
+# Full-size original videos, kept for re-encoding with scripts/encode-destination-videos.mjs. Never deployed.
+media-originals/

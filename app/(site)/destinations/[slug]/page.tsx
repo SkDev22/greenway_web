@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { PageHero } from "@/components/content/page-hero";
 import { ServiceCard } from "@/components/content/service-card";
 import { ConsultCta } from "@/components/blog/consult-cta";
+import { DestinationVideo } from "@/components/content/destination-video";
+import { destinationVideos } from "@/lib/destination-videos";
 import { FlagChip } from "@/components/site/header";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/motion";
 import { buttonVariants } from "@/components/ui/button";
@@ -56,6 +58,7 @@ export default async function DestinationPage({ params }: Props) {
     .slice(0, 7);
   const goal = isStudy ? "study" : "travel";
   const enquiry = isStudy ? "Student Visa" : "Tourist Visa";
+  const video = destinationVideos[d.slug];
 
   return (
     <>
@@ -99,6 +102,12 @@ export default async function DestinationPage({ params }: Props) {
             </Stagger>
           </section>
         ))}
+
+        {video && (
+          <Reveal y={24}>
+            <DestinationVideo slug={d.slug} name={d.name} caption={video.caption} />
+          </Reveal>
+        )}
 
         <section aria-labelledby="dest-services-h">
           <Reveal y={16}>
