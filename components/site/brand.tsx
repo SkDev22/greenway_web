@@ -26,6 +26,7 @@ export function Brand({
         fill
         sizes=""
         // placeholder="blur"
+        
         className=""
         style={{}}
       /> */}
