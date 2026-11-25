@@ -202,6 +202,11 @@ async function Story() {
               and the right visa with every document prepared and reviewed with
               you before it is submitted.
             </p>
+            <p>
+              <Link href="/group" className="inline-flex min-h-11 items-center gap-2 font-semibold">
+                Meet the companies of Greenway Group <ArrowRightIcon size={16} />
+              </Link>
+            </p>
             {/* <p className="rounded-lg border border-dashed border-border-strong bg-surface px-4 py-3 text-sm">
               [Add your founding year, a milestone or a short message from the
               director here.]

@@ -31,6 +31,7 @@ const dests = [
 ];
 const quickLinks = [
   { label: "About", href: "/about" },
+  { label: "Greenway Group", href: "/group" },
   { label: "Blog", href: "/blog" },
   { label: "IELTS", href: "/services/ielts-preparation" },
   { label: "Free eligibility check", href: "/eligibility" },
@@ -115,9 +116,12 @@ export async function Footer() {
                 {contact.email}
               </a>
             </p>
-            <span className="self-start rounded-full border border-gold-light/50 px-3 py-1.5 text-[11px] tracking-[.08em] text-gold-light uppercase md:text-xs desk:whitespace-nowrap">
+            <Link
+              href="/group"
+              className="self-start rounded-full border border-gold-light/50 px-3 py-1.5 text-[11px] tracking-[.08em] text-gold-light uppercase no-underline hover:border-gold-light hover:text-white md:text-xs desk:whitespace-nowrap"
+            >
               Part of Greenway Group · {contact.heritageYears}+ years
-            </span>
+            </Link>
           </div>
 
           {/* Desktop columns */}

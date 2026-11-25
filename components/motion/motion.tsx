@@ -102,10 +102,10 @@ export function Stagger({
  * One item inside <Stagger>. Use it as a wrapper around cards that have their own CSS
  * hover transforms, so the two transforms don't fight.
  */
-export function StaggerItem({ children, as = "div", className }: { children: React.ReactNode; as?: Tag; className?: string }) {
+export function StaggerItem({ children, as = "div", className, id }: { children: React.ReactNode; as?: Tag; className?: string; id?: string }) {
   const Comp = tags[as];
   return (
-    <Comp className={className} variants={itemVariants}>
+    <Comp id={id} className={className} variants={itemVariants}>
       {children}
     </Comp>
   );

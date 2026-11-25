@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...destinations.map((d) => page(`/destinations/${d.slug}`, 0.8)),
     page("/eligibility", 0.8),
     page("/about", 0.7),
+    page("/group", 0.6),
     page("/contact", 0.8),
     page("/blog", 0.7, "weekly"),
     ...getAllPosts().map((p) => ({ url: `${SITE_URL}/blog/${p.slug}`, lastModified: new Date(p.date), changeFrequency: "yearly" as const, priority: 0.6 })),

@@ -74,7 +74,7 @@ export function Header({ ieltsLabel }: { ieltsLabel?: string } = {}) {
       >
         <div className="container-page flex items-center gap-2.5 py-2.5 md:gap-6 md:py-3.5">
           <Brand />
-          <nav aria-label="Main" className="ml-4 hidden gap-1 text-[15px] font-medium desk:flex">
+          <nav aria-label="Main" className="ml-2 hidden gap-1 xl:ml-4 text-[15px] font-medium desk:flex">
             {mainNav.map((item) =>
               "mega" in item ? (
                 <div key={item.label} onMouseEnter={() => hoverOpen(item.mega)} onMouseLeave={hoverClose}>
@@ -87,7 +87,7 @@ export function Header({ ieltsLabel }: { ieltsLabel?: string } = {}) {
                     aria-controls={`mega-${item.mega}`}
                     onClick={() => setMega((m) => (m === item.mega ? null : item.mega))}
                     className={cn(
-                      "inline-flex items-center gap-1 rounded-[10px] p-3 text-foreground",
+                      "inline-flex items-center gap-1 rounded-[10px] px-2.5 py-3 text-foreground xl:px-3",
                       mega === item.mega && "bg-mint font-semibold text-heading",
                     )}
                   >
@@ -100,7 +100,7 @@ export function Header({ ieltsLabel }: { ieltsLabel?: string } = {}) {
                   key={item.label}
                   href={item.href}
                   aria-current={isActive(item.href) && !item.href.includes("#") ? "page" : undefined}
-                  className="p-3 text-foreground no-underline hover:text-heading aria-[current=page]:font-semibold aria-[current=page]:text-heading aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-gold)]"
+                  className="px-2.5 py-3 text-foreground no-underline xl:px-3 hover:text-heading aria-[current=page]:font-semibold aria-[current=page]:text-heading aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-gold)]"
                 >
                   {item.label}
                 </Link>

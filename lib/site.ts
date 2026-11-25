@@ -17,6 +17,7 @@ export const mainNav = [
   { label: "Destinations", mega: "destinations" },
   { label: "IELTS", href: "/#ielts" },
   { label: "About", href: "/about" },
+  { label: "Our Group", href: "/group" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ] as const;
