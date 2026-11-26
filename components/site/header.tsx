@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { EASE_OUT } from "@/components/motion/motion";
-import { Brand } from "@/components/site/brand";
+import { Brand, BrandMark } from "@/components/site/brand";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ChevronDownIcon, CloseIcon, MenuIcon } from "@/components/icons";
@@ -312,7 +312,10 @@ function MobileSheet({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-60 flex flex-col overflow-y-auto bg-deep text-white"
     >
       <div className="flex items-center justify-between px-4 py-2.5">
-        <strong className="font-display text-lg">Greenway</strong>
+        <span className="flex items-center gap-2.5">
+          <BrandMark size={36} onDark />
+          <strong className="font-display text-lg">Greenway</strong>
+        </span>
         <button
           type="button"
           data-autofocus

@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ActivityIcon, BookIcon, CompassIcon, GlobeIcon, MailIcon, MegaphoneIcon, NewspaperIcon, PenIcon, GridIcon, IdCardIcon, InboxIcon, LogOutIcon, MenuIcon, CloseIcon, ServerIcon, SlidersIcon, UsersIcon } from "@/components/icons";
+import { ActivityIcon, BookIcon, CompassIcon, MailIcon, MegaphoneIcon, NewspaperIcon, PenIcon, GridIcon, IdCardIcon, InboxIcon, LogOutIcon, MenuIcon, CloseIcon, ServerIcon, SlidersIcon, UsersIcon } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
+import { BrandMark } from "@/components/site/brand";
 import { ROLE_LABELS, type Role } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
@@ -54,9 +55,7 @@ export function AdminSidebar({
       {/* Brand + mobile menu toggle */}
       <div className="flex items-center justify-between gap-2.5 px-4 py-3.5 md:px-5 md:pt-6 md:pb-5">
         <Link href="/admin" className="flex items-center gap-2.5 no-underline">
-          <span className="inline-flex size-9 items-center justify-center rounded-[10px] bg-gold-light text-deep">
-            <GlobeIcon size={20} strokeWidth={2} />
-          </span>
+          <BrandMark size={36} onDark />
           <span className="flex flex-col leading-[1.1]">
             <strong className="font-display text-base text-white">Greenway</strong>
             <span className="text-xs text-on-deep-muted">Staff console</span>

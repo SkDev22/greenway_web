@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NewsletterForm } from "@/components/site/newsletter-form";
+import { BrandMark } from "@/components/site/brand";
 import {
   FacebookIcon,
   InstagramIcon,
@@ -81,9 +82,10 @@ export async function Footer() {
             "Part of Greenway Group" badge and the email field don't get squeezed */}
         <div className="grid grid-cols-1 gap-0 md:grid-cols-2 md:gap-10 desk:grid-cols-[1.25fr_0.8fr_1fr_1.25fr]">
           <div className="mb-[22px] flex flex-col gap-3.5 md:mb-0">
-            <strong className="font-display text-[22px] text-white">
-              {contact.name}
-            </strong>
+            <span className="flex items-center gap-3">
+              <BrandMark size={44} onDark />
+              <strong className="font-display text-[22px] leading-tight text-white">{contact.name}</strong>
+            </span>
             <p className="text-sm leading-relaxed">
               {contact.address}
               <br />
