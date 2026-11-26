@@ -43,6 +43,7 @@ function Logo({ company, className, sizes }: { company: GroupCompany; className?
           fill
           sizes={sizes}
           className={company.logoFit === "cover" ? "object-cover" : "object-contain p-1.5"}
+          style={company.logoPosition ? { objectPosition: company.logoPosition } : undefined}
         />
       ) : (
         <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-mint font-display text-3xl font-bold text-primary">
@@ -58,7 +59,7 @@ function Logo({ company, className, sizes }: { company: GroupCompany; className?
  * and darker on the text side so the headline stays easy to read.
  */
 function LogoBackdrop() {
-  const logos = groupCompanies.filter((c) => c.logo);
+  const logos = groupCompanies.filter((c) => c.logo && !c.logoIsPhoto);
   const cols = 9;
   const rows = 6;
   return (

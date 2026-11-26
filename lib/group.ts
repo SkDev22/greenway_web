@@ -4,12 +4,13 @@ import landsLogo from "@/public/images/companies/Greenway Lands.jpg";
 import uniqueLogo from "@/public/images/companies/Unique International Collage.jpg";
 import technicalLogo from "@/public/images/companies/Greenway Technical Collage.jpg";
 import visaLogo from "@/public/images/companies/Greenway Visa Center.jpg";
+import grandHomePhoto from "@/public/images/companies/Grand Home.jpg";
 
 /*
  * Greenway Group page (/group). Content from the companies' own websites and pages, checked on 25 Nov 2026:
  *   greenway.lk (About, Services, Israel page) · greenwaylands.com (About Us, Lands, Residencies)
  *   Facebook pages couldn't be read automatically; the two colleges' details are from public listings and
- *   their logos. Language School and Grandhome courses: from the CEO (26 Nov 2026), with Grandhome details
+ *   their logos. Language School and Grand Home courses: from the CEO (26 Nov 2026), with Grand Home details
  *   from greenway.lk/capabilites-expertise/. Manasa Magazine: no Facebook link, per the CEO.
  * Companies without a `logo` show their initial until one is added.
  * Only facts a source states are used. To change the wording, edit here; the page has no other copy.
@@ -25,6 +26,10 @@ export type GroupCompany = {
   logo?: StaticImageData;
   /** Logos with their own coloured background fill the tile; white ones sit inside it */
   logoFit?: "cover" | "contain";
+  /** For "cover" images that aren't square (e.g. a photo): which part stays in view, as CSS object-position */
+  logoPosition?: string;
+  /** A photo standing in for a logo: shown on the company's tile and card, left out of the hero's logo pattern */
+  logoIsPhoto?: boolean;
   summary: string;
   highlights: string[];
   link?: { href: string; label: string; external: boolean };
@@ -45,7 +50,7 @@ export const groupCompanies: GroupCompany[] = [
     highlights: [
       "SLBFE licence No. 788",
       "Jobs in Japan, South Korea, Israel, Cyprus, Singapore and the Gulf",
-      "Workers trained at Greenway Grandhome and the Language Training School",
+      "Workers trained at Greenway Grand Home and the Language Training School",
     ],
     link: {
       href: "https://greenway.lk/",
@@ -124,9 +129,14 @@ export const groupCompanies: GroupCompany[] = [
   },
   {
     slug: "grandhome",
-    name: "Greenway Grandhome",
+    name: "Greenway Grand Home",
     kind: "Caregiver & housekeeping training",
-    // TODO(owner): logo → public/images/companies/, then import it above and add `logo` here
+    // A photo of the building for now; swap for the logo when it arrives. The crop shows the entrance and the
+    // trainees (the sign is too small to read at tile size) and keeps the photographer's watermark out of view.
+    logo: grandHomePhoto,
+    logoFit: "cover",
+    logoPosition: "center 75%",
+    logoIsPhoto: true,
     summary:
       "A multi-storey residential training centre with more than 500 trainees, preparing people for caregiving and housekeeping jobs abroad.",
     highlights: [
