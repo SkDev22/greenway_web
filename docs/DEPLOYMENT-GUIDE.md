@@ -1,7 +1,7 @@
 # Deployment and launch guide
 
 **Project:** Greenway Visa Center website and staff console
-**Status (19 Nov 2026):** all development phases (1–8) are built and tested locally. **Deployment is on hold** until the business email address and the paid accounts are ready.
+**Status (26 Nov 2026):** everything is built and running as a private demo ([DEMO-DEPLOYMENT.md](DEMO-DEPLOYMENT.md)). Business email (Google Workspace) and Cloudflare DNS are already in place. The real launch waits for the paid accounts and the steps below; the domain still shows the old website on Netlify until the [switch](#switching-the-domain-from-the-old-website).
 **Who this is for:** whoever puts the site live (the developer), and the owner who sets up the accounts. Owner-only steps are marked **[Owner]**.
 **How everything works** (deployment, database, images, staff sessions, security, email) and the full to-do list: [SYSTEM-GUIDE.md](SYSTEM-GUIDE.md).
 **Demo first?** A private copy for the owner to try on free plans is set up separately: [DEMO-DEPLOYMENT.md](DEMO-DEPLOYMENT.md). The real deployment below is a new setup: **never set `DEMO_MODE` or `DEMO_PASSWORD` here**, and don't reuse the demo's database or secrets.
@@ -19,7 +19,7 @@ Prices below are approximate and change often. Check each provider's pricing pag
 5. [Step 3: Production database](#step-3-production-database)
 6. [Step 4: Email sending (Resend)](#step-4-email-sending-resend)
 7. [Step 5: Bot protection (Cloudflare Turnstile)](#step-5-bot-protection-cloudflare-turnstile)
-8. [Step 6: Hosting (Vercel)](#step-6-hosting-vercel)
+8. [Step 6: Hosting (Vercel)](#step-6-hosting-vercel), then [Switching the domain from the old website](#switching-the-domain-from-the-old-website)
 9. [Step 7: First-time setup on the live site](#step-7-first-time-setup-on-the-live-site)
 10. [Step 8: Go-live checks](#step-8-go-live-checks)
 11. [Step 9: After launch](#step-9-after-launch)
@@ -35,13 +35,13 @@ Prices below are approximate and change often. Check each provider's pricing pag
 
 | # | Task | Who | Time |
 |---|---|---|---|
-| 1 | Business email (e.g. `info@greenwayvisacenter.lk`) | Owner | 1 day (DNS) |
+| 1 | Business email (e.g. `info@greenwayvisacenter.lk`) | Owner | **Done**: Google Workspace is set up on the domain (checked 26 Nov 2026) |
 | 2 | Paid accounts: Vercel Pro (and optionally Neon, Resend paid plans) | Owner | 1 hour |
-| 3 | Domain DNS (move to Cloudflare, recommended) | Developer + owner | 1–2 days (DNS) |
+| 3 | Domain DNS on Cloudflare | Developer + owner | **Done**: DNS is already on Cloudflare (checked 26 Nov 2026) |
 | 4 | Production database (fresh, separate from development) | Developer | 30 min |
 | 5 | Resend: verify the domain for sending | Developer | 1 hour + DNS wait |
 | 6 | Cloudflare Turnstile: real keys | Developer | 15 min |
-| 7 | Vercel: project, settings, domain | Developer | 1–2 hours |
+| 7 | Vercel: project and settings; then switch the domain from the old Netlify site | Developer | 1–2 hours, plus 15 min for the switch |
 | 8 | Create the super admin; enter real content in the console | Developer + staff | Half a day |
 | 9 | Go-live checks | Developer + owner | 2 hours |
 | 10 | Legal review of the Privacy Policy and Terms | Owner + adviser | Varies |
@@ -73,6 +73,8 @@ Nothing in the code needs to change for launch. Everything is configuration and 
 
 ## Step 1: Business email [Owner]
 
+> **Already done (checked 26 Nov 2026):** `greenwayvisacenter.lk` uses **Google Workspace**: its MX, SPF (`v=spf1 include:_spf.google.com ~all`), DKIM (`google._domainkey`) and `google-site-verification` records are in Cloudflare. Just make sure `info@greenwayvisacenter.lk` exists, and an address for each staff member who signs in. The steps below are for reference.
+
 1. Choose Google Workspace or Zoho Mail and sign up with `greenwayvisacenter.lk`.
 2. Add the DNS records they show you (MX, SPF, and DKIM if offered). If you move DNS to Cloudflare (Step 2), add them there.
 3. Create at least:
@@ -85,6 +87,8 @@ Nothing in the code needs to change for launch. Everything is configuration and 
 ## Step 2: Domain and DNS
 
 **Recommended:** manage DNS in **Cloudflare** (free). It's where Turnstile lives, it's quick to edit, and it allows **Cloudflare Access** for the staff console later.
+
+> **Already done (checked 26 Nov 2026):** the domain's nameservers are Cloudflare's (`bayan.ns.cloudflare.com`, `mia.ns.cloudflare.com`). The website records currently point to the **old website on Netlify**; they're switched to Vercel on launch day ([Switching the domain from the old website](#switching-the-domain-from-the-old-website)). The steps below are for reference.
 
 1. Cloudflare → **Add a site** → `greenwayvisacenter.lk` → Free plan.
 2. Cloudflare lists your existing DNS records. Check that the email records from Step 1 are there.
@@ -115,12 +119,14 @@ Development currently uses the Neon database in `.env.local`, which contains **t
 
 ## Step 4: Email sending (Resend)
 
+Create the Resend account with **`info@greenwayvisacenter.lk`** (not a personal address), so the business owns it. Then:
+
 1. Resend → **Domains → Add domain** → use a subdomain: **`mail.greenwayvisacenter.lk`**. This keeps any sending problems away from your main inbox's reputation.
-2. Add the DNS records Resend shows (in Cloudflare, **DNS only**). Wait until Resend says **Verified**.
+2. Add the DNS records Resend shows (in Cloudflare, **DNS only**). Cloudflare adds the domain itself, so where Resend shows `send.mail.greenwayvisacenter.lk`, type only `send.mail` as the name. **Add new records only: never edit or delete the Google email records.** Wait until Resend says **Verified**.
 3. Add a DMARC record if your email provider didn't:
    `_dmarc.greenwayvisacenter.lk  TXT  "v=DMARC1; p=none; rua=mailto:info@greenwayvisacenter.lk"`
    (After a few weeks of correct sending, change `p=none` to `p=quarantine`.)
-4. **API Keys → Create** with **Sending access** only. Store it for Step 6 as `RESEND_API_KEY`.
+4. **API Keys → Create** with **Sending access** only, one per site: `greenway-production` (store it for Step 6 as `RESEND_API_KEY`) and, while the demo exists, `greenway-demo`.
 5. The production sender will be `EMAIL_FROM="Greenway Visa Center <enquiries@mail.greenwayvisacenter.lk>"`.
 
 > Until the domain is verified, Resend's test sender only delivers to the Resend account owner, so visitors would get no confirmation emails. **Don't launch before this step is done.**
@@ -162,10 +168,59 @@ These protect the contact form, the eligibility check and the staff login. Devel
    | `STAFF_NOTIFY_EMAILS` | Optional fallback. Normally set recipients in Admin → Site settings → Notifications. |
 
    **Never set `ALLOW_STAFF_SIGNUP`** in Vercel; it isn't used any more, and staff are added from the console.
-5. **Deploy.** When it finishes, open the `…vercel.app` address to check the site loads.
-6. **Domain:** Project → Settings → **Domains** → add `greenwayvisacenter.lk` and `www.greenwayvisacenter.lk` (redirect `www` to the main domain). Add the DNS records Vercel shows in Cloudflare (**DNS only**). HTTPS is set up automatically.
+5. **Deploy.** When it finishes, open the `…vercel.app` address and check the public pages. Staff sign-in **won't** work there (it only accepts `BETTER_AUTH_URL`, the real domain); test the console after the switch.
+6. **Domain:** the old website keeps running until you switch. Follow [Switching the domain from the old website](#switching-the-domain-from-the-old-website) below.
 7. **Daily job:** `vercel.json` schedules `/api/cron/daily` at **00:05 Sri Lanka time**. Check Project → Settings → **Cron Jobs**. It runs the privacy clean-up and refreshes date-based content.
 8. **Preview deployments** (optional): to test changes safely, create a Neon **branch** for previews and set `DATABASE_URL` for the **Preview** environment to that branch, with the Turnstile test keys and no `RESEND_API_KEY`.
+
+---
+
+## Switching the domain from the old website
+
+`greenwayvisacenter.lk` currently shows the **old website, hosted on Netlify**. The domain itself isn't held by Netlify: it's registered with the .lk registry and its DNS is managed in **Cloudflare**, where two records send visitors to Netlify. Going live means changing those records to point at Vercel.
+
+**Don't delete the old Netlify site first.** The website would be down until the new one is connected, and keeping it until the new site is confirmed working gives you an instant way back.
+
+What's on the domain today (checked 26 Nov 2026):
+
+| Record | Points to | On launch day |
+|---|---|---|
+| `greenwayvisacenter.lk` and `www` (A / AAAA / CNAME) | Old website on Netlify, through Cloudflare | **Change** to Vercel |
+| MX (×5) | Google Workspace email | **Don't touch** |
+| TXT `v=spf1 include:_spf.google.com ~all` | Google email (SPF) | **Don't touch** |
+| TXT `google._domainkey` | Google email (DKIM) | **Don't touch** |
+| TXT `google-site-verification=…` | Google | **Don't touch** |
+| TXT `_dmarc` | Missing | Add (Step 4, item 3) |
+
+### Before the switch (the old site stays live)
+
+1. **Finish Steps 3–6** on the `…vercel.app` address: production database, Resend verified, real Turnstile keys, environment variables with `BETTER_AUTH_URL` and `APP_URL` set to `https://greenwayvisacenter.lk`. Check the public pages there.
+2. **Save what you need from Netlify.** In the old site's Netlify project, download anything you want to keep: the site files (Deploys → download), and **form submissions** (Forms) if the old site used Netlify Forms. These are lost when the Netlify project is deleted.
+3. **Redirect old page addresses.** If the old site's pages have different addresses from the new ones (for example `/about-us` where the new site has `/about`), add redirects so Google results and saved links don't end on "page not found". List the old pages (its `/sitemap.xml`, or search Google for `site:greenwayvisacenter.lk`) and add the redirects in `next.config.ts`, then deploy.
+4. **Pick a quiet time** for the switch (it takes about 15 minutes), when both the developer and the owner are available.
+
+### The switch (about 15 minutes)
+
+5. **Vercel:** Project → Settings → **Domains** → add `greenwayvisacenter.lk`, then `www.greenwayvisacenter.lk` set to **redirect to** `greenwayvisacenter.lk`. Vercel shows "Invalid configuration" and the records it needs. That's expected until step 6.
+6. **Cloudflare → greenwayvisacenter.lk → DNS → Records.** Change **only the website records**:
+   - The record for the main domain (Name `greenwayvisacenter.lk` or `@`): edit it to what Vercel shows, usually **A → `76.76.21.21`**. If it's a CNAME to Netlify, delete it and add the A record.
+   - `www`: edit it to what Vercel shows, usually **CNAME → `cname.vercel-dns.com`**.
+   - **AAAA** records pointing to Netlify: delete them.
+   - For both new records, set **Proxy status: DNS only (grey cloud)**. Vercel issues the HTTPS certificate and serves the site itself; leaving the orange cloud on can cause certificate errors and redirect loops.
+   - Leave every MX and TXT record exactly as it is.
+   - Use the values Vercel shows if they differ from the usual ones above.
+7. **Wait for Vercel** to show **Valid configuration** and a certificate for both names (usually a few minutes). Some visitors may still see the old site for up to about 30 minutes while their cached DNS expires.
+8. **Check straight away:** `https://greenwayvisacenter.lk` shows the new site with a padlock, `https://www.greenwayvisacenter.lk` redirects to it, and `/api/health` shows `{"ok":true}`. Then continue with Step 7 (first-time setup) and Step 8 (go-live checks), including sending an email to `info@` to confirm email still works.
+
+### If something goes wrong
+
+Put the two website records back to their old Netlify values in Cloudflare (take a screenshot of them **before** step 6). The old site is back within minutes. Email is never affected, because its records weren't changed.
+
+### After the switch
+
+9. **Netlify:** in the old site's settings, **remove the custom domain** so Netlify stops expecting it.
+10. **Delete the old Netlify project** after a week or two, once the new site has run without problems. Until then it's your fallback.
+11. **Google Search Console:** if the old site was registered there, it carries over (same domain); submit the new `https://greenwayvisacenter.lk/sitemap.xml`. Check the **Pages** report in the following weeks for old addresses that now give "not found", and add redirects for any that matter (before-the-switch step 3).
 
 ---
 
