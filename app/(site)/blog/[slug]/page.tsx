@@ -7,7 +7,9 @@ import { ConsultCta } from "@/components/blog/consult-cta";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ArrowRightIcon, ClipboardCheckIcon, FacebookIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
-import { categoryLabel, formatDate, getAllPosts, getPost, getRelatedPosts, headingId, readMinutes, type Block } from "@/lib/blog";
+import { categoryLabel, formatDate, readMinutes } from "@/lib/blog-schema";
+import { getPost, getPosts, getRelatedPosts } from "@/lib/blog-store";
+import { headingId, type Block } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import { getContact } from "@/lib/settings";
 import { BodyBlock } from "@/components/content/body-block";
@@ -17,13 +19,14 @@ import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return getAllPosts().map((p) => ({ slug: p.slug }));
+// Articles published later (Admin → Blog) are built on their first visit, then cached like these
+export async function generateStaticParams() {
+  return (await getPosts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPost(slug);
   if (!post) return {};
   return {
     title: post.title,
@@ -42,11 +45,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ArticlePage({ params }: Props) {
   const contact = await getContact();
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPost(slug);
   if (!post) notFound();
 
   const toc = post.body.filter((b): b is Extract<Block, { type: "h2" }> => b.type === "h2");
-  const related = getRelatedPosts(post);
+  const related = await getRelatedPosts(post);
   const url = `${SITE_URL}/blog/${post.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -83,7 +86,7 @@ export default async function ArticlePage({ params }: Props) {
                 <Badge variant="mint">{categoryLabel(post.category)}</Badge>
                 <time dateTime={post.date}>{formatDate(post.date)}</time>
                 <span aria-hidden="true">·</span>
-                <span>{readMinutes(post)} min read</span>
+                <span>{readMinutes(post.body)} min read</span>
               </div>
               <h1 className="mt-4 font-display text-[clamp(32px,4vw,48px)] leading-[1.08] font-bold tracking-[-.015em] text-heading">{post.title}</h1>
               <p className="mt-4 text-lg leading-relaxed text-muted">{post.excerpt}</p>
@@ -98,14 +101,15 @@ export default async function ArticlePage({ params }: Props) {
 
             <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-3xl bg-deep">
               <Image
-                src={post.cover}
+                src={post.cover.src}
                 alt=""
                 fill
                 preload
                 sizes="(min-width: 1280px) 860px, (min-width: 1024px) 66vw, 100vw"
-                placeholder="blur"
+                placeholder={post.cover.blurDataURL ? "blur" : "empty"}
+                blurDataURL={post.cover.blurDataURL}
                 className="object-cover"
-                style={{ objectPosition: post.coverPosition ?? "center" }}
+                style={{ objectPosition: post.coverPosition }}
               />
             </div>
 

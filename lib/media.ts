@@ -2,7 +2,7 @@ import "server-only";
 import sharp, { type OutputInfo } from "sharp";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { media, promotions, teamMembers, testimonials } from "@/lib/db/schema";
+import { blogPosts, media, promotions, teamMembers, testimonials } from "@/lib/db/schema";
 import type { ImageRef } from "@/lib/cms/schema";
 
 /*
@@ -56,12 +56,13 @@ export async function deleteMediaIfUnused(id: string | null | undefined) {
   if (!id) return;
   try {
     const ref = sql`${id}`;
-    const [inTestimonials, inTeam, inPromos] = await Promise.all([
+    const [inTestimonials, inTeam, inPromos, inBlog] = await Promise.all([
       db.select({ id: testimonials.id }).from(testimonials).where(sql`${testimonials.photo}->>'id' = ${ref}`).limit(1),
       db.select({ id: teamMembers.id }).from(teamMembers).where(sql`${teamMembers.photo}->>'id' = ${ref}`).limit(1),
       db.select({ id: promotions.id }).from(promotions).where(and(eq(promotions.kind, "popup"), sql`${promotions.content}->'image'->>'id' = ${ref}`)).limit(1),
+      db.select({ id: blogPosts.id }).from(blogPosts).where(sql`${blogPosts.cover}->'image'->>'id' = ${ref}`).limit(1),
     ]);
-    if (inTestimonials.length || inTeam.length || inPromos.length) return;
+    if (inTestimonials.length || inTeam.length || inPromos.length || inBlog.length) return;
     await db.delete(media).where(eq(media.id, id));
   } catch (e) {
     console.error("[media] cleanup failed", e);

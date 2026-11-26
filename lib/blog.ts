@@ -1,32 +1,20 @@
-import type { StaticImageData } from "next/image";
-import officeImage from "@/public/images/hero-office.png";
-import graduateImage from "@/public/images/ielts-graduate.png";
-import ukImage from "@/public/images/destinations/uk-london-campus.jpg";
-import japanImage from "@/public/images/destinations/japan-mt-fuji.jpg";
-import canadaImage from "@/public/images/destinations/canada-toronto-university.jpg";
-import newZealandImage from "@/public/images/destinations/new-zealand-auckland.png";
-import irelandImage from "@/public/images/destinations/ireland-trinity-college.jpg";
+import type { Block } from "@/lib/content";
+import type { CategorySlug } from "@/lib/blog-schema";
 
 /*
- * Blog content. Articles are general guidance only — have a consultant review each one
- * before publishing, and keep country-specific rules (fees, thresholds) out of evergreen posts.
- * To add an article: append an object to `posts` (newest dates appear first automatically).
+ * The original articles, written before Admin → Blog existed. The website shows these until staff start
+ * managing the blog; the console then copies them into the database, and from then on everything is
+ * edited there (lib/blog-store.ts reads the database). Covers are keys from lib/blog-covers.ts.
+ *
+ * Articles are general guidance only: have a consultant review each one before publishing, and keep
+ * country-specific rules (fees, thresholds) out of evergreen posts.
  */
 
-export const categories = [
-  { slug: "study", label: "Study" },
-  { slug: "ielts", label: "IELTS" },
-  { slug: "visas", label: "Visas" },
-  { slug: "news", label: "News" },
-] as const;
-
-export type CategorySlug = (typeof categories)[number]["slug"];
-
-import type { Block } from "@/lib/content";
 export type { Block } from "@/lib/content";
 export { headingId } from "@/lib/content";
+export { categories, categoryLabel, formatDate, type CategorySlug } from "@/lib/blog-schema";
 
-export type Post = {
+export type BuiltInPost = {
   slug: string;
   title: string;
   excerpt: string;
@@ -34,7 +22,8 @@ export type Post = {
   /** ISO date, YYYY-MM-DD */
   date: string;
   author: string;
-  cover: StaticImageData;
+  /** Key in COVER_LIBRARY (lib/blog-covers.ts) */
+  cover: string;
   /** CSS object-position for the cover crop */
   coverPosition?: string;
   body: Block[];
@@ -42,7 +31,7 @@ export type Post = {
 
 const TEAM = "Greenway Visa Center team";
 
-const posts: Post[] = [
+const BUILT_IN: BuiltInPost[] = [
   {
     slug: "ielts-new-batch-registration-open",
     title: "IELTS new batch registration is now open",
@@ -51,7 +40,7 @@ const posts: Post[] = [
     category: "news",
     date: "2026-11-10",
     author: TEAM,
-    cover: officeImage,
+    cover: "office",
     body: [
       {
         type: "p",
@@ -92,7 +81,7 @@ const posts: Post[] = [
     category: "ielts",
     date: "2026-11-03",
     author: TEAM,
-    cover: graduateImage,
+    cover: "graduate",
     coverPosition: "center 20%",
     body: [
       {
@@ -140,7 +129,7 @@ const posts: Post[] = [
     category: "study",
     date: "2026-10-27",
     author: TEAM,
-    cover: ukImage,
+    cover: "dest:united-kingdom",
     coverPosition: "center 30%",
     body: [
       {
@@ -194,7 +183,7 @@ const posts: Post[] = [
     category: "study",
     date: "2026-10-20",
     author: TEAM,
-    cover: japanImage,
+    cover: "dest:japan",
     coverPosition: "center 38%",
     body: [
       {
@@ -246,7 +235,7 @@ const posts: Post[] = [
     category: "visas",
     date: "2026-10-13",
     author: TEAM,
-    cover: canadaImage,
+    cover: "dest:canada",
     coverPosition: "center 25%",
     body: [
       {
@@ -293,7 +282,7 @@ const posts: Post[] = [
     category: "visas",
     date: "2026-10-06",
     author: TEAM,
-    cover: newZealandImage,
+    cover: "new-zealand",
     coverPosition: "65% center",
     body: [
       {
@@ -330,7 +319,7 @@ const posts: Post[] = [
     category: "study",
     date: "2026-09-29",
     author: TEAM,
-    cover: irelandImage,
+    cover: "dest:ireland",
     body: [
       {
         type: "p",
@@ -365,47 +354,5 @@ const posts: Post[] = [
   },
 ];
 
-export function getAllPosts(category?: string): Post[] {
-  return [...posts]
-    .filter((p) => !category || p.category === category)
-    .sort((a, b) => b.date.localeCompare(a.date));
-}
-
-export function getPost(slug: string): Post | undefined {
-  return posts.find((p) => p.slug === slug);
-}
-
-export function getRelatedPosts(post: Post, count = 3): Post[] {
-  const others = getAllPosts().filter((p) => p.slug !== post.slug);
-  const same = others.filter((p) => p.category === post.category);
-  return [...same, ...others.filter((p) => p.category !== post.category)].slice(
-    0,
-    count,
-  );
-}
-
-export function categoryLabel(slug: CategorySlug): string {
-  return categories.find((c) => c.slug === slug)?.label ?? slug;
-}
-
-export function readMinutes(post: Post): number {
-  const text = post.body
-    .map((b) =>
-      b.type === "ul" || b.type === "ol"
-        ? b.items.join(" ")
-        : b.type === "tip"
-          ? `${b.title} ${b.text}`
-          : b.text,
-    )
-    .join(" ");
-  return Math.max(1, Math.ceil(text.split(/\s+/).length / 200));
-}
-
-export function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(iso));
-}
+/** Newest first */
+export const BUILT_IN_POSTS: readonly BuiltInPost[] = [...BUILT_IN].sort((a, b) => b.date.localeCompare(a.date));

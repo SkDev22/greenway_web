@@ -3,6 +3,8 @@ import { boolean, date, index, integer, jsonb, pgEnum, pgSequence, pgTable, prim
 import type { FormConfig } from "../eligibility-form";
 import type { StoredAnswers } from "../eligibility";
 import type { BannerContent, ImageRef, PopupContent } from "../cms/schema";
+import type { CoverInput } from "../blog-schema";
+import type { Block } from "../content";
 import { user } from "./auth-schema";
 
 /*
@@ -277,6 +279,38 @@ export const faqs = pgTable("faqs", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
+
+/* ---------- Blog (Admin → Blog) ---------- */
+
+export const blogPostStatus = pgEnum("blog_post_status", ["draft", "published"]);
+
+/**
+ * Blog articles. Until the first one is saved here, the website shows the built-in articles in lib/blog.ts
+ * (see content_state in lib/cms); the console copies those in when staff start managing the blog.
+ */
+export const blogPosts = pgTable(
+  "blog_posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Web address: /blog/<slug> */
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    excerpt: text("excerpt").notNull(),
+    category: text("category").notNull(),
+    author: text("author").notNull(),
+    /** Date shown on the article. Published articles appear on the site from this day (Sri Lanka time). */
+    publishedOn: date("published_on", { mode: "string" }).notNull(),
+    status: blogPostStatus("status").notNull().default("draft"),
+    cover: jsonb("cover").$type<CoverInput>().notNull(),
+    coverPosition: text("cover_position").notNull().default("center"),
+    body: jsonb("body").$type<Block[]>().notNull(),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+  },
+  (t) => [index("blog_posts_published_idx").on(t.status, t.publishedOn)],
+);
 
 /* ---------- Phase 7: newsletter ---------- */
 

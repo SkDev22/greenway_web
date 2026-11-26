@@ -251,7 +251,6 @@ These are content and business decisions, not code. Most are done in the console
 | Feature | Plan / notes |
 |---|---|
 | Sinhala and Tamil versions | [LANGUAGE-IMPLEMENTATION.md](LANGUAGE-IMPLEMENTATION.md) |
-| Blog editing in the console | BACKEND-PLAN §8, Phase 9 (optional) |
 | Online appointment booking | Cal.com embed or custom; BACKEND-PLAN §10 |
 | Instant WhatsApp alerts to staff | WhatsApp Business Cloud API (needs Meta business verification) |
 | Sending newsletters from the console | For now: export subscribers → Resend Broadcasts. `listUnsubscribeHeaders()` in `lib/newsletter.ts` is ready for one-click unsubscribe. |

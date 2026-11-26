@@ -28,7 +28,7 @@ import { ieltsModules, quickPaths, steps, visaCategories, whyUs } from "@/lib/si
 import { getContact, getIeltsOverview } from "@/lib/settings";
 import { getFaqs, getTestimonials } from "@/lib/cms";
 import { ieltsHeadline, ieltsMenuLabel } from "@/lib/ielts";
-import { getAllPosts } from "@/lib/blog";
+import { getPosts } from "@/lib/blog-store";
 import { PostCard } from "@/components/blog/post-card";
 import { KenBurns, Reveal, Stagger, StaggerItem } from "@/components/motion/motion";
 import { cn } from "@/lib/utils";
@@ -337,7 +337,9 @@ function EligibilityTeaser() {
   );
 }
 
-function Blog() {
+async function Blog() {
+  const posts = (await getPosts()).slice(0, 3);
+  if (posts.length === 0) return null;
   return (
     <section aria-labelledby="blog-h" className="container-page pb-10 md:pb-[88px]">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4 md:mb-7">
@@ -345,13 +347,11 @@ function Blog() {
         <Link href="/blog" className="inline-flex min-h-11 items-center font-semibold">All articles →</Link>
       </div>
       <Stagger className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-6">
-        {getAllPosts()
-          .slice(0, 3)
-          .map((p) => (
-            <StaggerItem key={p.slug}>
-              <PostCard post={p} compact />
-            </StaggerItem>
-          ))}
+        {posts.map((p) => (
+          <StaggerItem key={p.slug}>
+            <PostCard post={p} compact />
+          </StaggerItem>
+        ))}
       </Stagger>
     </section>
   );

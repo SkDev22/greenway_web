@@ -36,6 +36,7 @@ export const ChevronRightIcon = make(<path d="M9 6l6 6-6 6" />);
 export const ArrowRightIcon = make(<path d="M5 12h14M13 6l6 6-6 6" />);
 export const ArrowUpRightIcon = make(<path d="M7 17L17 7M9 7h8v8" />);
 export const CheckIcon = make(<path d="M5 12.5l4.5 4.5L19 7.5" />);
+export const NewspaperIcon = make(<><path d="M5 4h11v15a1 1 0 001 1H6a2 2 0 01-2-2V5a1 1 0 011-1z" /><path d="M16 8h3a1 1 0 011 1v9a2 2 0 01-2 2M8 8h4M8 12h4M8 16h4" /></>, { strokeWidth: 1.8 });
 export const PlayIcon = make(<path d="M8 5.5v13l10.5-6.5z" />, { fill: true });
 export const PauseIcon = make(<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />, { fill: true });
 export const StarIcon = make(<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" />);

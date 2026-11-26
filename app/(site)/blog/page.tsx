@@ -5,7 +5,8 @@ import { PostCard } from "@/components/blog/post-card";
 import { ConsultCta } from "@/components/blog/consult-cta";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRightIcon } from "@/components/icons";
-import { categories, categoryLabel, formatDate, getAllPosts, readMinutes, type CategorySlug } from "@/lib/blog";
+import { categories, categoryLabel, formatDate, readMinutes, type CategorySlug } from "@/lib/blog-schema";
+import { getPosts } from "@/lib/blog-store";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/motion";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 export default async function BlogPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
   const { category } = await searchParams;
   const active = categories.some((c) => c.slug === category) ? (category as CategorySlug) : undefined;
-  const posts = getAllPosts(active);
+  const posts = await getPosts(active);
   // Feature the newest article only on the unfiltered view
   const [featured, ...rest] = active ? [undefined, ...posts] : posts;
 
@@ -68,14 +69,15 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
           <article className="group relative grid overflow-hidden rounded-3xl border border-border bg-surface md:grid-cols-2">
             <div className="relative aspect-[16/10] overflow-hidden bg-deep md:aspect-auto md:min-h-90">
               <Image
-                src={featured.cover}
+                src={featured.cover.src}
                 alt=""
                 fill
                 preload
                 sizes="(min-width: 768px) 640px, 100vw"
-                placeholder="blur"
+                placeholder={featured.cover.blurDataURL ? "blur" : "empty"}
+                blurDataURL={featured.cover.blurDataURL}
                 className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
-                style={{ objectPosition: featured.coverPosition ?? "center" }}
+                style={{ objectPosition: featured.coverPosition }}
               />
             </div>
             <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
@@ -84,7 +86,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
                 <Badge variant="mint">{categoryLabel(featured.category)}</Badge>
                 <time dateTime={featured.date}>{formatDate(featured.date)}</time>
                 <span aria-hidden="true">·</span>
-                <span>{readMinutes(featured)} min read</span>
+                <span>{readMinutes(featured.body)} min read</span>
               </div>
               <h2 className="font-display text-[26px] leading-[1.15] font-bold md:text-[34px]">
                 <Link href={`/blog/${featured.slug}`} className="text-heading no-underline after:absolute after:inset-0 hover:text-primary">

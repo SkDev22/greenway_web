@@ -27,7 +27,7 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zod 4 ·
 | Command | What it does |
 | --- | --- |
 | `npm run typecheck` | TypeScript |
-| `npm test` | Unit tests (eligibility rules, phone numbers, hours, IELTS wording, staff session times, demo password) |
+| `npm test` | Unit tests (eligibility rules, phone numbers, hours, IELTS wording, staff session times, demo password, blog articles, destination videos) |
 | `npm run build` | Production build (run before every deployment) |
 
 ## Pages
@@ -48,13 +48,14 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zod 4 ·
 
 ## Staff console
 
-Dashboard · Inquiries · IELTS batches · Eligibility check · Promotions · Website content · Newsletter · Site settings · Staff · Activity log · System.
+Dashboard · Inquiries · IELTS batches · Eligibility check · Promotions · Website content · Blog · Newsletter · Site settings · Staff · Activity log · System.
 Four roles (super admin, admin, consultant, content editor); permissions are in `lib/roles.ts` and checked by every server action.
 
 ## Where things live
 
 - `app/globals.css`: design tokens ("Calm Passport"), exposed to Tailwind through `@theme`
-- `lib/site.ts`, `lib/services.ts`, `lib/destinations.ts`, `lib/blog.ts`: content that stays in code
+- `lib/site.ts`, `lib/services.ts`, `lib/destinations.ts`: content that stays in code
+- `lib/blog.ts`: the original articles, shown until staff start managing the blog in Admin → Blog (then `lib/blog-store.ts` reads them from the database)
 - `lib/settings/`, `lib/cms/`, `lib/eligibility-*.ts`, `lib/ielts.ts`: content staff edit in the console, with defaults in code
 - `lib/db/schema.ts`: database tables (migrations in `drizzle/`)
 - `app/actions.ts`: public form actions (enquiry, eligibility, newsletter)

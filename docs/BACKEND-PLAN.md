@@ -92,7 +92,7 @@ I went through every page and data file. Everything that currently needs a code 
 | Privacy Policy and Terms | Legal text should be reviewed before it changes; a code change gives a review step and history. Fill the remaining placeholders (`[Publish date]`, retention period, fees) once, now. |
 | Navigation, page layout, design | Structural |
 | The destination count ("8 study destinations") | **Calculated** from the destinations list, so it updates itself when a destination is added |
-| Blog posts | Stay in code at first. Admin blog editing is an optional later phase (§8, Phase 9). |
+| Blog posts | **Built (26 Nov 2026):** Admin → Blog. Staff write, edit, publish, unpublish, schedule (future date) and delete articles; the original articles are copied in the first time. Same permission as Website content. |
 
 ### 3.4 Small inconsistencies to fix along the way
 
@@ -373,7 +373,7 @@ The domain email can come slightly later; for local testing we can use Resend's 
 | 3 | IELTS seats | **Automatic.** Seats left = seats − registered students. Website enquiries only record interest; staff register students (revised 17 Nov 2026). |
 | 4 | IELTS fee on the website | A **show or hide setting on each batch** |
 | 5 | Top banner | **Build it** with the popup manager (Phase 6) |
-| 6 | Blog editing in admin | **Later** (optional Phase 9) |
+| 6 | Blog editing in admin | **Built** (26 Nov 2026): Admin → Blog |
 | 7 | Retention period for closed enquiries | **3 years** with no activity, adjustable on the System page; confirm with your advisor before launch. Enquiries never closed are deleted after **twice** that period with no activity (added 23 Nov 2026), so nothing is kept forever because nobody closed it. |
 | 8 | Who receives enquiry emails | **A shared inbox + the office manager**, editable under Site settings → Notifications. Until the business email exists, alerts go to the developer's address. |
 | 9 | Language readiness | **Now:** a `locale` column on enquiries and error codes in form responses from Phase 1 |

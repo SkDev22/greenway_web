@@ -25,13 +25,13 @@ const TAG_CONTENT = "content";
  * Stored in site_settings (not an editable settings group, so Site settings never touches it).
  */
 const CONTENT_STATE_KEY = "content_state";
-const contentStateSchema = z.object({ promotions: z.boolean().default(false), faqs: z.boolean().default(false) });
+const contentStateSchema = z.object({ promotions: z.boolean().default(false), faqs: z.boolean().default(false), blog: z.boolean().default(false) });
 export type ContentState = z.infer<typeof contentStateSchema>;
 
 export async function loadContentState(): Promise<ContentState> {
   const [row] = await db.select({ value: siteSettings.value }).from(siteSettings).where(eq(siteSettings.key, CONTENT_STATE_KEY)).limit(1);
   const parsed = contentStateSchema.safeParse(row?.value ?? {});
-  return parsed.success ? parsed.data : { promotions: false, faqs: false };
+  return parsed.success ? parsed.data : { promotions: false, faqs: false, blog: false };
 }
 
 /** Call from admin actions before creating, importing or deleting a promotion or FAQ. */

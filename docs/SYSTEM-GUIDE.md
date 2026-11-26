@@ -225,6 +225,7 @@ Generate random values with: `node -e "console.log(require('crypto').randomBytes
 | `ielts_batches`                                                          | IELTS batches; seats used = enquiries marked _registered_                                                                |
 | `eligibility_forms`                                                      | Eligibility check versions (draft, published, archived)                                                                  |
 | `promotions`, `testimonials`, `team_members`, `faqs`                     | Website content                                                                                                          |
+| `blog_posts`                                                             | Blog articles (Admin → Blog): drafts and published; covers are a site photo or an uploaded image                         |
 | `media`                                                                  | Uploaded images ([§7](#7-images))                                                                                        |
 | `newsletter_subscribers`                                                 | Sign-ups (pending, active, unsubscribed)                                                                                 |
 | `audit_log`                                                              | Activity log, including security events                                                                                  |
