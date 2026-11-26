@@ -45,7 +45,11 @@ export const groupCompanies: GroupCompany[] = [
       "Jobs in Japan, South Korea, Israel, Cyprus, Singapore and the Gulf",
       "Training centre for housekeeping, caregiving and languages (Japanese, Korean, English, Arabic)",
     ],
-    link: { href: "https://greenway.lk/", label: "greenway.lk", external: true },
+    link: {
+      href: "https://greenway.lk/",
+      label: "greenway.lk",
+      external: true,
+    },
   },
   {
     slug: "lands",
@@ -61,7 +65,11 @@ export const groupCompanies: GroupCompany[] = [
       "In-house surveyors and legal officers",
       "“The best investment on Earth is earth”",
     ],
-    link: { href: "https://greenwaylands.com/", label: "greenwaylands.com", external: true },
+    link: {
+      href: "https://greenwaylands.com/",
+      label: "greenwaylands.com",
+      external: true,
+    },
   },
   {
     slug: "unique",
@@ -69,9 +77,14 @@ export const groupCompanies: GroupCompany[] = [
     kind: "English-medium school",
     logo: uniqueLogo,
     logoFit: "cover",
-    summary: "A private, English-medium school in Kurunegala, giving local children an international-style education close to home.",
+    summary:
+      "A private, English-medium school in Kurunegala, giving local children an international-style education close to home.",
     highlights: ["English-medium education", "Kurunegala"],
-    link: { href: "https://www.facebook.com/uickurunegala", label: "Facebook page", external: true },
+    link: {
+      href: "https://www.facebook.com/uickurunegala",
+      label: "Facebook page",
+      external: true,
+    },
   },
   {
     slug: "technical",
@@ -87,16 +100,25 @@ export const groupCompanies: GroupCompany[] = [
       "Shuttering carpentry, refrigeration and air conditioning",
       "Short courses and NVQ courses",
     ],
-    link: { href: "https://www.facebook.com/profile.php?id=61556302949686", label: "Facebook page", external: true },
+    link: {
+      href: "https://www.facebook.com/profile.php?id=61556302949686",
+      label: "Facebook page",
+      external: true,
+    },
   },
   {
     slug: "manasa",
     name: "Manasa Sangarawa",
     kind: "Part of Greenway Group",
     // TODO(owner): a one-line description, what it does and since when, and a logo (public/images/companies/)
-    summary: "A member of Greenway Group. Follow its Facebook page for its latest news.",
+    summary:
+      "A member of Greenway Group. Follow its Facebook page for its latest news.",
     highlights: [],
-    link: { href: "https://www.facebook.com/manasa.sangarawa", label: "Facebook page", external: true },
+    link: {
+      href: "https://www.facebook.com/manasa.sangarawa",
+      label: "Facebook page",
+      external: true,
+    },
   },
   {
     slug: "visa",
@@ -106,7 +128,11 @@ export const groupCompanies: GroupCompany[] = [
     logoFit: "contain",
     summary:
       "The newest company in the group. Honest guidance on student, tourist and visitor visas and IELTS preparation, from the first chat to the day you fly.",
-    highlights: ["Student visas for 7 study destinations", "Tourist visas for 11 countries", "Free consultations, in office or online"],
+    highlights: [
+      "Student visas for 7 study destinations",
+      "Tourist visas for 11 countries",
+      "Free consultations, in office or online",
+    ],
     link: { href: "/services", label: "Our services", external: false },
     current: true,
   },
@@ -145,7 +171,7 @@ export const groupMilestones: GroupMilestone[] = [
 
 export const chairman = {
   name: "Dr. Santha Jayasundara",
-  role: "Chairman, Greenway Agencies and Greenway Lands",
+  role: "Chairman, Greenway Group",
   // From the Chairman's message on greenway.lk
   quote:
     "This is more than a service. This is about building bridges, uplifting communities, and supporting a vision of hope and resilience.",
