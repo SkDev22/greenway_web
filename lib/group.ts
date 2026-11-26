@@ -9,7 +9,9 @@ import visaLogo from "@/public/images/companies/Greenway Visa Center.jpg";
  * Greenway Group page (/group). Content from the companies' own websites and pages, checked on 25 Nov 2026:
  *   greenway.lk (About, Services, Israel page) · greenwaylands.com (About Us, Lands, Residencies)
  *   Facebook pages couldn't be read automatically; the two colleges' details are from public listings and
- *   their logos. Manasa Sangarawa has no public description yet.
+ *   their logos. Language School and Grandhome courses: from the CEO (26 Nov 2026), with Grandhome details
+ *   from greenway.lk/capabilites-expertise/. Manasa Magazine: no Facebook link, per the CEO.
+ * Companies without a `logo` show their initial until one is added.
  * Only facts a source states are used. To change the wording, edit here; the page has no other copy.
  */
 
@@ -43,7 +45,7 @@ export const groupCompanies: GroupCompany[] = [
     highlights: [
       "SLBFE licence No. 788",
       "Jobs in Japan, South Korea, Israel, Cyprus, Singapore and the Gulf",
-      "Training centre for housekeeping, caregiving and languages (Japanese, Korean, English, Arabic)",
+      "Workers trained at Greenway Grandhome and the Language Training School",
     ],
     link: {
       href: "https://greenway.lk/",
@@ -107,18 +109,45 @@ export const groupCompanies: GroupCompany[] = [
     },
   },
   {
-    slug: "manasa",
-    name: "Manasa Sangarawa",
-    kind: "Part of Greenway Group",
-    // TODO(owner): a one-line description, what it does and since when, and a logo (public/images/companies/)
+    slug: "language-school",
+    name: "Greenway Language Training School",
+    kind: "Language & English test classes",
+    // TODO(owner): logo → public/images/companies/, then import it above and add `logo` here
     summary:
-      "A member of Greenway Group. Follow its Facebook page for its latest news.",
-    highlights: [],
+      "Language classes for people preparing to work or study abroad, from Japanese for jobs in Japan to the English tests universities and visas ask for.",
+    highlights: ["Japanese: JLPT N5 and N4", "Arabic and Hebrew", "IELTS and PTE preparation"],
     link: {
-      href: "https://www.facebook.com/manasa.sangarawa",
-      label: "Facebook page",
+      href: "https://greenway.lk/capabilites-expertise/",
+      label: "greenway.lk",
       external: true,
     },
+  },
+  {
+    slug: "grandhome",
+    name: "Greenway Grandhome",
+    kind: "Caregiver & housekeeping training",
+    // TODO(owner): logo → public/images/companies/, then import it above and add `logo` here
+    summary:
+      "A multi-storey residential training centre with more than 500 trainees, preparing people for caregiving and housekeeping jobs abroad.",
+    highlights: [
+      "Caregiver training, with a course accepted in Israel, Japan and other countries",
+      "Housekeeping (HK) training",
+      "On-site restaurant run by skilled chefs",
+    ],
+    link: {
+      href: "https://greenway.lk/capabilites-expertise/",
+      label: "greenway.lk",
+      external: true,
+    },
+  },
+  {
+    slug: "manasa",
+    name: "Manasa Magazine",
+    kind: "Magazine",
+    // TODO(owner): logo → public/images/companies/, then import it above and add `logo` here.
+    // A one-line description of the magazine (what it covers, since when) would replace the summary below.
+    summary: "Manasa Sangarawa, the magazine of Greenway Group.",
+    highlights: [],
   },
   {
     slug: "visa",
@@ -137,6 +166,10 @@ export const groupCompanies: GroupCompany[] = [
     current: true,
   },
 ];
+
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+/** "eight", so the page's wording follows the list above when companies are added or removed */
+export const companyCountWord = NUMBER_WORDS[groupCompanies.length] ?? String(groupCompanies.length);
 
 export type GroupMilestone = { when: string; title: string; text: string };
 

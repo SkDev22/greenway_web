@@ -6,14 +6,17 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ArrowRightIcon, ArrowUpRightIcon, BuildingIcon, CalendarIcon, CheckIcon, ShieldCheckIcon, StarIcon } from "@/components/icons";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/motion";
-import { chairman, groupCompanies, groupMilestones, type GroupCompany } from "@/lib/group";
+import { chairman, companyCountWord, groupCompanies, groupMilestones, type GroupCompany } from "@/lib/group";
 import { getContact } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Greenway Group",
   description:
-    "Greenway Group of companies in Kurunegala: Greenway Agencies (since 1986), Greenway Lands, Unique International College, Greenway Technical College, Manasa Sangarawa and Greenway Visa Center.",
+    `Greenway Group of companies in Kurunegala, since 1986: ${groupCompanies
+      .map((c) => c.name)
+      .join(", ")
+      .replace(/, ([^,]*)$/, " and $1")}.`,
 };
 
 export default function GroupPage() {
@@ -112,7 +115,7 @@ function Hero() {
                 id="group-h"
                 className="font-display text-[40px] leading-[1.04] font-bold tracking-[-.02em] md:text-[clamp(44px,5vw,64px)]"
               >
-                Six companies, one family name
+                {companyCountWord[0].toUpperCase() + companyCountWord.slice(1)} companies, one family name
               </h1>
             </StaggerItem>
             <StaggerItem as="span" className="block text-[17px] leading-relaxed text-[#E3EEE7] md:text-xl">
@@ -123,7 +126,7 @@ function Hero() {
         </div>
 
         {/* Logo wall (large screens). On phones the company cards below show the same logos */}
-        <Stagger as="ul" delay={0.35} stagger={0.07} className="hidden grid-cols-3 gap-3 lg:grid">
+        <Stagger as="ul" delay={0.35} stagger={0.07} className={cn("hidden gap-3 lg:grid", groupCompanies.length > 6 ? "grid-cols-4" : "grid-cols-3")}>
           {groupCompanies.map((c) => (
             <StaggerItem as="li" key={c.slug}>
               <a
@@ -259,7 +262,7 @@ function History() {
           <SectionHeading id="history-h" eyebrow="Our history" title="Forty years, step by step" mobileTitle="Our history" className="mb-4" />
           <Reveal delay={0.1}>
             <p className="max-w-[440px] text-base leading-relaxed text-muted md:text-[17px]">
-              From a single office on Colombo Road to six companies, each new step grew out of what local families
+              From a single office on Colombo Road to {companyCountWord} companies, each new step grew out of what local families
               needed next.
             </p>
           </Reveal>
