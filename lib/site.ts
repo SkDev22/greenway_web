@@ -454,7 +454,7 @@ export const faqs = [
   },
   {
     q: "Do I need IELTS to apply for a student visa?",
-    a: "Most destinations ask for an English test. Requirements differ by country and course; we will tell you exactly what applies to you.",
+    a: "Most destinations ask for an English test core. Requirements differ by country and course; we will tell you exactly what applies to you.",
   },
   {
     q: "How long does a visa application take?",
