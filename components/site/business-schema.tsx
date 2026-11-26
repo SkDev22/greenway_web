@@ -16,7 +16,8 @@ export async function BusinessSchema() {
     "@id": `${SITE_URL}/#organization`,
     name: contact.name,
     url: SITE_URL,
-    logo: `${SITE_URL}/icon.svg`,
+    // The full square logo (emblem + name), as Google shows it in search results
+    logo: `${SITE_URL}/images/Logos/Logo_02.png`,
     image: `${SITE_URL}/opengraph-image`,
     description: "Visa and study-abroad consultancy in Kurunegala: student, tourist and visitor visa guidance, IELTS preparation and free consultations.",
     telephone: contact.phoneE164,
