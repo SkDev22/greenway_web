@@ -688,7 +688,7 @@ export default function NewInquiryEmail(p: Props) {
 }
 ```
 
-`emails/inquiry-received.tsx` (visitor confirmation) should be short and friendly: "Thank you, {name}. Your reference is {ref}. A consultant will contact you by {method} within one working day. Office hours … WhatsApp 071 637 8320." Do **not** repeat their message or answers back to them; keep personal data out of email where you can.
+`emails/inquiry-received.tsx` (visitor confirmation) should be short and friendly: "Thank you, {name}. Your reference is {ref}. A consultant will contact you by {method} within one working day. Office hours … WhatsApp 077 6 450 100." Do **not** repeat their message or answers back to them; keep personal data out of email where you can.
 
 React Email escapes everything you put in it, so visitor input can't inject HTML.
 

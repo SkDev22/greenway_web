@@ -8,7 +8,7 @@ describe("phone numbers", () => {
     expect(toE164("077 123 4567")).toBe("+94771234567");
     expect(toE164("0771234567")).toBe("+94771234567");
     expect(toE164("+94 77 123 4567")).toBe("+94771234567");
-    expect(lkDigits("071 637 8320")).toBe("94716378320");
+    expect(lkDigits("077 6 450 100")).toBe("94776450100");
   });
 
   it("accepts Sri Lankan numbers in every common format, and nothing else", () => {
@@ -44,7 +44,7 @@ describe("opening hours", () => {
 
   it("builds WhatsApp and phone links from the settings", () => {
     const c = deriveContact(SETTINGS_DEFAULTS);
-    expect(c.whatsappHref).toBe("https://wa.me/94716378320");
+    expect(c.whatsappHref).toBe("https://wa.me/94776450100");
     expect(c.phoneHref).toBe("tel:+94377100170");
   });
 });

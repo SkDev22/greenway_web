@@ -64,7 +64,7 @@ const BUILT_IN: BuiltInPost[] = [
       { type: "h2", text: "How to register" },
       {
         type: "p",
-        text: "Call us on 037 7 100 170, message us on WhatsApp (071 637 8320), or send an enquiry through our contact page and choose “IELTS Preparation”. A member of our team will confirm your seat.",
+        text: "Call us on 037 7 100 170, message us on WhatsApp (077 6 450 100), or send an enquiry through our contact page and choose “IELTS Preparation”. A member of our team will confirm your seat.",
       },
       {
         type: "tip",

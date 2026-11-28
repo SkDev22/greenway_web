@@ -11,10 +11,10 @@ import { isLkPhone } from "@/lib/phone";
 /* ---------- Helpers ---------- */
 
 const optionalUrl = z.union([z.literal(""), z.url({ protocol: /^https?$/, message: "Enter a full link starting with https://" })]);
-/** Sri Lankan phone numbers as people write them: "037 7 100 170", "071 637 8320", "+94 71 637 8320" */
-const lkPhone = z.string().trim().refine(isLkPhone, "Enter a Sri Lankan number, e.g. 071 637 8320");
+/** Sri Lankan phone numbers as people write them: "037 7 100 170", "077 6 450 100", "+94 77 645 0100" */
+const lkPhone = z.string().trim().refine(isLkPhone, "Enter a Sri Lankan number, e.g. 077 123 4567");
 
-/** "071 637 8320" → "94716378320" (for wa.me and tel: links) */
+/** "077 6 450 100" → "94776450100" (for wa.me and tel: links) */
 export function lkDigits(phone: string) {
   const d = phone.replace(/\D/g, "");
   return d.startsWith("0") ? `94${d.slice(1)}` : d;
@@ -96,7 +96,7 @@ const weekday = () => ({ open: true, from: "08:00", to: "17:00" });
 export const SETTINGS_DEFAULTS: SiteSettings = {
   contact: {
     officePhone: "037 7 100 170",
-    whatsapp: "071 637 8320",
+    whatsapp: "077 6 450 100",
     // The business inbox. Change it in Admin → Site settings → Contact; never use a personal address here,
     // because this default is public (footer, contact page, Privacy Policy, Google structured data).
     email: "info@greenwayvisacenter.lk",
