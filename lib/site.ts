@@ -41,7 +41,8 @@ export const serviceGroups = [
       {
         title: "Study destinations",
         desc: "Japan, Korea, UK & more",
-        href: "/destinations#study",
+        // The top of the Destinations page; its "Study" / "Tourist" buttons jump to each list
+        href: "/destinations",
       },
     ],
   },
@@ -62,7 +63,7 @@ export const serviceGroups = [
       {
         title: "Tourist destinations",
         desc: "Dubai, Thailand & more",
-        href: "/destinations#travel",
+        href: "/destinations",
       },
     ],
   },
