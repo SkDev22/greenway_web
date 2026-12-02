@@ -33,18 +33,18 @@ Prices below are approximate and change often. Check each provider's pricing pag
 
 ## 1. What's left before launch, at a glance
 
-| # | Task | Who | Time |
-|---|---|---|---|
-| 1 | Business email (e.g. `info@greenwayvisacenter.lk`) | Owner | **Done**: Google Workspace is set up on the domain (checked 26 Nov 2026) |
-| 2 | Paid accounts: Vercel Pro (and optionally Neon, Resend paid plans) | Owner | 1 hour |
-| 3 | Domain DNS on Cloudflare | Developer + owner | **Done**: DNS is already on Cloudflare (checked 26 Nov 2026) |
-| 4 | Production database (fresh, separate from development) | Developer | 30 min |
-| 5 | Resend: verify the domain for sending | Developer | 1 hour + DNS wait |
-| 6 | Cloudflare Turnstile: real keys | Developer | 15 min |
-| 7 | Vercel: project and settings; then switch the domain from the old Netlify site | Developer | 1–2 hours, plus 15 min for the switch |
-| 8 | Create the super admin; enter real content in the console | Developer + staff | Half a day |
-| 9 | Go-live checks | Developer + owner | 2 hours |
-| 10 | Legal review of the Privacy Policy and Terms | Owner + adviser | Varies |
+| #   | Task                                                                           | Who               | Time                                                                     |
+| --- | ------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------ |
+| 1   | Business email (e.g. `info@greenwayvisacenter.lk`)                             | Owner             | **Done**: Google Workspace is set up on the domain (checked 26 Nov 2026) |
+| 2   | Paid accounts: Vercel Pro (and optionally Neon, Resend paid plans)             | Owner             | 1 hour                                                                   |
+| 3   | Domain DNS on Cloudflare                                                       | Developer + owner | **Done**: DNS is already on Cloudflare (checked 26 Nov 2026)             |
+| 4   | Production database (fresh, separate from development)                         | Developer         | 30 min                                                                   |
+| 5   | Resend: verify the domain for sending                                          | Developer         | 1 hour + DNS wait                                                        |
+| 6   | Cloudflare Turnstile: real keys                                                | Developer         | 15 min                                                                   |
+| 7   | Vercel: project and settings; then switch the domain from the old Netlify site | Developer         | 1–2 hours, plus 15 min for the switch                                    |
+| 8   | Create the super admin; enter real content in the console                      | Developer + staff | Half a day                                                               |
+| 9   | Go-live checks                                                                 | Developer + owner | 2 hours                                                                  |
+| 10  | Legal review of the Privacy Policy and Terms                                   | Owner + adviser   | Varies                                                                   |
 
 Nothing in the code needs to change for launch. Everything is configuration and content.
 
@@ -54,18 +54,18 @@ Nothing in the code needs to change for launch. Everything is configuration and 
 
 **Rule:** create every account with the **business email** (not a personal one), turn on **two-factor authentication**, store the logins in a password manager, and give at least two trusted people access. The development accounts made with a personal email can be moved over later (see [docs/BACKEND-PLAN.md §9.1](BACKEND-PLAN.md)).
 
-| Service | What it's for | Free plan enough? | Paid plan (approx.) | Needed for launch |
-|---|---|---|---|---|
-| **Business email**: Google Workspace or Zoho Mail | `info@…` inbox; account owner for everything else | Zoho Mail has a small free plan; Google Workspace has none | Google Workspace Business Starter ≈ USD 7/user/month · Zoho Mail Lite ≈ USD 1–2/user/month | ✅ Yes |
-| **Domain** `greenwayvisacenter.lk` | The website address | — | Annual fee from the .lk registrar (you already have or will buy it) | ✅ Yes |
-| **GitHub** | Stores the code; Vercel deploys from it | ✅ Free (private repositories included) | — | ✅ Yes |
-| **Vercel** | Hosting, daily job, logs | ❌ The free **Hobby** plan is for **personal, non-commercial** use only | **Pro ≈ USD 20/month per team member** (one member is enough) | ✅ Yes |
-| **Neon** | PostgreSQL database (Singapore) | ✅ Works at launch (small site) | Launch plan ≈ USD 19/month (more storage, longer restore window) | ✅ Free to start |
-| **Resend** | Sends all emails (alerts, confirmations, newsletter confirmations) | ✅ ~3,000 emails/month, 100/day, 1 domain | Pro ≈ USD 20/month; marketing broadcasts priced separately | ✅ Free to start |
-| **Cloudflare** | DNS, Turnstile bot check, optional Cloudflare Access for the console | ✅ Free | — | ✅ Free |
-| **Uptime monitor**: UptimeRobot or Better Stack | Alerts you if the site goes down | ✅ Free | — | Recommended |
-| **Sentry** (optional) | Emails you about errors on the site | ✅ Free developer plan | — | Optional |
-| **Google Search Console** | Get the site into Google; see search performance | ✅ Free | — | Recommended |
+| Service                                           | What it's for                                                        | Free plan enough?                                                       | Paid plan (approx.)                                                                        | Needed for launch |
+| ------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------- |
+| **Business email**: Google Workspace or Zoho Mail | `info@…` inbox; account owner for everything else                    | Zoho Mail has a small free plan; Google Workspace has none              | Google Workspace Business Starter ≈ USD 7/user/month · Zoho Mail Lite ≈ USD 1–2/user/month | ✅ Yes            |
+| **Domain** `greenwayvisacenter.lk`                | The website address                                                  | —                                                                       | Annual fee from the .lk registrar (you already have or will buy it)                        | ✅ Yes            |
+| **GitHub**                                        | Stores the code; Vercel deploys from it                              | ✅ Free (private repositories included)                                 | —                                                                                          | ✅ Yes            |
+| **Vercel**                                        | Hosting, daily job, logs                                             | ❌ The free **Hobby** plan is for **personal, non-commercial** use only | **Pro ≈ USD 20/month per team member** (one member is enough)                              | ✅ Yes            |
+| **Neon**                                          | PostgreSQL database (Singapore)                                      | ✅ Works at launch (small site)                                         | Launch plan ≈ USD 19/month (more storage, longer restore window)                           | ✅ Free to start  |
+| **Resend**                                        | Sends all emails (alerts, confirmations, newsletter confirmations)   | ✅ ~3,000 emails/month, 100/day, 1 domain                               | Pro ≈ USD 20/month; marketing broadcasts priced separately                                 | ✅ Free to start  |
+| **Cloudflare**                                    | DNS, Turnstile bot check, optional Cloudflare Access for the console | ✅ Free                                                                 | —                                                                                          | ✅ Free           |
+| **Uptime monitor**: UptimeRobot or Better Stack   | Alerts you if the site goes down                                     | ✅ Free                                                                 | —                                                                                          | Recommended       |
+| **Sentry** (optional)                             | Emails you about errors on the site                                  | ✅ Free developer plan                                                  | —                                                                                          | Optional          |
+| **Google Search Console**                         | Get the site into Google; see search performance                     | ✅ Free                                                                 | —                                                                                          | Recommended       |
 
 **Expected monthly cost at launch:** about **USD 20–30** (Vercel Pro plus business email), plus the yearly domain fee. Upgrade Neon or Resend only if the site outgrows the free plans.
 
@@ -131,7 +131,8 @@ Create the Resend account with **`info@greenwayvisacenter.lk`** (not a personal 
 
 > Until the domain is verified, Resend's test sender only delivers to the Resend account owner, so visitors would get no confirmation emails. **Don't launch before this step is done.**
 
-> **Daily limit:** Resend's free plan sends 100 emails a day. Each enquiry uses 1–2 (staff alert + confirmation), so about 50 enquiries in one day reaches it. Upgrade before a big ad campaign. After deploying, check delivery with **System → Send me a test email**.
+> **Daily limit:** Resend's free plan sends 100 emails a day. Each enquiry uses 1–2 (staff alert +
+> confirmation), so about 50 enquiries in one day reaches it. Upgrade before a big ad campaign. After deploying, check delivery with **System → Send me a test email**.
 
 ---
 
@@ -152,22 +153,23 @@ These protect the contact form, the eligibility check and the staff login. Devel
 4. **Environment variables** (Project → Settings → Environment Variables → **Production**). Generate the random secrets with:
    `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
 
-   | Variable | Production value |
-   |---|---|
-   | `DATABASE_URL` | Production pooled connection string (Step 3) |
-   | `BETTER_AUTH_SECRET` | New random secret (not the development one) |
-   | `BETTER_AUTH_URL` | `https://greenwayvisacenter.lk` |
-   | `APP_URL` | `https://greenwayvisacenter.lk` |
-   | `HASH_SECRET` | New random secret |
-   | `CRON_SECRET` | New random secret (Vercel sends it to the daily job) |
-   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Real site key (Step 5) |
-   | `TURNSTILE_SECRET_KEY` | Real secret key (Step 5) |
-   | `RESEND_API_KEY` | Sending key (Step 4) |
-   | `EMAIL_FROM` | `Greenway Visa Center <enquiries@mail.greenwayvisacenter.lk>` |
-   | `EMAIL_REPLY_TO` | `info@greenwayvisacenter.lk` |
-   | `STAFF_NOTIFY_EMAILS` | Optional fallback. Normally set recipients in Admin → Site settings → Notifications. |
+   | Variable                         | Production value                                                                     |
+   | -------------------------------- | ------------------------------------------------------------------------------------ |
+   | `DATABASE_URL`                   | Production pooled connection string (Step 3)                                         |
+   | `BETTER_AUTH_SECRET`             | New random secret (not the development one)                                          |
+   | `BETTER_AUTH_URL`                | `https://greenwayvisacenter.lk`                                                      |
+   | `APP_URL`                        | `https://greenwayvisacenter.lk`                                                      |
+   | `HASH_SECRET`                    | New random secret                                                                    |
+   | `CRON_SECRET`                    | New random secret (Vercel sends it to the daily job)                                 |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Real site key (Step 5)                                                               |
+   | `TURNSTILE_SECRET_KEY`           | Real secret key (Step 5)                                                             |
+   | `RESEND_API_KEY`                 | Sending key (Step 4)                                                                 |
+   | `EMAIL_FROM`                     | `Greenway Visa Center <enquiries@mail.greenwayvisacenter.lk>`                        |
+   | `EMAIL_REPLY_TO`                 | `info@greenwayvisacenter.lk`                                                         |
+   | `STAFF_NOTIFY_EMAILS`            | Optional fallback. Normally set recipients in Admin → Site settings → Notifications. |
 
    **Never set `ALLOW_STAFF_SIGNUP`** in Vercel; it isn't used any more, and staff are added from the console.
+
 5. **Deploy.** When it finishes, open the `…vercel.app` address and check the public pages. Staff sign-in **won't** work there (it only accepts `BETTER_AUTH_URL`, the real domain); test the console after the switch.
 6. **Domain:** the old website keeps running until you switch. Follow [Switching the domain from the old website](#switching-the-domain-from-the-old-website) below.
 7. **Daily job:** `vercel.json` schedules `/api/cron/daily` at **00:05 Sri Lanka time**. Check Project → Settings → **Cron Jobs**. It runs the privacy clean-up and refreshes date-based content.
@@ -183,14 +185,14 @@ These protect the contact form, the eligibility check and the staff login. Devel
 
 What's on the domain today (checked 26 Nov 2026):
 
-| Record | Points to | On launch day |
-|---|---|---|
+| Record                                               | Points to                                  | On launch day        |
+| ---------------------------------------------------- | ------------------------------------------ | -------------------- |
 | `greenwayvisacenter.lk` and `www` (A / AAAA / CNAME) | Old website on Netlify, through Cloudflare | **Change** to Vercel |
-| MX (×5) | Google Workspace email | **Don't touch** |
-| TXT `v=spf1 include:_spf.google.com ~all` | Google email (SPF) | **Don't touch** |
-| TXT `google._domainkey` | Google email (DKIM) | **Don't touch** |
-| TXT `google-site-verification=…` | Google | **Don't touch** |
-| TXT `_dmarc` | Missing | Add (Step 4, item 3) |
+| MX (×5)                                              | Google Workspace email                     | **Don't touch**      |
+| TXT `v=spf1 include:_spf.google.com ~all`            | Google email (SPF)                         | **Don't touch**      |
+| TXT `google._domainkey`                              | Google email (DKIM)                        | **Don't touch**      |
+| TXT `google-site-verification=…`                     | Google                                     | **Don't touch**      |
+| TXT `_dmarc`                                         | Missing                                    | Add (Step 4, item 3) |
 
 ### Before the switch (the old site stays live)
 
@@ -247,6 +249,7 @@ Put the two website records back to their old Netlify values in Cloudflare (take
 Do these on the live domain, on a computer **and** a phone.
 
 **Visitor side**
+
 - [ ] Home, About, Services, Destinations, Blog and Contact pages load; no `[placeholder]` text remains anywhere.
 - [ ] Contact form sends → reference shown → **staff alert email arrives** in the shared inbox → **confirmation email** arrives at the visitor's address (use a personal Gmail to test). Check that neither lands in Spam.
 - [ ] Eligibility check → result shown → the enquiry appears in the console with its answers.
@@ -256,6 +259,7 @@ Do these on the live domain, on a computer **and** a phone.
 - [ ] `https://greenwayvisacenter.lk/robots.txt` and `/sitemap.xml` load; `/api/health` shows `{"ok":true}`.
 
 **Staff side**
+
 - [ ] Every staff member can sign in; Admins have two-factor turned on.
 - [ ] Change an enquiry's status, add a note, export CSV (Admin).
 - [ ] Register an IELTS student; the website's "seats left" goes down.
@@ -268,16 +272,16 @@ Do these on the live domain, on a computer **and** a phone.
 
 ## Step 9: After launch
 
-| Task | How | When |
-|---|---|---|
-| **Uptime monitor** | UptimeRobot / Better Stack: check `https://greenwayvisacenter.lk/api/health` every 5 minutes, and alert the owner and developer by email/SMS | Launch day |
-| **Google Search Console** | Add the domain, verify via DNS (Cloudflare), submit `sitemap.xml` | Launch day |
-| **Google Business Profile** | Set the website link to the new site | Launch day |
-| **Cloudflare Access** (recommended) | Zero Trust → Access → protect `greenwayvisacenter.lk/admin*`; allow the staff email addresses; one-time email code. Strangers then can't even see the login page. | First week |
-| **Sentry** (optional) | Add `@sentry/nextjs` for error alerts | When convenient |
-| **Backups drill** | Neon: restore to a branch, check, delete | First month, then every 6 months |
-| **Weekly** | Glance at Activity log → Sign-ins & security; check the System page is green | Every week |
-| **Move remaining accounts** | Transfer any development accounts from personal to business email (BACKEND-PLAN §9.1) | First month |
+| Task                                | How                                                                                                                                                               | When                             |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| **Uptime monitor**                  | UptimeRobot / Better Stack: check `https://greenwayvisacenter.lk/api/health` every 5 minutes, and alert the owner and developer by email/SMS                      | Launch day                       |
+| **Google Search Console**           | Add the domain, verify via DNS (Cloudflare), submit `sitemap.xml`                                                                                                 | Launch day                       |
+| **Google Business Profile**         | Set the website link to the new site                                                                                                                              | Launch day                       |
+| **Cloudflare Access** (recommended) | Zero Trust → Access → protect `greenwayvisacenter.lk/admin*`; allow the staff email addresses; one-time email code. Strangers then can't even see the login page. | First week                       |
+| **Sentry** (optional)               | Add `@sentry/nextjs` for error alerts                                                                                                                             | When convenient                  |
+| **Backups drill**                   | Neon: restore to a branch, check, delete                                                                                                                          | First month, then every 6 months |
+| **Weekly**                          | Glance at Activity log → Sign-ins & security; check the System page is green                                                                                      | Every week                       |
+| **Move remaining accounts**         | Transfer any development accounts from personal to business email (BACKEND-PLAN §9.1)                                                                             | First month                      |
 
 ---
 
@@ -285,50 +289,50 @@ Do these on the live domain, on a computer **and** a phone.
 
 These are content and business decisions, not code. Most are done in the console after launch.
 
-| Item | Where | Notes |
-|---|---|---|
-| **Terms: fees and refunds** | `app/(site)/terms/page.tsx` (shows `[Add details of your fee and refund terms.]`) | Needs your real terms; a developer edits the text |
-| **Legal review** of the Privacy Policy and Terms | `/privacy`, `/terms` | Check against Sri Lanka's PDPA No. 9 of 2022; then update the dates in `lib/legal.ts` |
-| **About page: founding year / director message** | `app/(site)/about/page.tsx` (shows `[Add your founding year, a milestone…]`) | Send the text; a developer adds it |
-| **Team members and photos** | Console → Website content → Team | Section hidden until added |
-| **Testimonials** | Console → Website content → Testimonials | Real words, with written permission |
-| **Nursing questions and rules** | Console → Eligibility check | Criteria must come from your consultants (see ELIGIBILITY-BUILDER-GUIDE.md) |
-| **Budget amounts** in the eligibility check | Console → Eligibility check → Budget question | Placeholders "Up to LKR 5 million / 5 million or more" |
-| **IELTS batch dates** | Console → IELTS batches | "January weekend batch" currently starts 17 Nov 2026 (the form's default date); fix or delete it |
-| **Destination photos** | South Korea, Austria and all tourist countries (Dubai, Malaysia, India, Vietnam, China, Thailand, Turkey, Egypt, Philippines) show a placeholder | Send real or licensed photos (landscape, at least 1600 px wide); a developer adds them in `lib/site.ts` |
-| **Social preview image** | `app/opengraph-image.tsx` | Check how links look when shared on WhatsApp/Facebook |
-| **Retention period** | Console → System | Default 3 years; confirm with your adviser |
+| Item                                             | Where                                                                                                                                            | Notes                                                                                                   |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| **Terms: fees and refunds**                      | `app/(site)/terms/page.tsx` (shows `[Add details of your fee and refund terms.]`)                                                                | Needs your real terms; a developer edits the text                                                       |
+| **Legal review** of the Privacy Policy and Terms | `/privacy`, `/terms`                                                                                                                             | Check against Sri Lanka's PDPA No. 9 of 2022; then update the dates in `lib/legal.ts`                   |
+| **About page: founding year / director message** | `app/(site)/about/page.tsx` (shows `[Add your founding year, a milestone…]`)                                                                     | Send the text; a developer adds it                                                                      |
+| **Team members and photos**                      | Console → Website content → Team                                                                                                                 | Section hidden until added                                                                              |
+| **Testimonials**                                 | Console → Website content → Testimonials                                                                                                         | Real words, with written permission                                                                     |
+| **Nursing questions and rules**                  | Console → Eligibility check                                                                                                                      | Criteria must come from your consultants (see ELIGIBILITY-BUILDER-GUIDE.md)                             |
+| **Budget amounts** in the eligibility check      | Console → Eligibility check → Budget question                                                                                                    | Placeholders "Up to LKR 5 million / 5 million or more"                                                  |
+| **IELTS batch dates**                            | Console → IELTS batches                                                                                                                          | "January weekend batch" currently starts 17 Nov 2026 (the form's default date); fix or delete it        |
+| **Destination photos**                           | South Korea, Austria and all tourist countries (Dubai, Malaysia, India, Vietnam, China, Thailand, Turkey, Egypt, Philippines) show a placeholder | Send real or licensed photos (landscape, at least 1600 px wide); a developer adds them in `lib/site.ts` |
+| **Social preview image**                         | `app/opengraph-image.tsx`                                                                                                                        | Check how links look when shared on WhatsApp/Facebook                                                   |
+| **Retention period**                             | Console → System                                                                                                                                 | Default 3 years; confirm with your adviser                                                              |
 
 ---
 
 ## Future features (not built)
 
-| Feature | Plan / notes |
-|---|---|
-| Sinhala and Tamil versions | [LANGUAGE-IMPLEMENTATION.md](LANGUAGE-IMPLEMENTATION.md) |
-| Online appointment booking | Cal.com embed or custom; BACKEND-PLAN §10 |
-| Instant WhatsApp alerts to staff | WhatsApp Business Cloud API (needs Meta business verification) |
+| Feature                              | Plan / notes                                                                                                                           |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Sinhala and Tamil versions           | [LANGUAGE-IMPLEMENTATION.md](LANGUAGE-IMPLEMENTATION.md)                                                                               |
+| Online appointment booking           | Cal.com embed or custom; BACKEND-PLAN §10                                                                                              |
+| Instant WhatsApp alerts to staff     | WhatsApp Business Cloud API (needs Meta business verification)                                                                         |
 | Sending newsletters from the console | For now: export subscribers → Resend Broadcasts. `listUnsubscribeHeaders()` in `lib/newsletter.ts` is ready for one-click unsubscribe. |
-| Visitor analytics | Vercel Web Analytics or Plausible (update the Privacy Policy's cookies section) |
+| Visitor analytics                    | Vercel Web Analytics or Plausible (update the Privacy Policy's cookies section)                                                        |
 
 ---
 
 ## Environment variables reference
 
-| Variable | Used for | Required in production |
-|---|---|---|
-| `DATABASE_URL` | Neon database (pooled) | ✅ |
-| `BETTER_AUTH_SECRET` | Signs staff sessions and encrypts two-factor secrets. **Never change it after launch**: it signs everyone out and breaks every staff member's two-factor (each would need a 2FA reset). | ✅ |
-| `BETTER_AUTH_URL` | Site address for staff login | ✅ |
-| `APP_URL` | Links in emails | ✅ |
-| `HASH_SECRET` | Hashes IP addresses for rate limiting | ✅ |
-| `CRON_SECRET` | Protects the daily job | ✅ |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Bot check (shown in the browser) | ✅ (real key) |
-| `TURNSTILE_SECRET_KEY` | Bot check (server) | ✅ (real key) |
-| `RESEND_API_KEY` | Sending email | ✅ |
-| `EMAIL_FROM` | Sender address on the verified domain | ✅ |
-| `EMAIL_REPLY_TO` | Where replies go | Recommended |
-| `STAFF_NOTIFY_EMAILS` | Fallback alert recipients | Optional |
+| Variable                         | Used for                                                                                                                                                                                | Required in production |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `DATABASE_URL`                   | Neon database (pooled)                                                                                                                                                                  | ✅                     |
+| `BETTER_AUTH_SECRET`             | Signs staff sessions and encrypts two-factor secrets. **Never change it after launch**: it signs everyone out and breaks every staff member's two-factor (each would need a 2FA reset). | ✅                     |
+| `BETTER_AUTH_URL`                | Site address for staff login                                                                                                                                                            | ✅                     |
+| `APP_URL`                        | Links in emails                                                                                                                                                                         | ✅                     |
+| `HASH_SECRET`                    | Hashes IP addresses for rate limiting                                                                                                                                                   | ✅                     |
+| `CRON_SECRET`                    | Protects the daily job                                                                                                                                                                  | ✅                     |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Bot check (shown in the browser)                                                                                                                                                        | ✅ (real key)          |
+| `TURNSTILE_SECRET_KEY`           | Bot check (server)                                                                                                                                                                      | ✅ (real key)          |
+| `RESEND_API_KEY`                 | Sending email                                                                                                                                                                           | ✅                     |
+| `EMAIL_FROM`                     | Sender address on the verified domain                                                                                                                                                   | ✅                     |
+| `EMAIL_REPLY_TO`                 | Where replies go                                                                                                                                                                        | Recommended            |
+| `STAFF_NOTIFY_EMAILS`            | Fallback alert recipients                                                                                                                                                               | Optional               |
 
 The file `.env.example` lists them all, with comments. `.env.local` (development values) is git-ignored and must never be committed.
 
@@ -336,33 +340,33 @@ The file `.env.example` lists them all, with comments. `.env.local` (development
 
 ## Useful commands
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Run the site locally at http://localhost:3000 |
-| `npm run build` | Production build (run before every deployment) |
-| `npm run typecheck` | TypeScript check |
-| `npm test` | Unit tests (eligibility rules, phone numbers, hours, IELTS wording, staff session times) |
-| `npm run db:generate` | Create a migration after changing `lib/db/schema.ts` |
-| `npm run db:migrate` | Apply migrations to the database in `DATABASE_URL` |
-| `npm run db:studio` | Browse the database in your browser |
-| `npx tsx --env-file=.env.local scripts/create-super-admin.ts create <email> "<name>"` | Create a super admin |
-| `… reset-password <email>` | Locked out: new temporary password |
-| `… reset-2fa <email>` | Lost the authenticator phone: turn off two-factor (they set it up again) |
+| Command                                                                               | What it does                                                                             |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run dev`                                                                         | Run the site locally at http://localhost:3000                                            |
+| `npm run build`                                                                       | Production build (run before every deployment)                                           |
+| `npm run typecheck`                                                                   | TypeScript check                                                                         |
+| `npm test`                                                                            | Unit tests (eligibility rules, phone numbers, hours, IELTS wording, staff session times) |
+| `npm run db:generate`                                                                 | Create a migration after changing `lib/db/schema.ts`                                     |
+| `npm run db:migrate`                                                                  | Apply migrations to the database in `DATABASE_URL`                                       |
+| `npm run db:studio`                                                                   | Browse the database in your browser                                                      |
+| `npx tsx --env-file=.env.local scripts/create-super-admin.ts create <email> "<name>"` | Create a super admin                                                                     |
+| `… reset-password <email>`                                                            | Locked out: new temporary password                                                       |
+| `… reset-2fa <email>`                                                                 | Lost the authenticator phone: turn off two-factor (they set it up again)                 |
 
 ---
 
 ## Troubleshooting
 
-| Problem | Check |
-|---|---|
-| Image upload fails or says "too large" | Vercel accepts at most 4.5 MB per request, so the server allows 4 MB. The console shrinks bigger photos before uploading; if that still fails (an old browser, or an unusual file), resize or screenshot the photo first. Raising `bodySizeLimit` in `next.config.ts` doesn't help on Vercel. |
-| No staff alert emails | System page → Email and Enquiry alerts. Is the Resend domain verified? Are recipients set in Site settings → Notifications? Check Resend → Emails for errors. |
-| Visitors don't get confirmation emails | The Resend domain must be verified, and `EMAIL_FROM` must use it |
-| "The security check didn't complete" on forms | Is the Turnstile widget's hostname list missing the domain? Are the real keys in Vercel? |
+| Problem                                                  | Check                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Image upload fails or says "too large"                   | Vercel accepts at most 4.5 MB per request, so the server allows 4 MB. The console shrinks bigger photos before uploading; if that still fails (an old browser, or an unusual file), resize or screenshot the photo first. Raising `bodySizeLimit` in `next.config.ts` doesn't help on Vercel.                                                                            |
+| No staff alert emails                                    | System page → Email and Enquiry alerts. Is the Resend domain verified? Are recipients set in Site settings → Notifications? Check Resend → Emails for errors.                                                                                                                                                                                                            |
+| Visitors don't get confirmation emails                   | The Resend domain must be verified, and `EMAIL_FROM` must use it                                                                                                                                                                                                                                                                                                         |
+| "The security check didn't complete" on forms            | Is the Turnstile widget's hostname list missing the domain? Are the real keys in Vercel?                                                                                                                                                                                                                                                                                 |
 | Staff sign-in shows a security-check message with a code | The code says what's wrong: `MISSING_RESPONSE` = site key missing from the build (set it, then redeploy); Cloudflare error `110200` = domain not in the widget's hostname list; `110100`/`110110` = wrong site key; `VERIFICATION_FAILED` = wrong `TURNSTILE_SECRET_KEY`. Full table: [DEMO-DEPLOYMENT.md](DEMO-DEPLOYMENT.md#if-sign-in-shows-a-security-check-message) |
-| Staff can't sign in: "Too many attempts" | Login rate limit; wait a minute |
-| Locked out completely | `reset-password` / `reset-2fa` script against production (Useful commands) |
-| A change made directly in the database doesn't show | Console → System → **Clear website cache** |
-| Forms say they're paused | System → Maintenance mode is on; turn it off |
-| Daily job not running | Vercel → Cron Jobs; is `CRON_SECRET` set? System page shows the last run |
-| Site down | Uptime alert → Vercel deployment logs → `/api/health` (database reachable?) → Neon status |
+| Staff can't sign in: "Too many attempts"                 | Login rate limit; wait a minute                                                                                                                                                                                                                                                                                                                                          |
+| Locked out completely                                    | `reset-password` / `reset-2fa` script against production (Useful commands)                                                                                                                                                                                                                                                                                               |
+| A change made directly in the database doesn't show      | Console → System → **Clear website cache**                                                                                                                                                                                                                                                                                                                               |
+| Forms say they're paused                                 | System → Maintenance mode is on; turn it off                                                                                                                                                                                                                                                                                                                             |
+| Daily job not running                                    | Vercel → Cron Jobs; is `CRON_SECRET` set? System page shows the last run                                                                                                                                                                                                                                                                                                 |
+| Site down                                                | Uptime alert → Vercel deployment logs → `/api/health` (database reachable?) → Neon status                                                                                                                                                                                                                                                                                |
