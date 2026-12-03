@@ -9,3 +9,6 @@ next-env.d.ts
 
 # Full-size original videos, kept for re-encoding with scripts/encode-destination-videos.mjs. Never deployed.
 media-originals/
+
+# Netlify local build output
+.netlify/

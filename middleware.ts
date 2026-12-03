@@ -11,9 +11,16 @@ import { demoPasswordOk, isDemo, isDemoPublicPath } from "@/lib/demo";
  *    This is a convenience, NOT security: it only checks that a cookie exists.
  *    The real checks are requireStaff/requirePermission (pages) and assertPermission (actions).
  *
- * When languages are added (docs/LANGUAGE-IMPLEMENTATION.md), merge the next-intl proxy into this file.
+ * Why middleware.ts and not proxy.ts: Next.js 16 renamed this file to proxy.ts, but proxy.ts always runs on the
+ * Node.js runtime, and Netlify can't yet package Node.js middleware (opennextjs-netlify issue #3575: the build
+ * fails with "Cannot find module ./chunks/[turbopack]_runtime.js"). middleware.ts still works in Next.js 16 and
+ * runs on the Edge runtime, which Netlify builds natively. The code here only reads cookies, headers and env
+ * vars, so it is Edge-safe; keep it that way (no Node-only imports). Next.js prints a deprecation notice when
+ * building; move back to proxy.ts once Netlify supports it.
+ *
+ * When languages are added (docs/LANGUAGE-IMPLEMENTATION.md), merge the next-intl middleware into this file.
  */
-export function proxy(request: NextRequest) {
+export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   if (isDemo() && !isDemoPublicPath(pathname)) {

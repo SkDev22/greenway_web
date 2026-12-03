@@ -44,7 +44,7 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zod 4 ·
 | `/newsletter/confirm`, `/newsletter/unsubscribe` | Double opt-in and unsubscribe |
 | `/admin` | Staff console (login, 2FA, roles; see below) |
 | `/api/health` | Health check for uptime monitors |
-| `/api/cron/daily` | Daily clean-up job (Vercel cron, 00:05 Sri Lanka time) |
+| `/api/cron/daily` | Daily clean-up job (Netlify scheduled function, 00:05 Sri Lanka time) |
 
 ## Staff console
 

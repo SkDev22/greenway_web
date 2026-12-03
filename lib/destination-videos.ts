@@ -31,5 +31,12 @@ export const destinationVideos: Record<string, DestinationVideo> = {
   philippines: { caption: "A hidden lagoon in Palawan" },
 };
 
-export const videoSrc = (slug: string) => `/videos/${slug}.mp4`;
-export const videoPoster = (slug: string) => `/videos/${slug}.jpg`;
+/**
+ * Where the files are served from. Default: this website (public/videos). To save hosting bandwidth, upload
+ * public/videos to a free Cloudflare R2 bucket and set NEXT_PUBLIC_VIDEO_BASE_URL to its public address
+ * (e.g. https://videos.greenwayvisacenter.lk), then redeploy (docs/DEPLOYMENT-GUIDE.md, Step 6).
+ */
+const VIDEO_BASE = (process.env.NEXT_PUBLIC_VIDEO_BASE_URL || "/videos").replace(/\/$/, "");
+
+export const videoSrc = (slug: string) => `${VIDEO_BASE}/${slug}.mp4`;
+export const videoPoster = (slug: string) => `${VIDEO_BASE}/${slug}.jpg`;

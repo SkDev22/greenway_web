@@ -1,0 +1,14 @@
+# Netlify hosting (docs/DEPLOYMENT-GUIDE.md, Step 6).
+# Netlify builds Next.js with its OpenNext adapter automatically; no plugin needs listing here.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Node 22 LTS for the build; functions use the same version
+  NODE_VERSION = "22"
+  # Keep the build quiet about telemetry
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# The daily clean-up job: netlify/functions/daily-cleanup.mts (scheduled, 00:05 Sri Lanka time).

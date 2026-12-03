@@ -121,7 +121,7 @@ export default async function SystemPage() {
 
       <Panel title="Numbers">
         <p className="text-sm text-muted">
-          {staffCount} staff accounts · {inquiryCount} enquiries · {store.images} uploaded images ({(Number(store.bytes) / 1024 / 1024).toFixed(1)} MB) · environment: {process.env.VERCEL_ENV ?? process.env.NODE_ENV}
+          {staffCount} staff accounts · {inquiryCount} enquiries · {store.images} uploaded images ({(Number(store.bytes) / 1024 / 1024).toFixed(1)} MB) · environment: {process.env.CONTEXT ?? process.env.VERCEL_ENV ?? process.env.NODE_ENV}
         </p>
       </Panel>
     </>

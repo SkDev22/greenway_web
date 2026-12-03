@@ -8,7 +8,7 @@
 
 | For…                                                        | Read                                                         |
 | ----------------------------------------------------------- | ------------------------------------------------------------ |
-| Step-by-step launch (accounts, DNS, Vercel, go-live checks) | [DEPLOYMENT-GUIDE.md](DEPLOYMENT-GUIDE.md)                   |
+| Step-by-step launch (accounts, DNS, Netlify, go-live checks) | [DEPLOYMENT-GUIDE.md](DEPLOYMENT-GUIDE.md)                   |
 | What staff can edit, roles, scope decisions                 | [BACKEND-PLAN.md](BACKEND-PLAN.md)                           |
 | Editing the eligibility check (staff manual)                | [ELIGIBILITY-BUILDER-GUIDE.md](ELIGIBILITY-BUILDER-GUIDE.md) |
 | Sinhala and Tamil (future)                                  | [LANGUAGE-IMPLEMENTATION.md](LANGUAGE-IMPLEMENTATION.md)     |
@@ -54,14 +54,14 @@ In order. "Who" is **Owner** (business), **Dev** (developer) or **Both**.
 
 | #   | Task                                                                                                                                                                                                                   | Who                   | Notes                                                                                                                                                                 |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Merge `review-fixes` into `main`                                                                                                                                                                                       | Dev                   | `git checkout main && git merge review-fixes && git push`. Vercel deploys `main` to the live site.                                                                    |
+| 1   | Merge `review-fixes` into `main`                                                                                                                                                                                       | Dev                   | `git checkout main && git merge review-fixes && git push`. Netlify deploys `main` to the live site.                                                                    |
 | 2   | Business email on `greenwayvisacenter.lk` (`info@…` plus one address per staff member who signs in)                                                                                                                    | Owner                 | Google Workspace or Zoho Mail. [§3](#3-accounts-and-subscriptions)                                                                                                    |
 | 3   | Move DNS to Cloudflare (free)                                                                                                                                                                                          | Both                  | Needed for Turnstile, email records and optional Cloudflare Access                                                                                                    |
-| 4   | Vercel Pro plan, GitHub repository owned by the business                                                                                                                                                               | Owner                 | The free Vercel plan doesn't allow commercial sites                                                                                                                   |
-| 5   | Production database on Neon (Singapore), run migrations                                                                                                                                                                | Dev                   | [§6](#6-the-database)                                                                                                                                                 |
+| 4   | Netlify account (free plan), GitHub repository owned by the business                                                                                                                                                               | Owner                 | The free Netlify plan doesn't allow commercial sites                                                                                                                   |
+| 5   | Production database on Neon (US East, Ohio), run migrations                                                                                                                                                                | Dev                   | [§6](#6-the-database)                                                                                                                                                 |
 | 6   | Resend: verify `mail.greenwayvisacenter.lk`, create a sending key                                                                                                                                                      | Dev                   | Without this, visitors get no emails. [§11](#11-email)                                                                                                                |
 | 7   | Cloudflare Turnstile: real keys                                                                                                                                                                                        | Dev                   | Development uses test keys that always pass                                                                                                                           |
-| 8   | Vercel project, environment variables, domain, check the daily job                                                                                                                                                     | Dev                   | [§5](#5-how-deployment-works)                                                                                                                                         |
+| 8   | Netlify project, environment variables, domain, check the daily job                                                                                                                                                     | Dev                   | [§5](#5-how-deployment-works)                                                                                                                                         |
 | 9   | Create the super admin; add staff; set up two-factor                                                                                                                                                                   | Both                  | [§9](#9-staff-login-and-sessions)                                                                                                                                     |
 | 10  | Enter real content in the console: contact details, hours, notifications, IELTS batches, popup, FAQs, team, testimonials (with written permission)                                                                     | Owner + staff         | Sections without content hide themselves                                                                                                                              |
 | 11  | Content a developer adds in code: **About page founding text**, **Terms fee and refund clause**, **13 destination photos** (South Korea, Austria and all 11 tourist countries), **a hero photo at least 2400 px wide** | Owner sends, Dev adds | The About and Terms pages still show `[…]` placeholders                                                                                                               |
@@ -104,9 +104,9 @@ Found in the review; low risk at this site's size.
 | -------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------- |
 | **Domain** `greenwayvisacenter.lk`                 | The website address                                              | Yearly, from the .lk registrar         | Yearly fee                                                        | Owner                                     |
 | **Business email** (Google Workspace or Zoho Mail) | `info@…` inbox; owns all other accounts; receives enquiry alerts | Paid                                   | Workspace ≈ USD 7/user/month; Zoho Mail Lite ≈ USD 1–2/user/month | Owner                                     |
-| **GitHub**                                         | Stores the code; Vercel deploys from it                          | Free                                   | —                                                                 | Owner (organisation), developer as member |
-| **Vercel**                                         | Hosting, the daily job, logs                                     | **Pro** (Hobby is non-commercial only) | ≈ USD 20/month per member; one member is enough                   | Owner                                     |
-| **Neon**                                           | PostgreSQL database (Singapore), including uploaded images       | Free to start; Launch plan if needed   | Free → ≈ USD 19/month                                             | Dev, owned by business email              |
+| **GitHub**                                         | Stores the code; Netlify deploys from it                          | Free                                   | —                                                                 | Owner (organisation), developer as member |
+| **Netlify**                                         | Hosting, the daily job, logs                                     | **Free** (commercial use allowed; 300 credits/month) | Personal ≈ USD 9/month (1,000 credits) only if needed             | Owner                                     |
+| **Neon**                                           | PostgreSQL database (US East), including uploaded images       | Free to start; Launch plan if needed   | Free → ≈ USD 19/month                                             | Dev, owned by business email              |
 | **Resend**                                         | Sends all emails                                                 | Free to start                          | Free: ~3,000/month, **100/day**; Pro ≈ USD 20/month               | Dev                                       |
 | **Cloudflare**                                     | DNS, Turnstile bot check, optional Access for `/admin`           | Free                                   | —                                                                 | Dev                                       |
 | **Uptime monitor** (UptimeRobot / Better Stack)    | Alerts if the site goes down                                     | Free                                   | —                                                                 | Dev                                       |
@@ -128,18 +128,18 @@ Current development accounts on a personal email move over without rebuilding an
         (Turnstile bot check runs in the visitor's browser)
                                │
                                ▼
-        ┌──────────────────────────── Vercel ─────────────────────────────┐
-        │  One Next.js 16 app, functions in Singapore (sin1)              │
+        ┌──────────────────────────── Netlify ─────────────────────────────┐
+        │  One Next.js 16 app, functions in US East (Ohio), free plan     │
         │  • Public pages: pre-built and cached, refreshed when staff save│
         │  • Server actions: forms (enquiry, eligibility, newsletter) and │
         │    every console action                                         │
         │  • Route handlers: /api/auth (login), /api/cron/daily,          │
         │    /api/health, /media/<id> (uploaded images), CSV exports      │
-        │  • Daily job 00:05 Sri Lanka time (vercel.json)                 │
+        │  • Daily job 00:05 Sri Lanka time (netlify/functions)           │
         └───────────────┬─────────────────────────────┬───────────────────┘
                         │                             │
                         ▼                             ▼
-            Neon PostgreSQL (Singapore)          Resend (email)
+            Neon PostgreSQL (US East, Ohio)      Resend (email)
             enquiries · staff · sessions ·       staff alerts · visitor
             settings · content · images ·        confirmations · newsletter
             activity log · rate limits           confirmations · security alerts
@@ -158,24 +158,27 @@ Current development accounts on a personal email move over without rebuilding an
 ```
 Developer pushes to GitHub
         │
-        ├── branch "main"  ──► Vercel builds ──► PRODUCTION (greenwayvisacenter.lk)
-        └── any other branch ► Vercel builds ──► PREVIEW (a private …vercel.app address)
+        ├── branch "main"  ──► Netlify builds ──► PRODUCTION (greenwayvisacenter.lk)
+        └── pull request   ► Netlify builds ──► DEPLOY PREVIEW (a …netlify.app address)
 ```
 
-1. Vercel sees the push, runs `npm install` and `next build`.
+1. Netlify sees the push, runs `npm install` and `next build`.
 2. The build pre-renders the public pages. They read settings and content from the database; if it can't be reached, they fall back to built-in defaults, so a build never fails because of the database.
 3. If the build succeeds, the new version goes live in seconds. If it fails, the old version stays live.
-4. Every deployment stays in Vercel's list; **Instant Rollback** puts an earlier one back in one click.
+4. Every deployment stays in Netlify's **Deploys** list; to roll back, open an earlier deploy and press **Publish deploy**.
 
 ### What's in the repository for this
 
 | File             | What it sets                                                                                                             |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `vercel.json`    | Functions in **Singapore** (`sin1`, next to the database); the daily job at `35 18 * * *` UTC = **00:05 Sri Lanka time** |
+| `netlify.toml`   | The Netlify build (Node 22, `npm run build`); Netlify adds its Next.js adapter automatically                              |
+| `netlify/functions/daily-cleanup.mts` | The daily job at `35 18 * * *` UTC = **00:05 Sri Lanka time**                                  |
+| `middleware.ts`  | Demo password and the console redirect. Deliberately `middleware.ts`, not `proxy.ts`: see the comment at its top          |
+| `vercel.json`    | Only used if the site ever moves to Vercel (Singapore functions, the same daily job)                                     |
 | `next.config.ts` | Security headers, redirects for removed pages, the 4.5 MB upload limit                                                   |
 | `.env.example`   | Every environment variable, with comments                                                                                |
 
-### Environment variables (set in Vercel → Settings → Environment Variables)
+### Environment variables (set in Netlify → Settings → Environment Variables)
 
 | Variable                                                 | Purpose                                                       | Notes                                                                                                                                                              |
 | -------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -183,7 +186,7 @@ Developer pushes to GitHub
 | `BETTER_AUTH_SECRET`                                     | Signs sessions **and encrypts two-factor secrets**            | New random value for production. **Never change it after launch**: it signs everyone out and breaks every staff member's two-factor (each would need a 2FA reset). |
 | `BETTER_AUTH_URL`, `APP_URL`                             | `https://greenwayvisacenter.lk`                               | Links in emails; login security checks                                                                                                                             |
 | `HASH_SECRET`                                            | Scrambles IP addresses for rate limiting                      | Random                                                                                                                                                             |
-| `CRON_SECRET`                                            | Protects the daily job                                        | Random; Vercel sends it automatically                                                                                                                              |
+| `CRON_SECRET`                                            | Protects the daily job                                        | Random; the Netlify scheduled function sends it                                                                                                                              |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Bot check                                                     | **Real** keys in production                                                                                                                                        |
 | `RESEND_API_KEY`                                         | Sending email                                                 | Sending-only key                                                                                                                                                   |
 | `EMAIL_FROM`                                             | `Greenway Visa Center <enquiries@mail.greenwayvisacenter.lk>` | Must be on the verified domain                                                                                                                                     |
@@ -196,7 +199,7 @@ Generate random values with: `node -e "console.log(require('crypto').randomBytes
 
 |           | Development                                         | Preview (optional)       | Production                       |
 | --------- | --------------------------------------------------- | ------------------------ | -------------------------------- |
-| Where     | Your computer (`npm run dev`)                       | `…vercel.app` per branch | `greenwayvisacenter.lk`          |
+| Where     | Your computer (`npm run dev`)                       | `…netlify.app` per branch | `greenwayvisacenter.lk`          |
 | Database  | Dev Neon database (test data)                       | A Neon **branch**        | Production Neon database (clean) |
 | Turnstile | Test keys                                           | Test keys                | Real keys                        |
 | Email     | Resend test sender (only reaches the account owner) | Off                      | Verified domain                  |
@@ -208,7 +211,7 @@ Generate random values with: `node -e "console.log(require('crypto').randomBytes
 1. Make the change on a branch; run `npm run typecheck`, `npm test`, `npm run build`.
 2. Push the branch: check the Preview URL.
 3. **If the change touches the database schema:** run the migration on production **before** merging ([§6](#6-the-database)).
-4. Merge into `main`. Vercel deploys. Check the live site.
+4. Merge into `main`. Netlify deploys. Check the live site.
 
 ---
 
@@ -233,7 +236,7 @@ Generate random values with: `node -e "console.log(require('crypto').randomBytes
 
 ### Creating the production database
 
-1. Neon → **New project** `greenway-production`, region **AWS Asia Pacific (Singapore)**.
+1. Neon → **New project** `greenway-production`, region **AWS US East 2 (Ohio)**, next to Netlify's free-plan servers.
 2. Copy the **pooled** connection string (host contains `-pooler`). Password manager only; never commit it or paste it in chat.
 3. Create the tables from your computer (PowerShell):
    ```powershell
@@ -248,7 +251,7 @@ edit lib/db/schema.ts → npm run db:generate → read the SQL in drizzle/ → n
 → test → commit → run db:migrate on PRODUCTION → then merge/deploy the code
 ```
 
-Migrations are **not** run automatically by the Vercel build. That's deliberate: a failed migration can't take the site down mid-deploy, and you see exactly what runs.
+Migrations are **not** run automatically by the Netlify build. That's deliberate: a failed migration can't take the site down mid-deploy, and you see exactly what runs.
 
 ### Backups
 
@@ -259,7 +262,7 @@ Migrations are **not** run automatically by the Vercel build. That's deliberate:
 ### Performance notes
 
 - The free Neon plan **pauses the database after a few idle minutes**; the first query afterwards takes a moment longer. Public pages are cached, so visitors rarely notice. Upgrade if the console feels slow first thing.
-- Functions run in Singapore next to the database, so each query is a few milliseconds away.
+- The site's server code (Netlify, free plan: Ohio) and the database (Neon US East, Ohio) are in the same place, so each query is a few milliseconds away.
 
 ---
 
@@ -270,7 +273,7 @@ There are two kinds.
 ### 1. Images in the code (hero photos, destination photos, blog covers)
 
 - Live in `public/images/` and are imported in `lib/site.ts`, `lib/blog.ts`, `lib/services.ts`.
-- Served through **`next/image`**: Vercel resizes each one for the visitor's screen, converts it to modern formats (WebP/AVIF) and caches it on its CDN.
+- Served through **`next/image`**: Netlify resizes each one for the visitor's screen, converts it to modern formats (WebP/AVIF) and caches it on its CDN.
 - To add or replace one (e.g. a destination photo): put the file in `public/images/destinations/`, import it in `lib/site.ts`, set `image: { src, position }` on that destination, deploy.
 - Size guide: **landscape, at least 1600 px wide** for cards; **at least 2400 px wide** for full-width heroes (the current office hero is 1360 px and looks soft on large screens).
 
@@ -278,19 +281,19 @@ There are two kinds.
 
 ```
 Staff picks a photo in the console
-   │  (over 3 MB? the browser shrinks it to ≤2400 px JPEG first, Vercel accepts ≤4.5 MB per request)
+   │  (over 3 MB? the browser shrinks it to ≤2400 px JPEG first, Netlify accepts about 4.5 MB of file per request)
    ▼
 Server (lib/media.ts): accepts JPG/PNG/WebP ≤4 MB → sharp: rotate upright, resize to fit 1600×1600,
 convert to WebP (≈50–250 KB), strip all metadata (camera details, GPS location)
    ▼
 Stored in the `media` table → served at /media/<id> with a 1-year cache
    ▼
-Shown through next/image (resized per screen, cached on Vercel's CDN)
+Shown through next/image (resized per screen, cached on Netlify's CDN)
 ```
 
 - **Alt text** (a short description) is asked for on upload, for screen readers.
 - **Replacing or removing** a photo deletes the old one if nothing else uses it; the daily job also removes uploads that were never used.
-- **Storage:** about 0.1–0.3 MB each. A few hundred photos fit comfortably in Neon's free storage. If volume ever grows a lot, the storage can move to Vercel Blob without changing the console screens.
+- **Storage:** about 0.1–0.3 MB each. A few hundred photos fit comfortably in Neon's free storage. If volume ever grows a lot, the storage can move to Netlify Blobs or Cloudflare R2 without changing the console screens.
 - Each image's address never changes after upload (a new upload gets a new address), which is why it can be cached for a year safely.
 
 ---
@@ -299,7 +302,7 @@ Shown through next/image (resized per screen, cached on Vercel's CDN)
 
 ### A visitor's page view
 
-1. The page comes from Vercel's cache (fast). It was built from the latest saved settings and content.
+1. The page comes from Netlify's cache (fast). It was built from the latest saved settings and content.
 2. When staff **save** something in the console, the matching cache is cleared and the pages are rebuilt on the next visit. **Changes appear within seconds.** No deploy, no developer.
 3. Date-based things (closures, IELTS batches, scheduled popups) also refresh **at least hourly**, and the **daily job at 00:05** refreshes them at midnight so "Closed today" and "Next batch" switch on time.
 4. Popups and the top banner check their start/end times **in the visitor's browser**, so they switch on and off exactly on time even on a cached page.
@@ -326,7 +329,7 @@ After the response is sent (never slows the visitor down):
    confirmation email to the visitor, if they gave an email address
 ```
 
-If saving fails, the form keeps what they typed and offers WhatsApp. If an email fails, the enquiry is still saved, and the failure appears in Vercel's logs and in Resend.
+If saving fails, the form keeps what they typed and offers WhatsApp. If an email fails, the enquiry is still saved, and the failure appears in Netlify's logs and in Resend.
 
 ### Staff work the enquiry
 
@@ -334,7 +337,7 @@ Console → **Inquiries**: filter, open, WhatsApp/Call/Email buttons, status (Ne
 
 ### The daily job (00:05 Sri Lanka time)
 
-`/api/cron/daily`, called by Vercel with the `CRON_SECRET`:
+`/api/cron/daily`, called once a day by the Netlify scheduled function `netlify/functions/daily-cleanup.mts` with the `CRON_SECRET`:
 
 1. Privacy clean-up ([§12](#12-privacy-and-data-retention)).
 2. Refreshes closures, IELTS and promotions so date changes show at midnight.
@@ -344,7 +347,7 @@ Console → **Inquiries**: filter, open, WhatsApp/Call/Email buttons, status (Ne
 
 - `/api/health` returns `{"ok":true}` when the site and database respond (and reveals nothing else). Point the uptime monitor at it.
 - **System** page (super admin): database, email, Turnstile, staff login and daily job status, a test email button, retention settings, maintenance mode, clear cache.
-- Vercel → **Logs** for errors; Resend → **Emails** for delivery.
+- Netlify → **Logs** for errors; Resend → **Emails** for delivery.
 
 ---
 
@@ -447,7 +450,7 @@ Next morning: sign in again
 
 | Area                       | Protection                                                                                                                                                                                  |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| HTTPS                      | Automatic certificates (Vercel); `Strict-Transport-Security` tells browsers to always use HTTPS                                                                                             |
+| HTTPS                      | Automatic certificates (Netlify); `Strict-Transport-Security` tells browsers to always use HTTPS                                                                                             |
 | Security headers           | `X-Content-Type-Options: nosniff`, `X-Frame-Options` (no framing by other sites; `DENY` on the console), `Referrer-Policy`, `Permissions-Policy` (no camera, microphone, location, payment) |
 | Console pages              | `Cache-Control: no-store` (never stored in shared caches) and `noindex` (kept out of search engines); `/admin` isn't listed in robots.txt so it isn't advertised                            |
 | SQL injection              | All queries go through Drizzle with parameters; the only raw SQL values are validated numbers                                                                                               |
@@ -488,7 +491,7 @@ All are sent through **Resend**. Sending happens after the visitor's response, s
 2. **Resend domain:** add **`mail.greenwayvisacenter.lk`** (a subdomain keeps any sending problems away from the main inbox's reputation). Add exactly the DNS records Resend shows, in Cloudflare as **DNS only**. Wait for **Verified**.
 3. **DMARC** record if the email provider didn't add one:
    `_dmarc.greenwayvisacenter.lk  TXT  "v=DMARC1; p=none; rua=mailto:info@greenwayvisacenter.lk"`. After a few weeks of clean sending, change `p=none` to `p=quarantine`.
-4. **Vercel variables:** `RESEND_API_KEY` (sending-only key), `EMAIL_FROM="Greenway Visa Center <enquiries@mail.greenwayvisacenter.lk>"`, `EMAIL_REPLY_TO=info@greenwayvisacenter.lk`.
+4. **Netlify variables:** `RESEND_API_KEY` (sending-only key), `EMAIL_FROM="Greenway Visa Center <enquiries@mail.greenwayvisacenter.lk>"`, `EMAIL_REPLY_TO=info@greenwayvisacenter.lk`.
 5. **Console:** Site settings → **Notifications**: add `info@…` and the office manager.
 6. **Test:** System → send test email; a real enquiry with a personal Gmail address. Check both arrive in the **inbox**, not Spam.
 
@@ -522,7 +525,7 @@ The daily job deletes automatically (rules shown on the System page and in the P
 "Activity" means the enquiry changed or someone added a note to it.
 
 - **Privacy requests** ("delete my data"): Inquiries → open → **Delete** (Admins), Newsletter → **Remove**. The activity log keeps a note that it happened, without personal details.
-- **Where data is stored:** the database in Singapore; email goes through Resend (US); Turnstile runs on Cloudflare's network. The Privacy Policy says this; the legal adviser should confirm it.
+- **Where data is stored:** the database in the United States (Neon, Ohio); the site's server code runs there too (Netlify); email goes through Resend (US); Turnstile runs on Cloudflare's network. (Updated 3 Dec 2026 for the move to Netlify.) The Privacy Policy says this; the legal adviser should confirm it.
 - **Consent:** the contact form has an unticked consent box; the eligibility check shows consent wording next to the submit button.
 
 ---
@@ -545,11 +548,11 @@ The daily job deletes automatically (rules shown on the System page and in the P
 
 | Item                                     | Monthly (approx.)                                               |
 | ---------------------------------------- | --------------------------------------------------------------- |
-| Vercel Pro (1 member)                    | USD 20                                                          |
+| Netlify (free plan)                    | USD 0                                                          |
 | Business email                           | USD 2–7 per mailbox                                             |
 | Neon, Resend, Cloudflare, uptime monitor | Free at launch                                                  |
-| **Total at launch**                      | **≈ USD 25–40/month** plus the yearly domain fee                |
-| Later, if needed                         | Neon Launch ≈ USD 19; Resend Pro ≈ USD 20 (over 100 emails/day) |
+| **Total at launch**                      | **The business email only** (≈ USD 2–7 per mailbox), plus the yearly domain fee |
+| Later, if needed                         | Netlify Personal ≈ USD 9; Neon Launch ≈ USD 19; Resend Pro ≈ USD 20 (over 100 emails/day) |
 
 ---
 
@@ -562,6 +565,6 @@ The daily job deletes automatically (rules shown on the System page and in the P
 | Blog editing in the console          | Optional later phase; articles are in `lib/blog.ts`                                                               |
 | Online appointment booking           | Not built; "Book a free consultation" goes to the contact section                                                 |
 | Instant WhatsApp alerts to staff     | Not built; needs the WhatsApp Business API and Meta verification                                                  |
-| Visitor analytics                    | Not added; Vercel Analytics or Plausible later (update the Privacy Policy's cookies section)                      |
+| Visitor analytics                    | Not added; Cloudflare Web Analytics (free) or Plausible later (update the Privacy Policy's cookies section)                      |
 | Password reset by email              | Deliberately not offered; admins reset passwords                                                                  |
 | Service and destination page text    | In code (`lib/services.ts`, `lib/destinations.ts`); a developer edits it                                          |

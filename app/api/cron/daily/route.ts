@@ -3,8 +3,8 @@ import { runCleanup } from "@/lib/cleanup";
 import { CACHE_TAGS } from "@/lib/settings";
 
 /**
- * Daily job (vercel.json → crons, 00:05 Sri Lanka time). Vercel calls it with
- * "Authorization: Bearer <CRON_SECRET>". It:
+ * Daily job, 00:05 Sri Lanka time. Called with "Authorization: Bearer <CRON_SECRET>" by the host
+ * (Netlify: netlify/functions/daily-cleanup.mts; Vercel: vercel.json → crons). It:
  *   1. runs the privacy clean-up (lib/cleanup.ts)
  *   2. refreshes date-based content (closures, IELTS batches, scheduled promotions) so the
  *      website switches at midnight instead of within the hour

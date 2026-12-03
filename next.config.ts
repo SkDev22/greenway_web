@@ -19,7 +19,8 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       // Image uploads in the staff console: lib/media.ts accepts up to 4 MB (the browser shrinks bigger
-      // photos first). Keep this under Vercel's 4.5 MB request limit; raising it has no effect there.
+      // photos first). Hosts cap uploads at about 4.5 MB (Netlify: 6 MB request, ~4.5 MB of file; Vercel: 4.5 MB),
+      // so raising this has no effect there.
       bodySizeLimit: "4.5mb",
     },
   },

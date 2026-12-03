@@ -206,14 +206,31 @@ The demo project deploys automatically whenever `main` is pushed to GitHub. If a
 
 ---
 
+## Moving the demo to Netlify (recommended before launch)
+
+The real site will run on **Netlify's free plan** (DEPLOYMENT-GUIDE Step 6), not Vercel. Moving the demo to Netlify first tests everything on the real host (the build, the middleware, demo mode, forms, uploads, the daily job) before customers depend on it. The demo keeps its database, Resend key and secrets; only the host changes.
+
+1. **Netlify:** sign up with the business email (free plan) → **Add new project → Import an existing project → GitHub** → choose the repository. Leave the build settings from `netlify.toml`.
+2. Before the first deploy, add the **same environment variables** as the Vercel demo (Step 6), with two changes:
+   - `BETTER_AUTH_URL` and `APP_URL`: `https://<demo-name>.netlify.app` (after step 3, use the exact address Netlify shows).
+   - Keep `DEMO_MODE=1` and `DEMO_PASSWORD`.
+3. **Deploys → Trigger deploy.** Then **Project configuration → Change project name** to e.g. `greenway-demo`, and correct `BETTER_AUTH_URL` and `APP_URL` if the address changed (then **Trigger deploy** again).
+4. **Turnstile:** add the `….netlify.app` hostname to the demo widget (Step 4).
+5. **Check:** the password prompt appears; the site, a destination video and the blog work; staff sign-in works; an enquiry arrives by email; an image uploads in the console; **Logs → Functions → daily-cleanup → Run now** succeeds and the System page shows the run.
+6. When it all works, send the owner the new address, and delete the Vercel demo project.
+
+Netlify's build log shows a notice that the `middleware` file convention is deprecated: that's expected (see the comment at the top of `middleware.ts`).
+
+---
+
 ## Later: going live for real
 
 The real site is a **new, separate setup**. Nothing from the demo is reused, except the code:
 
 | | Demo | Real |
 |---|---|---|
-| Vercel | `greenway-demo` project, Hobby (or trial) | New project, **Pro**, ideally owned by the business |
-| Database | Neon `greenway-demo` | New Neon project `greenway-prod` |
+| Hosting | `greenway-demo` project (Vercel Hobby, or Netlify after moving it) | New **Netlify** project, free plan, owned by the business |
+| Database | Neon `greenway-demo` (Singapore) | New Neon project `greenway-production`, **US East (Ohio)** |
 | Secrets (`BETTER_AUTH_SECRET`, `HASH_SECRET`, `CRON_SECRET`) | Demo values | **New** values. Never copy the demo ones |
 | Email | `onboarding@resend.dev`, owner's inbox only | Verified `mail.greenwayvisacenter.lk` (Resend under the business email) |
 | Turnstile | Widget for `greenway-demo.vercel.app` | New widget for `greenwayvisacenter.lk` |
@@ -224,4 +241,4 @@ Follow [DEPLOYMENT-GUIDE.md](DEPLOYMENT-GUIDE.md) and the to-do list in [SYSTEM-
 
 **Content the owner enters in the demo doesn't move over by itself.** Settings, FAQs, team members, testimonials, promotions, IELTS batches, the eligibility check and uploaded photos can be copied to the real database by the developer before launch, if the owner wants to keep them. Enquiries, subscribers, staff accounts and the activity log are never copied: they're test data.
 
-**After the real site is live,** delete the demo: the Vercel project `greenway-demo`, the Neon project `greenway-demo`, the demo Resend API key, the demo Turnstile widget, and `.env.demo.local` on your computer.
+**After the real site is live,** delete the demo: the `greenway-demo` hosting project (Vercel or Netlify), the Neon project `greenway-demo`, the demo Resend API key, the demo Turnstile widget, and `.env.demo.local` on your computer.
