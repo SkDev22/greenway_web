@@ -4,5 +4,5 @@
  */
 export const LEGAL_UPDATED = {
   privacy: "3 December 2026",
-  terms: "19 November 2026",
+  terms: "3 December 2026",
 } as const;

@@ -30,7 +30,7 @@ const buildBlocks = (contact: ContactInfo): Block[] => [
     type: "ul",
     items: [
       "Consultations, in our office or online, are free and carry no obligation.",
-      "If you ask us to act for you, we will agree the scope of work and any service fees with you in writing before we start. [Add details of your fee and refund terms.]",
+      "If you ask us to act for you, we will agree the scope of work and any service fees with you in writing before we start.",
       "Government visa fees, test fees, tuition and other third-party charges are separate and paid as required by those organisations.",
     ],
   },
